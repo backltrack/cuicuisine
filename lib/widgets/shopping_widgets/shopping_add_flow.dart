@@ -61,6 +61,33 @@ Future<int?> addCandidatesToShoppingList(
   return items.length;
 }
 
+/// Ingredients of a recipe as shopping candidates, quantities multiplied by [ratio].
+/// [selected]: optional per-ingredient selection.
+List<ShoppingCandidate> recipeShoppingCandidates(
+  Recipe recipe,
+  double ratio,
+  AisleResolver aisles, {
+  List<bool>? selected,
+}) {
+  final source = ShoppingSource(recipeId: recipe.id, recipeName: recipe.name);
+  final candidates = <ShoppingCandidate>[];
+  for (int i = 0; i < recipe.recipeIngredients.length; i++) {
+    if (selected != null && !selected[i]) continue;
+    final Ingredient ing = recipe.recipeIngredients[i];
+    final String name = ing.getName();
+    if (name.isEmpty) continue;
+    candidates.add(ShoppingCandidate(
+      name: name,
+      quantity: ing.quantity != null ? ing.quantity! * ratio : null,
+      unit: ing.getUnit().isEmpty ? 'none' : ing.getUnit(),
+      density: ing.getDensity(),
+      aisle: aisles.aisleFor(name),
+      source: source,
+    ));
+  }
+  return candidates;
+}
+
 // ── Add from a recipe ────────────────────────────────────────────────
 
 Future<void> showAddToShoppingListSheet(BuildContext context, Recipe recipe) async {
@@ -97,24 +124,12 @@ class _AddRecipeSheetState extends State<_AddRecipeSheet> {
 
   Future<void> _add() async {
     setState(() => _saving = true);
-    final String locale = LocaleMgr.getLocale(context);
-    final aisles = AisleResolver.current(locale);
-    final source = ShoppingSource(recipeId: widget.recipe.id, recipeName: widget.recipe.name);
-    final candidates = <ShoppingCandidate>[];
-    for (int i = 0; i < widget.recipe.recipeIngredients.length; i++) {
-      if (!_selected[i]) continue;
-      final Ingredient ing = widget.recipe.recipeIngredients[i];
-      final String name = ing.getName();
-      if (name.isEmpty) continue;
-      candidates.add(ShoppingCandidate(
-        name: name,
-        quantity: ing.quantity != null ? ing.quantity! * _ratio : null,
-        unit: ing.getUnit().isEmpty ? 'none' : ing.getUnit(),
-        density: ing.getDensity(),
-        aisle: aisles.aisleFor(name),
-        source: source,
-      ));
-    }
+    final candidates = recipeShoppingCandidates(
+      widget.recipe,
+      _ratio,
+      AisleResolver.current(LocaleMgr.getLocale(context)),
+      selected: _selected,
+    );
     final String listName = shoppingListDisplayName(context, _list);
     final s = S.of(context);
     final int? count = await addCandidatesToShoppingList(context, _list, candidates);

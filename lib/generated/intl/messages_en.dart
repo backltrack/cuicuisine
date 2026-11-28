@@ -35,33 +35,53 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(unit) => "Unit “${unit}” is not supported";
 
-  static String m6(count) =>
+  static String m6(list) =>
+      "“${list}” already has items. Remove them before adding the menu ingredients?";
+
+  static String m7(date) => "Week of ${date}";
+
+  static String m8(name) => "Delete “${name}” and all its meals?";
+
+  static String m9(count) =>
+      "${Intl.plural(count, one: '1 guest', other: '${count} guests')}";
+
+  static String m10(name) => "You joined “${name}”";
+
+  static String m11(name) => "Leave “${name}”? You will lose access to it.";
+
+  static String m12(count) =>
+      "${Intl.plural(count, zero: 'No meal', one: '1 meal', other: '${count} meals')}";
+
+  static String m13(count) =>
+      "${Intl.plural(count, one: '1 recipe missing on this device was skipped', other: '${count} recipes missing on this device were skipped')}";
+
+  static String m14(count) =>
       "${Intl.plural(count, zero: 'No ingredient', one: 'Add 1 ingredient', other: 'Add ${count} ingredients')}";
 
-  static String m7(count, list) =>
+  static String m15(count, list) =>
       "${Intl.plural(count, one: '1 item added to ${list}', other: '${count} items added to ${list}')}";
 
-  static String m8(name) =>
+  static String m16(name) =>
       "Delete the aisle “${name}”? Items already in your lists keep their aisle.";
 
-  static String m9(name) => "Delete “${name}” and all its items?";
+  static String m17(name) => "Delete “${name}” and all its items?";
 
-  static String m10(recipes) => "For: ${recipes}";
+  static String m18(recipes) => "For: ${recipes}";
 
-  static String m11(count) =>
+  static String m19(count) =>
       "${Intl.plural(count, zero: 'Nothing to buy', one: '1 item to buy', other: '${count} items to buy')}";
 
-  static String m12(name) => "You joined “${name}”";
+  static String m20(name) => "You joined “${name}”";
 
-  static String m13(name) => "Leave “${name}”? You will lose access to it.";
+  static String m21(name) => "Leave “${name}”? You will lose access to it.";
 
-  static String m14(name) => "Remove ${name} from the list?";
+  static String m22(name) => "Remove ${name} from the list?";
 
-  static String m15(quantity) => "Already in the list: ${quantity}";
+  static String m23(quantity) => "Already in the list: ${quantity}";
 
-  static String m16(total) => "Add up (${total})";
+  static String m24(total) => "Add up (${total})";
 
-  static String m17(count, name) =>
+  static String m25(count, name) =>
       "This tag is used in ${count} recipe(s) (\"${name}\"). Deleting it will remove it from all these recipes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -287,6 +307,72 @@ class MessageLookup extends MessageLookupByLibrary {
         "loading_error": MessageLookupByLibrary.simpleMessage("Loading error"),
         "lost_password":
             MessageLookupByLibrary.simpleMessage("I lost my password"),
+        "menu_add_dish": MessageLookupByLibrary.simpleMessage("Add a dish"),
+        "menu_add_meal": MessageLookupByLibrary.simpleMessage("Add a meal"),
+        "menu_all_books": MessageLookupByLibrary.simpleMessage("All books"),
+        "menu_clear": MessageLookupByLibrary.simpleMessage("Clear"),
+        "menu_clear_list_first_description": m6,
+        "menu_clear_list_first_title":
+            MessageLookupByLibrary.simpleMessage("Clear the list first?"),
+        "menu_course_custom": MessageLookupByLibrary.simpleMessage("Course"),
+        "menu_course_dessert": MessageLookupByLibrary.simpleMessage("Dessert"),
+        "menu_course_main": MessageLookupByLibrary.simpleMessage("Main course"),
+        "menu_course_menu_only": MessageLookupByLibrary.simpleMessage(
+            "You cannot edit this recipe\'s book: the course is kept in the menu only."),
+        "menu_course_other": MessageLookupByLibrary.simpleMessage("Other"),
+        "menu_course_saved_on_recipe": MessageLookupByLibrary.simpleMessage(
+            "The course is also saved on the recipe."),
+        "menu_course_starter": MessageLookupByLibrary.simpleMessage("Starter"),
+        "menu_default_name": m7,
+        "menu_delete": MessageLookupByLibrary.simpleMessage("Delete the menu"),
+        "menu_delete_confirm": m8,
+        "menu_delete_meal":
+            MessageLookupByLibrary.simpleMessage("Delete the meal"),
+        "menu_edit": MessageLookupByLibrary.simpleMessage("Edit the menu"),
+        "menu_edit_meal": MessageLookupByLibrary.simpleMessage("Edit the meal"),
+        "menu_empty_day": MessageLookupByLibrary.simpleMessage("No meal"),
+        "menu_export_pdf":
+            MessageLookupByLibrary.simpleMessage("Export as PDF"),
+        "menu_guests": m9,
+        "menu_guests_label": MessageLookupByLibrary.simpleMessage("Guests"),
+        "menu_join": MessageLookupByLibrary.simpleMessage("Join a menu"),
+        "menu_join_confirm": MessageLookupByLibrary.simpleMessage(
+            "Join this menu? You will be able to see and edit it."),
+        "menu_join_failed": MessageLookupByLibrary.simpleMessage(
+            "Could not join the menu. Check the link and your connection."),
+        "menu_join_hint":
+            MessageLookupByLibrary.simpleMessage("Menu link or code"),
+        "menu_joined": m10,
+        "menu_keep": MessageLookupByLibrary.simpleMessage("Keep"),
+        "menu_leave": MessageLookupByLibrary.simpleMessage("Leave the menu"),
+        "menu_leave_confirm": m11,
+        "menu_meal_breakfast":
+            MessageLookupByLibrary.simpleMessage("Breakfast"),
+        "menu_meal_custom_label":
+            MessageLookupByLibrary.simpleMessage("Meal name"),
+        "menu_meal_dinner": MessageLookupByLibrary.simpleMessage("Dinner"),
+        "menu_meal_lunch": MessageLookupByLibrary.simpleMessage("Lunch"),
+        "menu_meal_other": MessageLookupByLibrary.simpleMessage("Other"),
+        "menu_meal_snack": MessageLookupByLibrary.simpleMessage("Snack"),
+        "menu_meals_count": m12,
+        "menu_missing_recipes": m13,
+        "menu_my_menus": MessageLookupByLibrary.simpleMessage("My menus"),
+        "menu_name": MessageLookupByLibrary.simpleMessage("Menu name"),
+        "menu_new": MessageLookupByLibrary.simpleMessage("New menu"),
+        "menu_none": MessageLookupByLibrary.simpleMessage("No menu yet."),
+        "menu_pdf_exported":
+            MessageLookupByLibrary.simpleMessage("Menu exported"),
+        "menu_period": MessageLookupByLibrary.simpleMessage("Period"),
+        "menu_period_shrink_confirm": MessageLookupByLibrary.simpleMessage(
+            "Meals outside the new period will be deleted."),
+        "menu_pick_recipe":
+            MessageLookupByLibrary.simpleMessage("Pick a recipe"),
+        "menu_remove_dish":
+            MessageLookupByLibrary.simpleMessage("Remove the dish"),
+        "menu_share": MessageLookupByLibrary.simpleMessage("Share the menu"),
+        "menu_share_description": MessageLookupByLibrary.simpleMessage(
+            "People who open this link join the menu and can edit it."),
+        "menu_title": MessageLookupByLibrary.simpleMessage("Menus"),
         "new_button": MessageLookupByLibrary.simpleMessage("New"),
         "new_ingredient_title":
             MessageLookupByLibrary.simpleMessage("New ingredient"),
@@ -396,8 +482,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "Add an item (e.g. 2 kg apples)"),
         "shopping_add_to_list":
             MessageLookupByLibrary.simpleMessage("Add to shopping list"),
-        "shopping_add_to_list_button": m6,
-        "shopping_added": m7,
+        "shopping_add_to_list_button": m14,
+        "shopping_added": m15,
         "shopping_aisle": MessageLookupByLibrary.simpleMessage("Aisle"),
         "shopping_aisle_name":
             MessageLookupByLibrary.simpleMessage("Aisle name"),
@@ -410,23 +496,23 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("List exported"),
         "shopping_csv_header": MessageLookupByLibrary.simpleMessage(
             "Aisle;Item;Quantity;Unit;Checked;Recipes"),
-        "shopping_delete_aisle_confirm": m8,
+        "shopping_delete_aisle_confirm": m16,
         "shopping_delete_list":
             MessageLookupByLibrary.simpleMessage("Delete the list"),
-        "shopping_delete_list_confirm": m9,
+        "shopping_delete_list_confirm": m17,
         "shopping_edit_item": MessageLookupByLibrary.simpleMessage("Edit item"),
         "shopping_empty":
             MessageLookupByLibrary.simpleMessage("The list is empty."),
         "shopping_export_csv":
             MessageLookupByLibrary.simpleMessage("Export as CSV"),
-        "shopping_from_recipes": m10,
+        "shopping_from_recipes": m18,
         "shopping_group_by_aisle":
             MessageLookupByLibrary.simpleMessage("Group by aisle"),
         "shopping_in_cart": MessageLookupByLibrary.simpleMessage("In the cart"),
         "shopping_item_deleted":
             MessageLookupByLibrary.simpleMessage("Item deleted"),
         "shopping_item_name": MessageLookupByLibrary.simpleMessage("Item"),
-        "shopping_items_count": m11,
+        "shopping_items_count": m19,
         "shopping_join": MessageLookupByLibrary.simpleMessage("Join a list"),
         "shopping_join_confirm": MessageLookupByLibrary.simpleMessage(
             "Join this shopping list? You will be able to see and edit it."),
@@ -434,10 +520,10 @@ class MessageLookup extends MessageLookupByLibrary {
             "Could not join the list. Check the link and your connection."),
         "shopping_join_hint":
             MessageLookupByLibrary.simpleMessage("List link or code"),
-        "shopping_joined": m12,
+        "shopping_joined": m20,
         "shopping_leave":
             MessageLookupByLibrary.simpleMessage("Leave the list"),
-        "shopping_leave_confirm": m13,
+        "shopping_leave_confirm": m21,
         "shopping_list": MessageLookupByLibrary.simpleMessage("Shopping cart"),
         "shopping_list_name": MessageLookupByLibrary.simpleMessage("List name"),
         "shopping_manage_aisles":
@@ -454,7 +540,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("My list"),
         "shopping_remove_checked":
             MessageLookupByLibrary.simpleMessage("Remove checked items"),
-        "shopping_remove_member": m14,
+        "shopping_remove_member": m22,
         "shopping_rename": MessageLookupByLibrary.simpleMessage("Rename"),
         "shopping_reset_aisles":
             MessageLookupByLibrary.simpleMessage("Back to default aisles"),
@@ -477,8 +563,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "shopping_undo": MessageLookupByLibrary.simpleMessage("Undo"),
         "shopping_unit_conflict_description": MessageLookupByLibrary.simpleMessage(
             "These ingredients are already in the list with another unit. Choose whether to convert and add them up, or keep a separate line."),
-        "shopping_unit_conflict_existing": m15,
-        "shopping_unit_conflict_merge": m16,
+        "shopping_unit_conflict_existing": m23,
+        "shopping_unit_conflict_merge": m24,
         "shopping_unit_conflict_separate":
             MessageLookupByLibrary.simpleMessage("Separate line"),
         "shopping_unit_conflict_title":
@@ -520,7 +606,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Other"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Do you still want to delete it?"),
-        "tag_delete_used_warning": m17,
+        "tag_delete_used_warning": m25,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cooking"),
         "time_widget_preparation":

@@ -1,0 +1,568 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/intl.dart';
+
+import '../../database/database_mgr.dart';
+import '../../database/hive_db.dart';
+import '../../generated/l10n.dart';
+import '../../l10n/locale_mgr.dart';
+import '../../models/data_model.dart';
+import '../../models/meal_plan_model.dart';
+import '../../models/shopping_model.dart';
+import '../../utilities/aisle_resolver.dart';
+import '../../utilities/course_tags.dart';
+import '../../utilities/menu_pdf.dart';
+import '../../utilities/shopping_merger.dart';
+import '../../utilities/toast_notifier.dart';
+import '../../widgets/core_widgets/alert_dialog.dart';
+import '../../widgets/meal_plan_widgets/meal_plan_labels.dart';
+import '../../widgets/shopping_widgets/shopping_add_flow.dart';
+import '../recipes/recipe_page.dart';
+import 'meal_plan_share_page.dart';
+import 'meal_plans_page.dart';
+import 'recipe_picker_page.dart';
+
+class MealPlanPage extends StatefulWidget {
+  final String planId;
+
+  const MealPlanPage({super.key, required this.planId});
+
+  @override
+  State<MealPlanPage> createState() => _MealPlanPageState();
+}
+
+class _MealPlanPageState extends State<MealPlanPage> {
+  HiveConnector get _localMgr => DatabaseMgr().localMgr;
+
+  // ── Meals and dishes ───────────────────────────────────────────────
+
+  Future<void> _addMeal(MealPlan plan, DateTime day) async {
+    // default guests: the last meal planned
+    final int guests = plan.meals.isNotEmpty ? plan.meals.last.guests : 2;
+    final meal = await showDialog<PlannedMeal>(
+      context: context,
+      builder: (_) => _MealDialog(meal: PlannedMeal(date: dateToKey(day), guests: guests), isNew: true),
+    );
+    if (meal != null) await _localMgr.upsertMeals(plan.id, [meal]);
+  }
+
+  Future<void> _editMeal(MealPlan plan, PlannedMeal meal) async {
+    final edited = await showDialog<PlannedMeal>(
+      context: context,
+      builder: (_) => _MealDialog(meal: meal.copy(), isNew: false),
+    );
+    if (edited != null) await _localMgr.upsertMeals(plan.id, [edited]);
+  }
+
+  Future<void> _deleteMeal(MealPlan plan, PlannedMeal meal) async {
+    final s = S.of(context);
+    final bool? ok = await showAlertDialog(
+      context: context,
+      title: s.menu_delete_meal,
+      action: s.remove_button,
+      description: Text(mealLabel(context, meal), textAlign: TextAlign.center),
+    );
+    if (ok == true) await _localMgr.deleteMeals(plan.id, [meal.id]);
+  }
+
+  Future<void> _addDish(MealPlan plan, PlannedMeal meal) async {
+    final picked = await Navigator.of(context).push<(Recipe, Book)>(
+      MaterialPageRoute(builder: (_) => const RecipePickerPage()),
+    );
+    if (picked == null || !mounted) return;
+    final (recipe, book) = picked;
+    final (String, String) current = CourseTags.courseOfRecipe(recipe, book) ?? ('main', '');
+    final choice = await showDialog<(String, String)>(
+      context: context,
+      builder: (_) => _CourseDialog(course: current.$1, customCourse: current.$2, canTag: CourseTags.canTag(book)),
+    );
+    if (choice == null || !mounted) return;
+
+    final updated = meal.copy()
+      ..dishes.add(PlannedDish(
+        recipeId: recipe.id,
+        recipeName: recipe.name,
+        course: choice.$1,
+        customCourse: choice.$2,
+      ));
+    await _localMgr.upsertMeals(plan.id, [updated]);
+    if (!mounted) return;
+    if (choice != current) {
+      await CourseTags.setRecipeCourse(recipe, book, choice.$1, choice.$2, LocaleMgr.getLocale(context));
+    }
+  }
+
+  Future<void> _changeCourse(MealPlan plan, PlannedMeal meal, PlannedDish dish) async {
+    final Recipe? recipe = _localMgr.getRecipe(dish.recipeId);
+    final Book? book = recipe != null ? _localMgr.findBookForRecipe(recipe.id) : null;
+    final choice = await showDialog<(String, String)>(
+      context: context,
+      builder: (_) => _CourseDialog(course: dish.course, customCourse: dish.customCourse, canTag: CourseTags.canTag(book)),
+    );
+    if (choice == null || !mounted) return;
+    final updated = meal.copy();
+    final target = updated.dishes.firstWhere((d) => d.id == dish.id);
+    target.course = choice.$1;
+    target.customCourse = choice.$2;
+    await _localMgr.upsertMeals(plan.id, [updated]);
+    if (recipe != null && mounted) {
+      await CourseTags.setRecipeCourse(recipe, book, choice.$1, choice.$2, LocaleMgr.getLocale(context));
+    }
+  }
+
+  Future<void> _removeDish(MealPlan plan, PlannedMeal meal, PlannedDish dish) async {
+    await _localMgr.upsertMeals(plan.id, [meal.copy()..dishes.removeWhere((d) => d.id == dish.id)]);
+  }
+
+  /// The recipe page works on the "current book": switch to the recipe's book
+  /// while it is open, then come back.
+  Future<void> _openRecipe(PlannedDish dish) async {
+    final Recipe? recipe = _localMgr.getRecipe(dish.recipeId);
+    final Book? book = recipe != null ? _localMgr.findBookForRecipe(recipe.id) : null;
+    if (recipe == null || book == null) {
+      ToastNotifier().showWarning(S.of(context).deeplink_recipe_not_found);
+      return;
+    }
+    final String? previous = _localMgr.getCurrentBookId();
+    await _localMgr.saveCurrentBookId(book.id);
+    if (!mounted) return;
+    await Navigator.of(context).pushNamed("${RecipePage.route}/${recipe.id}", arguments: {'recipe': recipe});
+    if (previous != null) await _localMgr.saveCurrentBookId(previous);
+  }
+
+  // ── Menu actions ───────────────────────────────────────────────────
+
+  Future<void> _onMenu(MealPlan plan, String action) async {
+    final s = S.of(context);
+    final navigator = Navigator.of(context);
+    switch (action) {
+      case 'shopping':
+        await _addToShoppingList(plan);
+      case 'pdf':
+        await _exportPdf(plan);
+      case 'edit':
+        final result = await showMealPlanEditor(
+          context,
+          initialName: plan.name,
+          initialRange: DateTimeRange(start: keyToDate(plan.startDate), end: keyToDate(plan.endDate)),
+        );
+        if (result == null || !mounted) return;
+        final String start = dateToKey(result.$2.start);
+        final String end = dateToKey(result.$2.end);
+        final bool loosesMeals = plan.meals.any((m) => m.date.compareTo(start) < 0 || m.date.compareTo(end) > 0);
+        if (loosesMeals) {
+          final bool? ok = await showAlertDialog(
+            context: context,
+            title: s.menu_edit,
+            description: Text(s.menu_period_shrink_confirm, textAlign: TextAlign.center),
+          );
+          if (ok != true) return;
+        }
+        await _localMgr.updateMealPlan(plan.id, name: result.$1, start: result.$2.start, end: result.$2.end);
+      case 'delete':
+        final bool? ok = await showAlertDialog(
+          context: context,
+          title: s.menu_delete,
+          action: s.remove_button,
+          description: Text(s.menu_delete_confirm(plan.name), textAlign: TextAlign.center),
+        );
+        if (ok == true) {
+          await _localMgr.deleteMealPlan(plan.id);
+          navigator.pop();
+        }
+      case 'share':
+        final left = await navigator.push(MaterialPageRoute(builder: (_) => MealPlanSharePage(planId: plan.id)));
+        if (left == true && mounted) navigator.pop();
+    }
+  }
+
+  Future<void> _exportPdf(MealPlan plan) async {
+    final s = S.of(context);
+    try {
+      final bytes = await ClassicMenuTemplate().build(plan, s, LocaleMgr.getLocale(context));
+      final String? path = await FilePicker.platform.saveFile(
+        dialogTitle: s.menu_export_pdf,
+        fileName: '${plan.name}.pdf',
+        bytes: bytes,
+      );
+      if (path != null || kIsWeb) ToastNotifier().showSuccess(s.menu_pdf_exported);
+    } catch (e) {
+      ToastNotifier().showError(e.toString());
+    }
+  }
+
+  /// All the dishes, quantities for each meal's guests; offers to clear the list first.
+  Future<void> _addToShoppingList(MealPlan plan) async {
+    final s = S.of(context);
+    final lists = writableShoppingLists();
+    if (lists.isEmpty) {
+      ToastNotifier().showWarning(s.shopping_no_writable_list);
+      return;
+    }
+    ShoppingList? list = lists.first;
+    if (lists.length > 1) {
+      list = await showDialog<ShoppingList>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(s.shopping_add_to_list),
+          children: lists
+              .map((l) => SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, l),
+                    child: Text(shoppingListDisplayName(context, l), style: Theme.of(context).textTheme.bodyLarge),
+                  ))
+              .toList(),
+        ),
+      );
+    }
+    if (list == null || !mounted) return;
+    final String listName = shoppingListDisplayName(context, list);
+
+    if (list.items.isNotEmpty) {
+      final bool? clear = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(s.menu_clear_list_first_title),
+          content: Text(s.menu_clear_list_first_description(listName)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(s.menu_keep)),
+            ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(s.menu_clear)),
+          ],
+        ),
+      );
+      if (clear == null || !mounted) return;
+      if (clear) await _localMgr.deleteShoppingItems(list.id, list.items.map((i) => i.id).toList());
+    }
+    if (!mounted) return;
+
+    final aisles = AisleResolver.current(LocaleMgr.getLocale(context));
+    final candidates = <ShoppingCandidate>[];
+    final Set<String> missing = {};
+    for (final meal in plan.meals) {
+      for (final dish in meal.dishes) {
+        final Recipe? recipe = _localMgr.getRecipe(dish.recipeId);
+        if (recipe == null) {
+          missing.add(dish.recipeId);
+          continue;
+        }
+        final double ratio = recipe.quantity > 0 ? meal.guests / recipe.quantity : 1;
+        candidates.addAll(recipeShoppingCandidates(recipe, ratio, aisles));
+      }
+    }
+    final int? count = await addCandidatesToShoppingList(context, list, candidates);
+    if (count == null) return;
+    ToastNotifier().showSuccess(s.shopping_added(count, listName));
+    if (missing.isNotEmpty) ToastNotifier().showWarning(s.menu_missing_recipes(missing.length));
+  }
+
+  // ── UI ─────────────────────────────────────────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return ValueListenableBuilder<Box<MealPlan>>(
+      valueListenable: _localMgr.mealPlansListenable(),
+      builder: (context, _, _) {
+        final MealPlan? plan = _localMgr.getMealPlan(widget.planId);
+        if (plan == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(s.menu_none)));
+        final String? me = _localMgr.getUserId();
+        final bool canWrite = plan.canWrite(me);
+        final bool isOwner = plan.ownerId == me;
+        final TextStyle textStyle = Theme.of(context).textTheme.bodyLarge!;
+        final DateFormat dayFormat = DateFormat('EEEE d MMMM', LocaleMgr.getLocale(context));
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(plan.name),
+            actions: [
+              IconButton(
+                tooltip: s.menu_share,
+                icon: Icon(plan.users.length > 1 ? Icons.group : Icons.person_add_alt),
+                onPressed: () => _onMenu(plan, 'share'),
+              ),
+              PopupMenuButton<String>(
+                onSelected: (a) => _onMenu(plan, a),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'shopping', child: Text(s.shopping_add_to_list, style: textStyle)),
+                  PopupMenuItem(value: 'pdf', child: Text(s.menu_export_pdf, style: textStyle)),
+                  if (canWrite) PopupMenuItem(value: 'edit', child: Text(s.menu_edit, style: textStyle)),
+                  if (isOwner) PopupMenuItem(value: 'delete', child: Text(s.menu_delete, style: textStyle)),
+                ],
+              ),
+            ],
+          ),
+          body: RefreshIndicator(
+            onRefresh: () => DatabaseMgr().synchronization.sync(),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
+              children: plan.days.map((day) {
+                final String label = dayFormat.format(day);
+                return _dayCard(
+                  context,
+                  plan,
+                  day,
+                  label[0].toUpperCase() + label.substring(1),
+                  canWrite,
+                );
+              }).toList(),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _dayCard(BuildContext context, MealPlan plan, DateTime day, String label, bool canWrite) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final meals = plan.mealsOf(day);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: theme.textTheme.titleMedium),
+            if (meals.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(s.menu_empty_day, style: theme.textTheme.bodyMedium),
+              ),
+            for (final meal in meals) _mealBlock(context, plan, meal, canWrite),
+            if (canWrite)
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: theme.textTheme.bodyLarge!.color),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(s.menu_add_meal),
+                onPressed: () => _addMeal(plan, day),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _mealBlock(BuildContext context, MealPlan plan, PlannedMeal meal, bool canWrite) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(mealLabel(context, meal),
+                    style: textStyle.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary)),
+              ),
+              Icon(Icons.people_outline, size: 16, color: textStyle.color),
+              const SizedBox(width: 4),
+              Text('${meal.guests}', style: textStyle),
+              if (canWrite)
+                PopupMenuButton<String>(
+                  onSelected: (a) => a == 'edit' ? _editMeal(plan, meal) : _deleteMeal(plan, meal),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'edit', child: Text(s.menu_edit_meal, style: textStyle)),
+                    PopupMenuItem(value: 'delete', child: Text(s.menu_delete_meal, style: textStyle)),
+                  ],
+                ),
+            ],
+          ),
+          for (final (course, dishes) in dishesByCourse(s, meal.dishes)) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 8, top: 2),
+              child: Text(course, style: theme.textTheme.bodySmall),
+            ),
+            for (final dish in dishes)
+              ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: const EdgeInsets.only(left: 16),
+                title: Text(dish.recipeName, style: textStyle),
+                onTap: () => _openRecipe(dish),
+                trailing: canWrite
+                    ? PopupMenuButton<String>(
+                        onSelected: (a) => a == 'course' ? _changeCourse(plan, meal, dish) : _removeDish(plan, meal, dish),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(value: 'course', child: Text(s.menu_course_custom, style: textStyle)),
+                          PopupMenuItem(value: 'remove', child: Text(s.menu_remove_dish, style: textStyle)),
+                        ],
+                      )
+                    : null,
+              ),
+          ],
+          if (canWrite)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: textStyle.color, visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.restaurant, size: 16),
+                label: Text(s.menu_add_dish),
+                onPressed: () => _addDish(plan, meal),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Meal type (+ custom label) and guests.
+class _MealDialog extends StatefulWidget {
+  final PlannedMeal meal;
+  final bool isNew;
+
+  const _MealDialog({required this.meal, required this.isNew});
+
+  @override
+  State<_MealDialog> createState() => _MealDialogState();
+}
+
+class _MealDialogState extends State<_MealDialog> {
+  late String _type = widget.meal.type;
+  late int _guests = widget.meal.guests;
+  late final TextEditingController _label = TextEditingController(text: widget.meal.customLabel);
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+
+    return AlertDialog(
+      title: Text(widget.isNew ? s.menu_add_meal : s.menu_edit_meal),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: mealTypes
+                .map((t) => ChoiceChip(
+                      label: Text(mealTypeLabel(s, t)),
+                      selected: _type == t,
+                      onSelected: (_) => setState(() => _type = t),
+                    ))
+                .toList(),
+          ),
+          if (_type == 'other')
+            TextField(
+              controller: _label,
+              autofocus: true,
+              style: textStyle,
+              decoration: InputDecoration(labelText: s.menu_meal_custom_label),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Text(s.menu_guests_label, style: textStyle),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: _guests > 1 ? () => setState(() => _guests--) : null,
+              ),
+              Text('$_guests', style: theme.textTheme.titleMedium),
+              IconButton(icon: const Icon(Icons.add_circle_outline), onPressed: () => setState(() => _guests++)),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(
+            context,
+            widget.meal
+              ..type = _type
+              ..customLabel = _type == 'other' ? _label.text.trim() : ''
+              ..guests = _guests,
+          ),
+          child: Text(s.shopping_save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Course of a dish. Saved on the recipe tag when the user can edit its book.
+class _CourseDialog extends StatefulWidget {
+  final String course;
+  final String customCourse;
+  final bool canTag;
+
+  const _CourseDialog({required this.course, required this.customCourse, required this.canTag});
+
+  @override
+  State<_CourseDialog> createState() => _CourseDialogState();
+}
+
+class _CourseDialogState extends State<_CourseDialog> {
+  late String _course = widget.course;
+  late final TextEditingController _custom = TextEditingController(text: widget.customCourse);
+
+  @override
+  void dispose() {
+    _custom.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text(s.menu_course_custom),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: courses
+                .map((c) => ChoiceChip(
+                      label: Text(courseTypeLabel(s, c)),
+                      selected: _course == c,
+                      onSelected: (_) => setState(() => _course = c),
+                    ))
+                .toList(),
+          ),
+          if (_course == 'other')
+            TextField(
+              controller: _custom,
+              autofocus: true,
+              style: theme.textTheme.bodyLarge,
+              decoration: InputDecoration(labelText: s.menu_course_custom),
+            ),
+          const SizedBox(height: 12),
+          Text(
+            widget.canTag ? s.menu_course_saved_on_recipe : s.menu_course_menu_only,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, (_course, _course == 'other' ? _custom.text.trim() : '')),
+          child: Text(s.shopping_save),
+        ),
+      ],
+    );
+  }
+}

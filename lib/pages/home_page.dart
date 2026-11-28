@@ -25,6 +25,8 @@ import 'recipes/filter_page.dart';
 import 'recipes/recipe_import_page.dart';
 import 'shopping/shopping_lists_page.dart';
 import 'shopping/shopping_list_share_page.dart';
+import 'meal_plans/meal_plans_page.dart';
+import 'meal_plans/meal_plan_share_page.dart';
 import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
@@ -394,9 +396,15 @@ class _HomePageState extends State<HomePage> {
 
   void _checkPendingShoppingDeepLink() {
     final listId = DatabaseMgr().pendingDeepLinkShoppingListId;
-    if (listId == null) return;
-    DatabaseMgr().pendingDeepLinkShoppingListId = null;
-    joinShoppingListById(context, listId);
+    if (listId != null) {
+      DatabaseMgr().pendingDeepLinkShoppingListId = null;
+      joinShoppingListById(context, listId);
+    }
+    final planId = DatabaseMgr().pendingDeepLinkMealPlanId;
+    if (planId != null) {
+      DatabaseMgr().pendingDeepLinkMealPlanId = null;
+      joinMealPlanById(context, planId);
+    }
   }
 
   void _openRecipeFromDeepLink(String recipeId) {
@@ -1013,6 +1021,16 @@ class _HomePageState extends State<HomePage> {
             if (!isWide) Navigator.pop(context);
             Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ShoppingListsPage()),
+            );
+          },
+        ),
+        ListTile(
+          title: Text(S.of(context).menu_title),
+          leading: const FaIcon(FontAwesomeIcons.utensils),
+          onTap: () {
+            if (!isWide) Navigator.pop(context);
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MealPlansPage()),
             );
           },
         ),
