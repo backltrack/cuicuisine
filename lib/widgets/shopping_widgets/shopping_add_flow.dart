@@ -10,6 +10,9 @@ import '../../utilities/aisle_resolver.dart';
 import '../../utilities/shopping_merger.dart';
 import '../../utilities/string_functions.dart';
 import '../../utilities/toast_notifier.dart';
+import '../core_widgets/my_text_field.dart';
+import '../core_widgets/neutral_style.dart';
+import '../recipe_widgets/quantity_selector_widget.dart';
 
 /// "1,5 kg", "3", "" (no quantity, no unit).
 String formatShoppingQuantity(double? quantity, String unit, String locale) {
@@ -158,7 +161,7 @@ class _AddRecipeSheetState extends State<_AddRecipeSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(s.shopping_add_to_list, style: theme.textTheme.titleMedium),
+              child: Text(s.shopping_add_to_list, style: theme.textTheme.displayMedium),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -167,10 +170,10 @@ class _AddRecipeSheetState extends State<_AddRecipeSheet> {
             // target list
             if (widget.lists.length > 1)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 child: DropdownButtonFormField<ShoppingList>(
                   initialValue: _list,
-                  decoration: InputDecoration(isDense: true, labelText: s.shopping_title),
+                  decoration: myInputDecoration(context, label: s.shopping_title),
                   dropdownColor: theme.cardColor,
                   items: widget.lists
                       .map((l) => DropdownMenuItem(
@@ -188,16 +191,13 @@ class _AddRecipeSheetState extends State<_AddRecipeSheet> {
                 children: [
                   const SizedBox(width: 8),
                   Text(s.shopping_servings, style: textStyle),
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: _servings > 1 ? () => setState(() => _servings--) : null,
+                  const SizedBox(width: 12),
+                  // same quantity selector as the recipe page
+                  QuantitySelectorWidget(
+                    quantity: _servings,
+                    quantityType: widget.recipe.quantityType,
+                    onQuantityChanged: (v) => setState(() => _servings = v),
                   ),
-                  Text('$_servings', style: theme.textTheme.titleMedium),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline),
-                    onPressed: () => setState(() => _servings++),
-                  ),
-                  Expanded(child: Text(widget.recipe.quantityType, style: textStyle, overflow: TextOverflow.ellipsis)),
                 ],
               ),
             ),
@@ -300,7 +300,7 @@ class _UnitConflictDialogState extends State<_UnitConflictDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(s.cancel)),
+        TextButton(style: neutralTextButtonStyle(context), onPressed: () => Navigator.pop(context, false), child: Text(s.cancel)),
         ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(s.ok)),
       ],
     );

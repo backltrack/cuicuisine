@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../themes/theme_mgr.dart';
 import '../../utilities/time_functions.dart';
 import '../../models/data_model.dart';
+import '../../themes/colors.dart';
 
 class RecipeListTile extends StatefulWidget {
   final Recipe recipe;
@@ -184,7 +185,7 @@ class _RecipeListTileState extends State<RecipeListTile> {
                                     : FontAwesomeIcons.star,
                                 size: 21,
                                 color: _isFav
-                                    ? Colors.amber
+                                    ? StatusColors.favorite
                                     : ThemeMgr.getTheme(
                                         context,
                                       )!.iconTheme.color,
@@ -196,8 +197,8 @@ class _RecipeListTileState extends State<RecipeListTile> {
                                   : FontAwesomeIcons.check,
                               size: 14,
                               color: widget.recipe.isDirty
-                                  ? Colors.blue
-                                  : Colors.green,
+                                  ? StatusColors.info
+                                  : StatusColors.success,
                             ),
                           ],
                         ),

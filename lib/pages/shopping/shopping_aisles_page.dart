@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
@@ -6,6 +7,8 @@ import '../../l10n/locale_mgr.dart';
 import '../../models/default_aisles.dart';
 import '../../utilities/aisle_resolver.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
+import '../../widgets/core_widgets/icon_menu_item.dart';
+import '../common/name_entry_page.dart';
 
 /// The user's aisles: order (store layout), rename, add, delete. Synced with the profile.
 class ShoppingAislesPage extends StatefulWidget {
@@ -36,23 +39,14 @@ class _ShoppingAislesPageState extends State<ShoppingAislesPage> {
   }
 
   Future<String?> _askName({String initial = ''}) {
-    final controller = TextEditingController(text: initial);
     final s = S.of(context);
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(s.shopping_aisle_name),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: Theme.of(context).textTheme.bodyLarge,
-          onSubmitted: (v) => Navigator.pop(context, v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: Text(s.shopping_save)),
-        ],
-      ),
+    return askName(
+      context,
+      title: initial.isEmpty ? s.shopping_add_aisle : s.shopping_rename,
+      label: s.shopping_aisle_name,
+      buttonLabel: s.common_save,
+      icon: FontAwesomeIcons.layerGroup,
+      initialName: initial,
     );
   }
 
@@ -72,6 +66,7 @@ class _ShoppingAislesPageState extends State<ShoppingAislesPage> {
   Future<void> _delete(int index) async {
     final s = S.of(context);
     final bool? ok = await showAlertDialog(
+      destructive: true,
       context: context,
       title: s.remove_button,
       action: s.remove_button,
@@ -83,6 +78,8 @@ class _ShoppingAislesPageState extends State<ShoppingAislesPage> {
   Future<void> _reset() async {
     final s = S.of(context);
     final bool? ok = await showAlertDialog(
+      action: s.common_reset,
+      destructive: true,
       context: context,
       title: s.shopping_reset_aisles,
       description: Text(s.shopping_reset_aisles_confirm, textAlign: TextAlign.center),
@@ -100,13 +97,13 @@ class _ShoppingAislesPageState extends State<ShoppingAislesPage> {
       appBar: AppBar(
         title: Text(s.shopping_aisles_title),
         actions: [
-          IconButton(tooltip: s.shopping_reset_aisles, icon: const Icon(Icons.restart_alt), onPressed: _reset),
+          IconButton(tooltip: s.shopping_reset_aisles, icon: const FaIcon(FontAwesomeIcons.arrowRotateLeft), onPressed: _reset),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
+        tooltip: s.shopping_add_aisle,
         onPressed: _add,
-        icon: const Icon(Icons.add),
-        label: Text(s.shopping_add_aisle),
+        child: const FaIcon(FontAwesomeIcons.plus),
       ),
       body: ReorderableListView.builder(
         padding: const EdgeInsets.only(bottom: 96),
@@ -119,10 +116,16 @@ class _ShoppingAislesPageState extends State<ShoppingAislesPage> {
         },
         itemBuilder: (context, i) => ListTile(
           key: ValueKey(aisles[i]),
-          leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
+          leading: ReorderableDragStartListener(index: i, child: const FaIcon(FontAwesomeIcons.gripLines)),
           title: Text(aisles[i], style: textStyle),
           onTap: () => _rename(i),
-          trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(i)),
+          trailing: PopupMenuButton<String>(
+            onSelected: (a) => a == 'rename' ? _rename(i) : _delete(i),
+            itemBuilder: (_) => [
+              iconMenuItem(context, value: 'rename', label: s.shopping_rename, icon: FontAwesomeIcons.penToSquare),
+              iconMenuItem(context, value: 'delete', label: s.remove_button, icon: FontAwesomeIcons.trashCan),
+            ],
+          ),
         ),
       ),
     );

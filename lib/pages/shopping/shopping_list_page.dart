@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:diacritic/diacritic.dart';
 import 'package:file_picker/file_picker.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../widgets/core_widgets/my_text_field.dart';
 import '../../database/database_mgr.dart';
 import '../../database/hive_db.dart';
 import '../../generated/l10n.dart';
@@ -21,6 +23,9 @@ import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import 'shopping_aisles_page.dart';
 import 'shopping_list_share_page.dart';
+import '../../widgets/core_widgets/neutral_style.dart';
+import '../../widgets/core_widgets/icon_menu_item.dart';
+import '../../widgets/core_widgets/empty_state.dart';
 
 class ShoppingListPage extends StatefulWidget {
   final String listId;
@@ -91,6 +96,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
         await _localMgr.deleteShoppingItems(list.id, list.items.where((i) => i.checked).map((i) => i.id).toList());
       case 'clear':
         final bool? ok = await showAlertDialog(
+          destructive: true,
           context: context,
           title: s.shopping_clear,
           action: s.remove_button,
@@ -189,7 +195,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
           return Scaffold(appBar: AppBar(), body: Center(child: Text(s.shopping_empty)));
         }
         final bool canWrite = list.canWrite(_localMgr.getUserId());
-        final TextStyle textStyle = Theme.of(context).textTheme.bodyLarge!;
 
         final toBuy = _sorted(list.items.where((i) => !i.checked).toList(), byAisle: _byAisle);
         final inCart = _sorted(list.items.where((i) => i.checked).toList(), byAisle: false);
@@ -215,23 +220,23 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
               if (!list.personal)
                 IconButton(
                   tooltip: s.shopping_share,
-                  icon: Icon(list.users.length > 1 ? Icons.group : Icons.person_add_alt),
+                  icon: Icon(list.users.length > 1 ? FontAwesomeIcons.userGroup : FontAwesomeIcons.userPlus),
                   onPressed: () => _openShare(list),
                 ),
               IconButton(
                 tooltip: _byAisle ? s.shopping_sort_alpha : s.shopping_group_by_aisle,
-                icon: Icon(_byAisle ? Icons.sort_by_alpha : Icons.view_agenda_outlined),
+                icon: Icon(_byAisle ? FontAwesomeIcons.arrowDownAZ : FontAwesomeIcons.layerGroup),
                 onPressed: () => setState(() => _byAisle = !_byAisle),
               ),
               PopupMenuButton<String>(
                 onSelected: (a) => _onMenu(list, a),
                 itemBuilder: (_) => [
                   if (canWrite) ...[
-                    PopupMenuItem(value: 'remove_checked', child: Text(s.shopping_remove_checked, style: textStyle)),
-                    PopupMenuItem(value: 'clear', child: Text(s.shopping_clear, style: textStyle)),
+                    iconMenuItem(context, value: 'remove_checked', label: s.shopping_remove_checked, icon: FontAwesomeIcons.listCheck),
+                    iconMenuItem(context, value: 'clear', label: s.shopping_clear, icon: FontAwesomeIcons.trashCan),
                   ],
-                  PopupMenuItem(value: 'export', child: Text(s.shopping_export_csv, style: textStyle)),
-                  PopupMenuItem(value: 'aisles', child: Text(s.shopping_manage_aisles, style: textStyle)),
+                  iconMenuItem(context, value: 'export', label: s.shopping_export_csv, icon: FontAwesomeIcons.fileCsv),
+                  iconMenuItem(context, value: 'aisles', label: s.shopping_manage_aisles, icon: FontAwesomeIcons.layerGroup),
                 ],
               ),
             ],
@@ -243,25 +248,19 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
               children: [
                 if (canWrite)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: TextField(
-                      controller: _newItem,
-                      style: textStyle,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        hintText: s.shopping_add_item_hint,
-                        isDense: true,
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(icon: const Icon(Icons.add), onPressed: () => _addTypedItem(list)),
-                      ),
-                      onSubmitted: (_) => _addTypedItem(list),
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                    child: MyTextField(
+                      label: s.shopping_add_item_hint,
+                      icon: FontAwesomeIcons.cartPlus,
+                      textEditingController: _newItem,
+                      textCapitalization: TextCapitalization.sentences,
+                      suffixIcon: FontAwesomeIcons.plus,
+                      bSubmitOnSuffixIconPressed: true,
+                      onSubmit: () => _addTypedItem(list),
                     ),
                   ),
                 if (list.items.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Center(child: Text(s.shopping_empty, style: textStyle)),
-                  ),
+                  EmptyState(message: s.shopping_empty, icon: FontAwesomeIcons.basketShopping),
                 ...rows,
               ],
             ),
@@ -273,7 +272,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
 
   Widget _sectionHeader(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+    child: Text(title, style: Theme.of(context).textTheme.displayMedium),
   );
 
   Widget _itemTile(BuildContext context, ShoppingList list, ShoppingItem item, bool canWrite) {
@@ -306,7 +305,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
         color: theme.colorScheme.error,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 16),
-        child: Icon(Icons.delete, color: theme.colorScheme.onError),
+        child: FaIcon(FontAwesomeIcons.trashCan, color: theme.colorScheme.onError),
       ),
       onDismissed: (_) => _delete(list, item),
       child: GestureDetector(onLongPress: () => _edit(list, item), child: tile),
@@ -353,36 +352,34 @@ class _ItemEditDialogState extends State<_ItemEditDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(controller: _name, style: textStyle, decoration: InputDecoration(labelText: s.shopping_item_name)),
+          MyTextField(label: s.shopping_item_name, textEditingController: _name),
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: _quantity,
-                  style: textStyle,
+                child: MyTextField(
+                  label: s.ingredient_quantity,
+                  textEditingController: _quantity,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: s.ingredient_quantity),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(controller: _unit, style: textStyle, decoration: InputDecoration(labelText: s.ingredient_unit)),
-              ),
+              Expanded(child: MyTextField(label: s.ingredient_unit, textEditingController: _unit)),
             ],
           ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: DropdownButtonFormField<String>(
             initialValue: aisles.contains(_aisle) ? _aisle : null,
-            isExpanded: true,
-            dropdownColor: theme.cardColor,
-            decoration: InputDecoration(labelText: s.shopping_aisle),
-            items: aisles.map((a) => DropdownMenuItem(value: a, child: Text(a, style: textStyle))).toList(),
-            onChanged: (a) => setState(() => _aisle = a ?? _aisle),
+              isExpanded: true,
+              dropdownColor: theme.cardColor,
+              decoration: myInputDecoration(context, label: s.shopping_aisle),
+              items: aisles.map((a) => DropdownMenuItem(value: a, child: Text(a, style: textStyle))).toList(),
+              onChanged: (a) => setState(() => _aisle = a ?? _aisle),
+            ),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        TextButton(style: neutralTextButtonStyle(context), onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
         ElevatedButton(
           onPressed: () {
             final String name = _name.text.trim();
@@ -397,7 +394,7 @@ class _ItemEditDialogState extends State<_ItemEditDialog> {
                 ..aisle = _aisle,
             );
           },
-          child: Text(s.shopping_save),
+          child: Text(s.common_save),
         ),
       ],
     );

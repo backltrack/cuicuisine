@@ -49,7 +49,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 ),
                 const Spacer(),
                 PopupMenuButton(
-                  icon: const Icon(Icons.palette),
+                  icon: const FaIcon(FontAwesomeIcons.palette),
                   itemBuilder: (context) => List<PopupMenuItem>.generate(
                     AppThemes.themes.length,
                     (index) => PopupMenuItem(
@@ -79,7 +79,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 ),
                 const Spacer(),
                 PopupMenuButton(
-                  icon: const Icon(Icons.language),
+                  icon: const FaIcon(FontAwesomeIcons.language),
                   itemBuilder: (context) => List<PopupMenuItem>.generate(
                     S.delegate.supportedLocales.length,
                     (index) => PopupMenuItem(
@@ -170,6 +170,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
             leading: const FaIcon(FontAwesomeIcons.rightFromBracket),
             onTap: () async {
               bool? shouldSignOut = await showAlertDialog(
+                destructive: true,
                 context: context,
                 title: S.of(context).sign_out_popup_title,
                 action: S.of(context).sign_out_popup_title,

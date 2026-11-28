@@ -28,6 +28,7 @@ class _AccountPageState extends State<AccountPage> {
     final TextEditingController nameEditingController = TextEditingController(text: user!.name);
 
     final bool? confirmed = await showAlertDialog(
+      action: S.of(context).common_save,
       context: context,
       title: S.of(context).account_edit_name,
       description: MyTextField(

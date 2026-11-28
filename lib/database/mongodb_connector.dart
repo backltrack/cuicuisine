@@ -18,6 +18,7 @@ import 'oauth2.dart';
 import '../models/data_model.dart';
 import '../models/shopping_model.dart';
 import '../models/meal_plan_model.dart';
+import '../generated/l10n.dart';
 import '../utilities/recipe_import_parser.dart';
 
 final _log = Logger('MongoConnector');
@@ -238,14 +239,14 @@ class MongoConnector {
       bool result = bool.parse(response.body);
       if (wasOnline != result) {
         DatabaseMgr().isOnline = result;
-        ToastNotifier().showInfo(result ? "Back online" : "You are offline");
+        ToastNotifier().showInfo(result ? S.current.back_online : S.current.you_are_offline);
       }
       if (result) await checkMinimumVersion();
       return result;
     } catch (e) {
       _log.warning('error', e);
       DatabaseMgr().isOnline = false;
-      ToastNotifier().showError("You are offline");
+      ToastNotifier().showError(S.current.you_are_offline);
       return false;
     }
   }

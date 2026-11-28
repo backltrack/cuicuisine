@@ -1,79 +1,120 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 
+import '../../widgets/core_widgets/my_text_field.dart';
+import '../../widgets/core_widgets/neutral_style.dart';
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
 import '../../l10n/locale_mgr.dart';
 import '../../models/meal_plan_model.dart';
 import 'meal_plan_page.dart';
 import 'meal_plan_share_page.dart';
+import '../../widgets/core_widgets/empty_state.dart';
 
-/// Name + period of a menu. Returns null when cancelled.
+/// Name + period of a menu (full page, like the other name pages).
+/// Returns null when cancelled.
 Future<(String, DateTimeRange)?> showMealPlanEditor(
   BuildContext context, {
   String? initialName,
   DateTimeRange? initialRange,
-}) async {
-  final s = S.of(context);
-  final String locale = LocaleMgr.getLocale(context);
-  final DateTime today = DateTime.now();
-  DateTimeRange range = initialRange ??
-      DateTimeRange(
-        start: DateTime(today.year, today.month, today.day),
-        end: DateTime(today.year, today.month, today.day + 6),
-      );
-  final controller = TextEditingController(
-    text: initialName ?? s.menu_default_name(DateFormat('d MMMM', locale).format(range.start)),
-  );
+}) {
+  return Navigator.of(context).push<(String, DateTimeRange)>(MaterialPageRoute(
+    builder: (_) => MealPlanEditorPage(initialName: initialName, initialRange: initialRange),
+  ));
+}
 
-  return showDialog<(String, DateTimeRange)>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        final DateFormat format = DateFormat('EEE d MMM', locale);
-        return AlertDialog(
-          title: Text(initialName == null ? s.menu_new : s.menu_edit),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: controller,
-                style: Theme.of(context).textTheme.bodyLarge,
-                decoration: InputDecoration(labelText: s.menu_name),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.date_range),
-                title: Text(s.menu_period),
-                subtitle: Text('${format.format(range.start)} → ${format.format(range.end)}'),
-                onTap: () async {
-                  final DateTimeRange? picked = await showDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(today.year - 1),
-                    lastDate: DateTime(today.year + 2),
-                    initialDateRange: range,
-                  );
-                  if (picked != null) setState(() => range = picked);
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-            ElevatedButton(
-              onPressed: () {
-                final String name = controller.text.trim();
-                if (name.isNotEmpty) Navigator.pop(context, (name, range));
-              },
-              child: Text(s.shopping_save),
+class MealPlanEditorPage extends StatefulWidget {
+  final String? initialName;
+  final DateTimeRange? initialRange;
+
+  const MealPlanEditorPage({super.key, this.initialName, this.initialRange});
+
+  @override
+  State<MealPlanEditorPage> createState() => _MealPlanEditorPageState();
+}
+
+class _MealPlanEditorPageState extends State<MealPlanEditorPage> {
+  final TextEditingController _name = TextEditingController();
+  late DateTimeRange _range;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final DateTime today = DateTime.now();
+    _range = widget.initialRange ??
+        DateTimeRange(
+          start: DateTime(today.year, today.month, today.day),
+          end: DateTime(today.year, today.month, today.day + 6),
+        );
+    _name.text = widget.initialName ??
+        S.of(context).menu_default_name(DateFormat('d MMMM', LocaleMgr.getLocale(context)).format(_range.start));
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickRange() async {
+    final DateTime today = DateTime.now();
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 2),
+      initialDateRange: _range,
+      builder: neutralPickerTheme,
+    );
+    if (picked != null) setState(() => _range = picked);
+  }
+
+  void _submit() {
+    final String name = _name.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, (name, _range));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final DateFormat format = DateFormat('EEE d MMM', LocaleMgr.getLocale(context));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.initialName == null ? s.menu_new : s.menu_edit)),
+      body: Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            MyTextField(
+              label: s.menu_name,
+              icon: FontAwesomeIcons.utensils,
+              textEditingController: _name,
+              maxLength: 60,
+              autofocus: widget.initialName == null,
+              textCapitalization: TextCapitalization.sentences,
+              onSubmit: _submit,
+            ),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.calendarDays, color: theme.textTheme.bodyLarge!.color),
+              title: Text(s.menu_period, style: theme.textTheme.bodyLarge),
+              subtitle: Text('${format.format(_range.start)} → ${format.format(_range.end)}'),
+              onTap: _pickRange,
             ),
           ],
-        );
-      },
-    ),
-  );
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton.extended(
+        label: Text(s.common_save),
+        onPressed: _submit,
+      ),
+    );
+  }
 }
 
 /// "My menus" and "Shared with me", most recent first.
@@ -112,15 +153,15 @@ class _MealPlansPageState extends State<MealPlansPage> {
         actions: [
           IconButton(
             tooltip: s.menu_join,
-            icon: const Icon(Icons.group_add),
+            icon: const FaIcon(FontAwesomeIcons.rightToBracket),
             onPressed: () => showJoinMealPlanDialog(context),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
+        tooltip: s.menu_new,
         onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: Text(s.menu_new),
+        child: const FaIcon(FontAwesomeIcons.plus),
       ),
       body: RefreshIndicator(
         onRefresh: () => DatabaseMgr().synchronization.sync(),
@@ -133,7 +174,7 @@ class _MealPlansPageState extends State<MealPlansPage> {
             final shared = all.where((p) => p.ownerId != userId).toList();
 
             Widget tile(MealPlan plan) => ListTile(
-              leading: Icon(plan.users.length > 1 ? Icons.group : Icons.restaurant_menu),
+              leading: Icon(plan.users.length > 1 ? FontAwesomeIcons.userGroup : FontAwesomeIcons.calendarWeek),
               title: Text(plan.name, style: Theme.of(context).textTheme.bodyLarge),
               subtitle: Text(
                 '${format.format(keyToDate(plan.startDate))} → ${format.format(keyToDate(plan.endDate))}'
@@ -146,17 +187,17 @@ class _MealPlansPageState extends State<MealPlansPage> {
 
             Widget header(String title) => Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+              child: Text(title, style: Theme.of(context).textTheme.displayMedium),
             );
 
             return ListView(
               padding: const EdgeInsets.only(bottom: 96),
               children: [
                 header(s.menu_my_menus),
-                if (mine.isEmpty) ListTile(title: Text(s.menu_none)),
+                if (mine.isEmpty) EmptyState(message: s.menu_none, icon: FontAwesomeIcons.utensils),
                 ...mine.map(tile),
                 if (shared.isNotEmpty) ...[
-                  header(s.shopping_shared_with_me),
+                  header(s.common_shared_with_me),
                   ...shared.map(tile),
                 ],
               ],

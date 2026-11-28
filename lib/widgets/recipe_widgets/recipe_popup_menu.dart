@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
@@ -29,7 +30,7 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(child: Text(S.of(context).shopping_add_to_list, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge)),
-              Icon(Icons.add_shopping_cart, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+              FaIcon(FontAwesomeIcons.cartPlus, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
             ],
           ),
         )
@@ -43,7 +44,7 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(S.of(context).recipe_menu_copy_to_book, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge),
-              Icon(Icons.copy, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+              FaIcon(FontAwesomeIcons.copy, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
             ],
           ),
         )
@@ -57,7 +58,7 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(S.of(context).recipe_menu_share, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge),
-              Icon(Icons.share, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+              FaIcon(FontAwesomeIcons.share, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
             ],
           ),
         )
@@ -72,7 +73,7 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(S.of(context).recipe_menu_export_to_pdf, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge),
-              Icon(Icons.picture_as_pdf, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+              FaIcon(FontAwesomeIcons.filePdf, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
             ],
           ),
         )
@@ -87,7 +88,7 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(S.of(context).recipe_menu_remove, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge),
-              Icon(Icons.delete_forever, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+              FaIcon(FontAwesomeIcons.trashCan, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
             ],
           ),
         ),

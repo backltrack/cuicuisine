@@ -95,6 +95,7 @@ class _RecipeImagesEditionPageState extends State<RecipeImagesEditionPage> {
         }
 
         bool? leave = await showAlertDialog(
+          destructive: true,
           context: context,
           title: S.of(context).popup_loose_data_title,
           action: S.of(context).popup_quit_title,
@@ -151,7 +152,7 @@ class _RecipeImagesEditionPageState extends State<RecipeImagesEditionPage> {
                     children: [
                       FloatingActionButton(
                         backgroundColor: _pictures.length >= maxPictures
-                            ? Colors.grey
+                            ? Theme.of(context).disabledColor
                             : ThemeMgr.getTheme(context)!.primaryColorDark,
                         onPressed: _pictures.length >= maxPictures
                             ? null
@@ -186,7 +187,7 @@ class _RecipeImagesEditionPageState extends State<RecipeImagesEditionPage> {
                         const SizedBox(width: 12),
                         FloatingActionButton(
                           backgroundColor: _pictures.length >= maxPictures
-                              ? Colors.grey
+                              ? Theme.of(context).disabledColor
                               : ThemeMgr.getTheme(context)!.primaryColorDark,
                           onPressed: _pictures.length >= maxPictures
                               ? null
@@ -226,6 +227,7 @@ class _RecipeImagesEditionPageState extends State<RecipeImagesEditionPage> {
                     imageId: _pictures[index],
                     onRemove: () async {
                       await showAlertDialog(
+                        destructive: true,
                         context: context,
                         title: S.of(context).popup_delete_title,
                         action: S.of(context).popup_delete_title,

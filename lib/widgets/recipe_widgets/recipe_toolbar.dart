@@ -110,7 +110,7 @@ class RecipeToolbar extends StatelessWidget {
                                         ),
                                       ),
                                       if (m == sortMethod)
-                                        Icon(Icons.check, size: 18, color: fg),
+                                        FaIcon(FontAwesomeIcons.check, size: 18, color: fg),
                                     ],
                                   ),
                                 ),

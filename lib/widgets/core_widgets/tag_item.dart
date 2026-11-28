@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../themes/theme_mgr.dart';
 
@@ -12,7 +13,7 @@ class TagItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Chip(
         label: Text(title, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge),
-        deleteIcon: Icon(Icons.cancel),
+        deleteIcon: FaIcon(FontAwesomeIcons.circleXmark),
         onDeleted: onRemove
     );
   }

@@ -10,6 +10,9 @@ import '../../models/local_model.dart';
 import '../../models/update_model.dart';
 import '../../utilities/recipe_import_parser.dart';
 import '../../utilities/string_functions.dart';
+import '../../widgets/core_widgets/my_text_field.dart';
+import '../../widgets/core_widgets/neutral_style.dart';
+import '../../themes/colors.dart';
 
 enum _Resolution { unresolved, matched, create, ignored }
 
@@ -263,23 +266,18 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            controller: _url,
+          child: MyTextField(
+            label: s.import_url_hint,
+            icon: FontAwesomeIcons.link,
+            textEditingController: _url,
             keyboardType: TextInputType.url,
-            decoration: InputDecoration(
-              hintText: s.import_url_hint,
-              border: const OutlineInputBorder(),
-              isDense: true,
-              suffixIcon: IconButton(
-                tooltip: s.import_paste,
-                icon: const Icon(Icons.content_paste),
-                onPressed: () async {
-                  final data = await Clipboard.getData(Clipboard.kTextPlain);
-                  if (data?.text != null) setState(() => _url.text = data!.text!.trim());
-                },
-              ),
-            ),
-            onSubmitted: (_) => _analyze(),
+            suffixIcon: FontAwesomeIcons.paste,
+            suffixIconTooltip: s.import_paste,
+            onSuffixIconPressed: () async {
+              final data = await Clipboard.getData(Clipboard.kTextPlain);
+              if (data?.text != null) setState(() => _url.text = data!.text!.trim());
+            },
+            onSubmit: _analyze,
           ),
         ),
         const SizedBox(width: 8),
@@ -297,57 +295,51 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
     final TextStyle textStyle = theme.textTheme.bodyLarge!;
 
     Widget numberField(TextEditingController c, String label, {String? suffix}) => Expanded(
-      child: TextField(
-        controller: c,
+      child: MyTextField(
+        label: label,
+        textEditingController: c,
         keyboardType: TextInputType.number,
-        style: textStyle,
-        decoration: InputDecoration(labelText: label, suffixText: suffix, isDense: true),
+        suffixText: suffix,
       ),
     );
 
     return [
-      const SizedBox(height: 16),
-      TextField(
-        controller: _name,
-        style: textStyle,
-        decoration: InputDecoration(labelText: s.ingredient_name),
+      const SizedBox(height: 8),
+      MyTextField(
+        label: s.ingredient_name,
+        textEditingController: _name,
+        textCapitalization: TextCapitalization.sentences,
       ),
-      const SizedBox(height: 12),
       Row(
         children: [
           numberField(_servings, s.ingredient_quantity),
-          const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: TextField(
-              controller: _servingsType,
-              style: textStyle,
-              decoration: InputDecoration(labelText: s.ingredient_quantity_type_dialog_label, isDense: true),
+            child: MyTextField(
+              label: s.ingredient_quantity_type_dialog_label,
+              textEditingController: _servingsType,
             ),
           ),
         ],
       ),
-      const SizedBox(height: 12),
       Row(
         children: [
           numberField(_prep, s.time_widget_preparation, suffix: 'min'),
-          const SizedBox(width: 12),
           numberField(_cook, s.time_widget_cooking, suffix: 'min'),
-          const SizedBox(width: 12),
           numberField(_wait, s.time_widget_waiting, suffix: 'min'),
         ],
       ),
       const SizedBox(height: 24),
-      Text(s.ingredient_widget_title, style: theme.textTheme.titleMedium),
+      Text(s.ingredient_widget_title, style: theme.textTheme.displayMedium),
       const SizedBox(height: 8),
       ..._lines.map((l) => _lineCard(context, l)),
       const SizedBox(height: 16),
-      Card(
+      NeutralCard(
         margin: EdgeInsets.zero,
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
-          title: Text(s.import_steps_count(_recipe!.steps.length), style: theme.textTheme.titleMedium),
+          title: Text(s.import_steps_count(_recipe!.steps.length), style: theme.textTheme.displayMedium),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -369,13 +361,13 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
     final bool ignored = line.resolution == _Resolution.ignored;
 
     final (IconData icon, Color color, String label) = switch (line.resolution) {
-      _Resolution.matched => (Icons.check_circle, Colors.green, beautifyName(line.match!.name)),
-      _Resolution.create => (Icons.add_circle, theme.colorScheme.primary, s.import_line_new(line.createName)),
-      _Resolution.ignored => (Icons.remove_circle_outline, theme.disabledColor, s.import_line_ignored),
-      _Resolution.unresolved => (Icons.error, theme.colorScheme.error, s.import_line_unresolved),
+      _Resolution.matched => (FontAwesomeIcons.circleCheck, StatusColors.success, beautifyName(line.match!.name)),
+      _Resolution.create => (FontAwesomeIcons.circlePlus, theme.colorScheme.primary, s.import_line_new(line.createName)),
+      _Resolution.ignored => (FontAwesomeIcons.circleMinus, theme.disabledColor, s.import_line_ignored),
+      _Resolution.unresolved => (FontAwesomeIcons.circleExclamation, theme.colorScheme.error, s.import_line_unresolved),
     };
 
-    return Card(
+    return NeutralCard(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
@@ -389,7 +381,7 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: theme.colorScheme.tertiary),
+                    FaIcon(FontAwesomeIcons.circleInfo, size: 16, color: theme.colorScheme.tertiary),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
@@ -405,12 +397,11 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
               children: [
                 if (!ignored) ...[
                   SizedBox(
-                    width: 64,
-                    child: TextField(
-                      controller: line.quantity,
-                      style: textStyle,
+                    width: 96,
+                    child: MyTextField(
+                      label: s.ingredient_quantity_edition,
+                      textEditingController: line.quantity,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(isDense: true, hintText: s.ingredient_quantity_edition),
                     ),
                   ),
                   PopupMenuButton<String>(
@@ -446,7 +437,7 @@ class _RecipeImportPageState extends State<RecipeImportPage> {
                           Expanded(
                             child: Text(label, style: textStyle, overflow: TextOverflow.ellipsis),
                           ),
-                          Icon(Icons.edit, size: 16, color: textStyle.color),
+                          FaIcon(FontAwesomeIcons.penToSquare, size: 16, color: textStyle.color),
                         ],
                       ),
                     ),
@@ -523,28 +514,23 @@ class _IngredientPickerState extends State<_IngredientPicker> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: _search,
+              padding: const EdgeInsets.all(8),
+              child: MyTextField(
+                label: s.search,
+                icon: FontAwesomeIcons.magnifyingGlass,
+                textEditingController: _search,
                 autofocus: true,
-                style: textStyle,
-                decoration: InputDecoration(
-                  hintText: s.search,
-                  prefixIcon: const Icon(Icons.search),
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-                onChanged: (_) => setState(() {}),
+                onChanged: (String _) => setState(() {}),
               ),
             ),
             if (name.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.add_circle_outline),
+                leading: const FaIcon(FontAwesomeIcons.circlePlus),
                 title: Text(s.import_create(name), style: textStyle),
                 onTap: () => Navigator.pop(context, (_Resolution.create, null, name)),
               ),
             ListTile(
-              leading: const Icon(Icons.remove_circle_outline),
+              leading: const FaIcon(FontAwesomeIcons.circleMinus),
               title: Text(s.import_ignore, style: textStyle),
               onTap: () => Navigator.pop(context, (_Resolution.ignored, null, '')),
             ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../utilities/logger.dart';
 import '../utilities/toast_notifier.dart';
+import '../generated/l10n.dart';
 import './database_mgr.dart';
 import '../models/data_model.dart';
 import '../models/update_model.dart';
@@ -91,18 +92,16 @@ class Synchronization {
       ope = await _localMgr.getFirstOperation();
     }
     if (successCount > 0) {
-      ToastNotifier().showSuccess("$successCount operations pushed");
+      ToastNotifier().showSuccess(S.current.sync_pushed(successCount));
     }
     if (notAuthorizedCount > 0) {
-      ToastNotifier().showError(
-        "$notAuthorizedCount operations failed: not authorized",
-      );
+      ToastNotifier().showError(S.current.sync_failed_not_authorized(notAuthorizedCount));
     }
     if (notFoundCount > 0) {
-      ToastNotifier().showError("$notFoundCount operations failed: not found");
+      ToastNotifier().showError(S.current.sync_failed_not_found(notFoundCount));
     }
     if (conflictCount > 0) {
-      ToastNotifier().showError("$conflictCount operations failed: conflict");
+      ToastNotifier().showError(S.current.sync_failed_conflict(conflictCount));
     }
 
     if (failedOperations.isEmpty) {
@@ -125,9 +124,7 @@ class Synchronization {
           pushAfter: false,
         );
       }
-      ToastNotifier().showWarning(
-        "${failedOperations.length} operations failed to push, re-queued",
-      );
+      ToastNotifier().showWarning(S.current.sync_requeued(failedOperations.length));
 
       return false;
     }

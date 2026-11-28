@@ -9,6 +9,7 @@ import '../../themes/theme_mgr.dart';
 import '../../utilities/string_functions.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/core_widgets/my_text_field.dart';
+import '../../widgets/core_widgets/neutral_style.dart';
 
 class BookTagsEditionPage extends StatefulWidget {
   const BookTagsEditionPage({super.key});
@@ -93,12 +94,13 @@ class _BookTagsEditionPageState extends State<BookTagsEditionPage> {
         ),
         actions: [
           TextButton(
+            style: neutralTextButtonStyle(ctx),
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(S.of(context).cancel),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(S.of(context).ok),
+            child: Text(S.of(context).common_save),
           ),
         ],
       ),
@@ -122,6 +124,7 @@ class _BookTagsEditionPageState extends State<BookTagsEditionPage> {
     bool? confirmed;
     if (usageCount == 0) {
       confirmed = await showAlertDialog(
+        destructive: true,
         context: context,
         title: S.of(context).popup_delete_title,
         action: S.of(context).popup_delete_title,
@@ -130,30 +133,17 @@ class _BookTagsEditionPageState extends State<BookTagsEditionPage> {
         ),
       );
     } else {
-      confirmed = await showDialog<bool>(
+      confirmed = await showAlertDialog(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(S.of(context).popup_delete_title),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(S.of(context).tag_delete_used_warning(usageCount, tag.name)),
-              const SizedBox(height: 8),
-              Text(S.of(context).tag_delete_used_confirm),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(S.of(context).cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(
-                S.of(context).remove_button,
-                style: const TextStyle(color: Colors.red),
-              ),
-            ),
+        title: S.of(context).popup_delete_title,
+        action: S.of(context).remove_button,
+        destructive: true,
+        description: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(S.of(context).tag_delete_used_warning(usageCount, tag.name)),
+            const SizedBox(height: 8),
+            Text(S.of(context).tag_delete_used_confirm),
           ],
         ),
       );

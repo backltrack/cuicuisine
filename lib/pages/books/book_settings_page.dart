@@ -192,6 +192,7 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
                           return;
                         }
                         showAlertDialog(
+                          destructive: true,
                           context: context,
                           title: S.of(context).popup_delete_title,
                           action: S.of(context).popup_delete_title,
@@ -230,6 +231,7 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
                           return;
                         }
                         showAlertDialog(
+                          destructive: true,
                           context: context,
                           title: S.of(context).popup_quit_title,
                           action: S.of(context).popup_quit_title,
@@ -357,6 +359,7 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
                                                     return;
                                                   }
                                                   showAlertDialog(
+                                                    destructive: true,
                                                     context: context,
                                                     title: S
                                                         .of(context)

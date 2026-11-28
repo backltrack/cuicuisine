@@ -120,3 +120,17 @@ class LightColors {
     }
   );
 }
+
+/// Colors that carry a meaning (same in both themes): use them instead of
+/// Colors.green / Colors.red... so the whole app stays consistent.
+class StatusColors {
+  StatusColors._();
+
+  static const Color success = Color(0xff4caf50); // synced, online, valid
+  static const Color error = Color(0xffe53935); // offline, invalid
+  static const Color warning = Color(0xffe8a030); // = notificationColor
+  static const Color info = Color(0xff2196f3); // pending sync, information
+  static const Color favorite = Color(0xffffc107); // favorite star
+  static const Color link = Color(0xff42a5f5); // links in recipe steps
+}
+

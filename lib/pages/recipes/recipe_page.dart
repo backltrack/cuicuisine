@@ -26,6 +26,7 @@ import '../../widgets/recipe_widgets/recipe_tags_widget.dart';
 import '../../widgets/recipe_widgets/recipe_time_widget.dart';
 import 'recipe_name_page.dart';
 import '../../utilities/logger.dart';
+import '../../themes/colors.dart';
 
 final _log = Logger('RecipePage');
 
@@ -186,6 +187,7 @@ class _RecipePageState extends State<RecipePage> {
                             return;
                           case "remove":
                             return showAlertDialog(
+                              destructive: true,
                               context: context,
                               title: S.of(context).popup_delete_title,
                               action: S.of(context).popup_delete_title,
@@ -268,7 +270,7 @@ class _RecipePageState extends State<RecipePage> {
             userAccess.index > AccessLevel.read.index &&
                 DatabaseMgr().isCompatible
             ? FloatingActionButton(
-                child: Icon(isEditMode ? Icons.check : Icons.edit),
+                child: Icon(isEditMode ? FontAwesomeIcons.check : FontAwesomeIcons.penToSquare),
                 onPressed: () {
                   setState(() {
                     isEditMode = !isEditMode;
@@ -346,14 +348,15 @@ class _RecipePageState extends State<RecipePage> {
                               // make refresh recipes
                               updateRecipes = "reloadRecipes";
                             },
+                            // same star as the recipe list: outline when not favorite
                             icon: FaIcon(
-                              FontAwesomeIcons.solidStar,
+                              isFav
+                                  ? FontAwesomeIcons.solidStar
+                                  : FontAwesomeIcons.star,
                               size: 21,
                               color: isFav
-                                  ? Colors.amber
-                                  : ThemeMgr.getTheme(
-                                      context,
-                                    )!.iconTheme.color!.withOpacity(0.5),
+                                  ? StatusColors.favorite
+                                  : ThemeMgr.getTheme(context)!.iconTheme.color,
                             ),
                           ),
                         ),

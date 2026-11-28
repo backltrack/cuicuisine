@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,6 +8,7 @@ import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
 import '../../utilities/toast_notifier.dart';
 import 'alert_dialog.dart';
+import '../../pages/common/shared_document_join_page.dart';
 
 /// Extracts a document id (24 hex chars) from a share link or a raw code.
 String? sharedDocumentIdFromText(String text) => RegExp(r'[a-fA-F0-9]{24}').firstMatch(text)?.group(0);
@@ -66,10 +68,11 @@ class _SharedDocumentSharePageState extends State<SharedDocumentSharePage> {
   Future<void> _remove(String userId) async {
     final s = S.of(context);
     final bool? ok = await showAlertDialog(
+      destructive: true,
       context: context,
       title: s.remove_button,
       action: s.remove_button,
-      description: Text(s.shopping_remove_member(_names?[userId] ?? userId), textAlign: TextAlign.center),
+      description: Text(s.common_remove_member(_names?[userId] ?? userId), textAlign: TextAlign.center),
     );
     if (ok != true) return;
     if (await widget.removeUser(userId)) {
@@ -83,6 +86,7 @@ class _SharedDocumentSharePageState extends State<SharedDocumentSharePage> {
     final s = S.of(context);
     final navigator = Navigator.of(context);
     final bool? ok = await showAlertDialog(
+      destructive: true,
       context: context,
       title: widget.leaveLabel,
       action: widget.leaveLabel,
@@ -114,8 +118,8 @@ class _SharedDocumentSharePageState extends State<SharedDocumentSharePage> {
             child: Text(widget.description, style: theme.textTheme.bodyMedium),
           ),
           ListTile(
-            leading: const Icon(Icons.share),
-            title: Text(s.shopping_share_link, style: textStyle),
+            leading: const FaIcon(FontAwesomeIcons.share),
+            title: Text(s.common_share_link, style: textStyle),
             onTap: () => Share.share(widget.link, subject: widget.shareSubject),
           ),
           const SizedBox(height: 16),
@@ -136,35 +140,33 @@ class _SharedDocumentSharePageState extends State<SharedDocumentSharePage> {
           const Divider(height: 32),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(s.shopping_members, style: theme.textTheme.titleMedium),
+            child: Text(s.common_members, style: theme.textTheme.displayMedium),
           ),
           if (_names == null)
             const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
           else
             ...widget.users().map((userId) {
               final List<String> tags = [
-                if (userId == widget.ownerId) s.shopping_owner,
-                if (userId == me) s.shopping_you,
+                if (userId == widget.ownerId) s.common_owner,
+                if (userId == me) s.common_you,
               ];
               return ListTile(
-                leading: const Icon(Icons.person_outline),
+                leading: const FaIcon(FontAwesomeIcons.user),
                 title: Text(_names![userId] ?? '…', style: textStyle),
                 subtitle: tags.isEmpty ? null : Text(tags.join(', ')),
                 trailing: isOwner && userId != me
-                    ? IconButton(icon: const Icon(Icons.person_remove_outlined), onPressed: () => _remove(userId))
+                    ? IconButton(icon: const FaIcon(FontAwesomeIcons.userMinus), onPressed: () => _remove(userId))
                     : null,
               );
             }),
-          if (!isOwner)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                icon: const Icon(Icons.logout),
-                label: Text(widget.leaveLabel),
-                onPressed: _leave,
-              ),
+          if (!isOwner) ...[
+            const Divider(),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.rightFromBracket, color: textStyle.color),
+              title: Text(widget.leaveLabel, style: textStyle),
+              onTap: _leave,
             ),
+          ],
         ],
       ),
     );
@@ -203,33 +205,9 @@ Future<void> joinSharedDocument({
   open();
 }
 
-/// Paste a share link or code; returns the document id.
-Future<String?> askSharedDocumentId(BuildContext context, {required String title, required String hint, required String failed}) async {
-  final s = S.of(context);
-  final controller = TextEditingController();
-  final ClipboardData? clip = await Clipboard.getData(Clipboard.kTextPlain);
-  final String? fromClipboard = sharedDocumentIdFromText(clip?.text ?? '');
-  if (fromClipboard != null) controller.text = fromClipboard;
-  if (!context.mounted) return null;
-
-  final String? text = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        style: Theme.of(context).textTheme.bodyLarge,
-        decoration: InputDecoration(hintText: hint),
-        onSubmitted: (v) => Navigator.pop(context, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-        ElevatedButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(s.join_button)),
-      ],
-    ),
-  );
-  final String? id = sharedDocumentIdFromText(text ?? '');
-  if (id == null && text != null && text.trim().isNotEmpty) ToastNotifier().showError(failed);
-  return id;
+/// Join page (code, paste, QR code); returns the document id.
+Future<String?> askSharedDocumentId(BuildContext context, {required String title, required String hint, required String failed}) {
+  return Navigator.of(context).push<String>(MaterialPageRoute(
+    builder: (_) => SharedDocumentJoinPage(title: title, label: hint, failed: failed),
+  ));
 }

@@ -69,6 +69,7 @@ class _RecipeTimeEditionPageState extends State<RecipeTimeEditionPage> {
         }
 
         bool? result = await showAlertDialog(
+          destructive: true,
           context: context,
           title: S.of(context).popup_loose_data_title,
           action: S.of(context).popup_quit_title,

@@ -17,6 +17,9 @@ class MyTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final String? suffixText;
   final IconData? suffixIcon;
+  /// action of [suffixIcon] (else: submit when [bSubmitOnSuffixIconPressed])
+  final VoidCallback? onSuffixIconPressed;
+  final String? suffixIconTooltip;
   final bool isPassword;
   final int? maxLength;
   final int maxLines;
@@ -37,6 +40,8 @@ class MyTextField extends StatefulWidget {
     this.textCapitalization,
     this.suffixText,
     this.suffixIcon,
+    this.onSuffixIconPressed,
+    this.suffixIconTooltip,
     this.isPassword=false,
     this.maxLength,
     this.maxLines=1,
@@ -135,7 +140,7 @@ class _MyTextFieldState extends State<MyTextField> {
             suffixStyle: ThemeMgr.getTheme(context)!.textTheme.displayMedium,
             suffixIcon: widget.isPassword ? IconButton(
               padding: EdgeInsets.zero,
-              icon: FaIcon(isObscured ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash, color: Colors.grey, size: 20),
+              icon: FaIcon(isObscured ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash, color: ThemeMgr.getTheme(context)!.textTheme.bodyMedium!.color, size: 20),
               onPressed: () {
                 setState(() {
                   isObscured = !isObscured;
@@ -143,7 +148,8 @@ class _MyTextFieldState extends State<MyTextField> {
               },
             ) : widget.suffixIcon != null ?
               IconButton(
-                onPressed: widget.bSubmitOnSuffixIconPressed ? () => widget.onSubmit!() : null,
+                tooltip: widget.suffixIconTooltip,
+                onPressed: widget.onSuffixIconPressed ?? (widget.bSubmitOnSuffixIconPressed ? () => widget.onSubmit!() : null),
                 icon: Icon(widget.suffixIcon!, color: ThemeMgr.getTheme(context)!.textTheme.bodyMedium!.color, size: 20)
               )
               : null,
@@ -172,3 +178,25 @@ class _MyTextFieldState extends State<MyTextField> {
     );
   }
 }
+
+/// Same look as [MyTextField] for other form fields (dropdowns...).
+/// Wrap the field in `Padding(padding: EdgeInsets.all(8))` like MyTextField.
+InputDecoration myInputDecoration(BuildContext context, {required String label, IconData? icon}) {
+  final theme = ThemeMgr.getTheme(context)!;
+  final border = OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
+    borderSide: BorderSide(color: theme.textTheme.bodyMedium!.color!, width: 2),
+  );
+  return InputDecoration(
+    labelText: label,
+    labelStyle: theme.textTheme.bodyLarge,
+    prefixIcon: icon != null ? Icon(icon, color: theme.textTheme.bodyMedium!.color, size: 20) : null,
+    border: border,
+    enabledBorder: border,
+    focusedBorder: OutlineInputBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderSide: BorderSide(color: theme.primaryColor, width: 2),
+    ),
+  );
+}
+

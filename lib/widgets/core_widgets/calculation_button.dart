@@ -30,7 +30,7 @@ class _CalculationButtonWidgetState extends State<CalculationButtonWidget> {
       children: [
         Text(_value != 1 ? _value.toStringAsFixed(3) : ''),
         IconTheme(
-          data: _isEnabled ? ThemeMgr.getTheme(context)!.iconTheme.copyWith(color: ThemeMgr.getTheme(context)!.primaryColor) : ThemeMgr.getTheme(context)!.iconTheme.copyWith(color: Colors.grey),
+          data: _isEnabled ? ThemeMgr.getTheme(context)!.iconTheme.copyWith(color: ThemeMgr.getTheme(context)!.primaryColor) : ThemeMgr.getTheme(context)!.iconTheme.copyWith(color: ThemeMgr.getTheme(context)!.disabledColor),
           child: IconButton(
             icon: const FaIcon(FontAwesomeIcons.calculator),
             onPressed: () async {

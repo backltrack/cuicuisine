@@ -42,6 +42,8 @@ import '../widgets/recipe_widgets/book_picker_popup.dart';
 import '../widgets/recipe_widgets/recipe_panel_widget.dart';
 import '../utilities/breakpoints.dart';
 import '../utilities/logger.dart';
+import '../themes/colors.dart';
+import '../widgets/core_widgets/empty_state.dart';
 
 final _log = Logger('HomePage');
 
@@ -239,6 +241,8 @@ class _HomePageState extends State<HomePage> {
               );
             case "remove":
               return showAlertDialog(
+                action: S.of(context).remove_button,
+                destructive: true,
                 context: context,
                 title: S.of(context).popup_delete_title,
                 description: userAccess.index <= AccessLevel.read.index
@@ -563,7 +567,7 @@ class _HomePageState extends State<HomePage> {
                               child: FloatingActionButton(
                                 heroTag: 'fab_add_recipe',
                                 onPressed: _addRecipe,
-                                child: const Icon(Icons.add),
+                                child: const FaIcon(FontAwesomeIcons.plus),
                               ),
                             ),
                         ],
@@ -592,7 +596,7 @@ class _HomePageState extends State<HomePage> {
                               child: FloatingActionButton(
                                 heroTag: 'fab_edit_recipe',
                                 onPressed: _editPanelRecipe,
-                                child: const Icon(Icons.edit),
+                                child: const FaIcon(FontAwesomeIcons.penToSquare),
                               ),
                             ),
                         ],
@@ -611,7 +615,7 @@ class _HomePageState extends State<HomePage> {
           ? null
           : FloatingActionButton(
               onPressed: _addRecipe,
-              child: const Icon(Icons.add),
+              child: const FaIcon(FontAwesomeIcons.plus),
             ),
     );
   }
@@ -626,7 +630,7 @@ class _HomePageState extends State<HomePage> {
         if (!DatabaseMgr().isCompatible)
           MaterialBanner(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            backgroundColor: const Color(0xFFE6A817),
+            backgroundColor: Theme.of(context).hintColor, // notification color
             leading: const FaIcon(
               FontAwesomeIcons.triangleExclamation,
               color: Colors.white,
@@ -639,7 +643,7 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFFE6A817),
+                  foregroundColor: Theme.of(context).hintColor,
                 ),
                 onPressed: () async {
                   final serverUri = DatabaseMgr().localMgr.getServerUri();
@@ -664,7 +668,7 @@ class _HomePageState extends State<HomePage> {
           ),
         Expanded(
           child: selectedBook == null
-              ? ListTile(title: Text(S.of(context).book_choice))
+              ? EmptyState(message: S.of(context).book_choice, icon: FontAwesomeIcons.book)
               : RefreshIndicator(
                   onRefresh: refreshData,
                   child: Builder(
@@ -741,7 +745,7 @@ class _HomePageState extends State<HomePage> {
                           },
                         );
                       } else if (recipes != null) {
-                        return ListTile(title: Text(S.of(context).no_recipe));
+                        return ListView(children: [EmptyState(message: S.of(context).no_recipe, icon: FontAwesomeIcons.utensils)]);
                       } else {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -765,12 +769,12 @@ class _HomePageState extends State<HomePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.edit_note, color: textStyle.color),
+              leading: FaIcon(FontAwesomeIcons.filePen, color: textStyle.color),
               title: Text(S.of(context).add_recipe_new, style: textStyle),
               onTap: () => Navigator.pop(context, 'new'),
             ),
             ListTile(
-              leading: Icon(Icons.link, color: textStyle.color),
+              leading: FaIcon(FontAwesomeIcons.link, color: textStyle.color),
               title: Text(S.of(context).add_recipe_import, style: textStyle),
               onTap: () => Navigator.pop(context, 'import'),
             ),
@@ -882,8 +886,8 @@ class _HomePageState extends State<HomePage> {
                       height: 12.0,
                       decoration: BoxDecoration(
                         color: DatabaseMgr().isOnline
-                            ? Colors.green
-                            : Colors.red,
+                            ? StatusColors.success
+                            : StatusColors.error,
                         shape: BoxShape.circle,
                       ),
                     ),

@@ -145,14 +145,13 @@ class _EmailRegistrationState extends State<EmailRegistration> {
                     if (mounted) Navigator.of(context).pushNamedAndRemoveUntil(OnboardingPage.route, (Route<dynamic> route) => false);
                   },
                   onFailure: (String reason) {
+                    final s = S.of(context);
                     if (reason == "Email already exists") {
-                      ToastNotifier().showInfo("An account using this email address already exists.");
-                    }
-                    if (reason == "Incorrect password") {
-                      ToastNotifier().showError("Password doesn't satisfy security contraints");
-                    }
-                    else {
-                      ToastNotifier().showError("Registration failed, please try later.");
+                      ToastNotifier().showInfo(s.registration_email_exists);
+                    } else if (reason == "Incorrect password") {
+                      ToastNotifier().showError(s.registration_password_invalid);
+                    } else {
+                      ToastNotifier().showError(s.registration_failed);
                     }
                   }
                 );

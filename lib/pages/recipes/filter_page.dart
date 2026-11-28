@@ -3,12 +3,14 @@ import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../widgets/core_widgets/my_text_field.dart';
 import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
 import '../../models/recipe_filter.dart';
 import '../../utilities/string_functions.dart';
 import '../../utilities/time_functions.dart';
 import '../../widgets/recipe_widgets/recipe_toolbar.dart';
+import '../../widgets/core_widgets/neutral_style.dart';
 
 /// Full-screen filter editor working on a draft copy of [filter].
 /// Pops with the draft when applied, with null when cancelled.
@@ -56,7 +58,7 @@ class _FilterPageState extends State<FilterPage> {
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const FaIcon(FontAwesomeIcons.xmark),
               tooltip: s.cancel,
               onPressed: () => Navigator.pop(context),
             ),
@@ -164,7 +166,7 @@ class _FilterPageState extends State<FilterPage> {
                         ),
                         if (_draft.time > 0)
                           IconButton(
-                            icon: const Icon(Icons.close),
+                            icon: const FaIcon(FontAwesomeIcons.xmark),
                             onPressed: () => _draft.time = 0,
                           ),
                       ],
@@ -191,22 +193,18 @@ class _FilterPageState extends State<FilterPage> {
                 selectedCount: _draft.ingredients.length,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: s.search,
-                        prefixIcon: const Icon(Icons.search),
-                        isDense: true,
-                        border: const OutlineInputBorder(),
-                      ),
-                      onChanged: (v) => setState(() => _ingredientSearch = v),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: MyTextField(
+                      label: s.search,
+                      icon: FontAwesomeIcons.magnifyingGlass,
+                      onChanged: (String v) => setState(() => _ingredientSearch = v),
                     ),
                   ),
                   _chipWrap(
                     _sortedIngredients()
                         .map(
-                          (ing) => FilterChip(
-                            label: Text(beautifyName(ing)),
+                          (ing) => NeutralFilterChip(
+                            label: beautifyName(ing),
                             selected: _draft.hasIngredient(ing),
                             onSelected: (_) => _draft.toggleIngredient(ing),
                           ),
@@ -265,8 +263,8 @@ class _FilterPageState extends State<FilterPage> {
               (byCategory[category]!
                     ..sort((a, b) => _norm(a.name).compareTo(_norm(b.name))))
                   .map(
-                    (tag) => FilterChip(
-                      label: Text(tag.name),
+                    (tag) => NeutralFilterChip(
+                      label: tag.name,
                       selected: _draft.hasTag(tag),
                       onSelected: (_) => _draft.toggleTag(tag),
                     ),
@@ -305,7 +303,7 @@ class _FilterPageState extends State<FilterPage> {
           Flexible(
             child: Text(
               title,
-              style: icon != null ? theme.textTheme.titleMedium : textStyle,
+              style: icon != null ? theme.textTheme.displayMedium : textStyle,
             ),
           ),
           if (selectedCount > 0) ...[
@@ -340,7 +338,7 @@ class _FilterPageState extends State<FilterPage> {
             FaIcon(icon, size: 18, color: theme.textTheme.bodyLarge!.color),
             const SizedBox(width: 10),
           ],
-          Text(title, style: theme.textTheme.titleMedium),
+          Text(title, style: theme.textTheme.displayMedium),
         ],
       ),
     );

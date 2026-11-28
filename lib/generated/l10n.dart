@@ -2479,10 +2479,10 @@ class S {
   }
 
   /// `Partagées avec moi`
-  String get shopping_shared_with_me {
+  String get common_shared_with_me {
     return Intl.message(
       'Partagées avec moi',
-      name: 'shopping_shared_with_me',
+      name: 'common_shared_with_me',
       desc: '',
       args: [],
     );
@@ -2712,10 +2712,10 @@ class S {
   }
 
   /// `Enregistrer`
-  String get shopping_save {
+  String get common_save {
     return Intl.message(
       'Enregistrer',
-      name: 'shopping_save',
+      name: 'common_save',
       desc: '',
       args: [],
     );
@@ -2927,10 +2927,10 @@ class S {
   }
 
   /// `Partager le lien`
-  String get shopping_share_link {
+  String get common_share_link {
     return Intl.message(
       'Partager le lien',
-      name: 'shopping_share_link',
+      name: 'common_share_link',
       desc: '',
       args: [],
     );
@@ -2947,40 +2947,40 @@ class S {
   }
 
   /// `Membres`
-  String get shopping_members {
+  String get common_members {
     return Intl.message(
       'Membres',
-      name: 'shopping_members',
+      name: 'common_members',
       desc: '',
       args: [],
     );
   }
 
   /// `propriétaire`
-  String get shopping_owner {
+  String get common_owner {
     return Intl.message(
       'propriétaire',
-      name: 'shopping_owner',
+      name: 'common_owner',
       desc: '',
       args: [],
     );
   }
 
   /// `toi`
-  String get shopping_you {
+  String get common_you {
     return Intl.message(
       'toi',
-      name: 'shopping_you',
+      name: 'common_you',
       desc: '',
       args: [],
     );
   }
 
   /// `Retirer {name} de la liste ?`
-  String shopping_remove_member(Object name) {
+  String common_remove_member(Object name) {
     return Intl.message(
       'Retirer $name de la liste ?',
-      name: 'shopping_remove_member',
+      name: 'common_remove_member',
       desc: '',
       args: [name],
     );
@@ -3568,6 +3568,156 @@ class S {
     return Intl.message(
       'Tous les livres',
       name: 'menu_all_books',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Réinitialiser`
+  String get common_reset {
+    return Intl.message(
+      'Réinitialiser',
+      name: 'common_reset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Continuer`
+  String get common_continue {
+    return Intl.message(
+      'Continuer',
+      name: 'common_continue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passer hors ligne`
+  String get common_go_offline {
+    return Intl.message(
+      'Passer hors ligne',
+      name: 'common_go_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification envoyée} other{{count} modifications envoyées}}`
+  String sync_pushed(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification envoyée',
+      other: '$count modifications envoyées',
+      name: 'sync_pushed',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : accès non autorisé} other{{count} modifications refusées : accès non autorisé}}`
+  String sync_failed_not_authorized(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : accès non autorisé',
+      other: '$count modifications refusées : accès non autorisé',
+      name: 'sync_failed_not_authorized',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : élément introuvable} other{{count} modifications refusées : éléments introuvables}}`
+  String sync_failed_not_found(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : élément introuvable',
+      other: '$count modifications refusées : éléments introuvables',
+      name: 'sync_failed_not_found',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : conflit} other{{count} modifications refusées : conflit}}`
+  String sync_failed_conflict(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : conflit',
+      other: '$count modifications refusées : conflit',
+      name: 'sync_failed_conflict',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification non envoyée, nouvel essai plus tard} other{{count} modifications non envoyées, nouvel essai plus tard}}`
+  String sync_requeued(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification non envoyée, nouvel essai plus tard',
+      other: '$count modifications non envoyées, nouvel essai plus tard',
+      name: 'sync_requeued',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Tu es hors ligne`
+  String get you_are_offline {
+    return Intl.message(
+      'Tu es hors ligne',
+      name: 'you_are_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chargement`
+  String get loading {
+    return Intl.message(
+      'Chargement',
+      name: 'loading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De nouveau en ligne`
+  String get back_online {
+    return Intl.message(
+      'De nouveau en ligne',
+      name: 'back_online',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Un compte existe déjà avec cette adresse email.`
+  String get registration_email_exists {
+    return Intl.message(
+      'Un compte existe déjà avec cette adresse email.',
+      name: 'registration_email_exists',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Le mot de passe ne respecte pas les règles de sécurité.`
+  String get registration_password_invalid {
+    return Intl.message(
+      'Le mot de passe ne respecte pas les règles de sécurité.',
+      name: 'registration_password_invalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `L'inscription a échoué, réessaie plus tard.`
+  String get registration_failed {
+    return Intl.message(
+      'L\'inscription a échoué, réessaie plus tard.',
+      name: 'registration_failed',
       desc: '',
       args: [],
     );

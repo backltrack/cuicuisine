@@ -16,6 +16,7 @@ import '../home_page.dart';
 import './email_check_page.dart';
 import './onboarding_page.dart';
 import '../../utilities/logger.dart';
+import '../../themes/colors.dart';
 
 final _log = Logger('AuthenticationPage');
 
@@ -102,6 +103,7 @@ class _LogInPageState extends State<LogInPage> with TickerProviderStateMixin {
       if (user != null) {
         if (!mounted) return;
         bool? goOffline = await showAlertDialog(
+          action: S.of(context).common_go_offline,
           context: context,
           title: S.of(context).offline_alert_title,
           description: Text(S.of(context).offline_alert_description)
@@ -193,7 +195,7 @@ class _LogInPageState extends State<LogInPage> with TickerProviderStateMixin {
                         height: 10,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: DatabaseMgr().isOnline ? Colors.green : Colors.red
+                          color: DatabaseMgr().isOnline ? StatusColors.success : StatusColors.error
                         )
                       ),
                       Text(

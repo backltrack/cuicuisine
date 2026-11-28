@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../database/database_mgr.dart';
@@ -9,6 +10,9 @@ import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import 'shopping_list_page.dart';
 import 'shopping_list_share_page.dart';
+import '../../widgets/core_widgets/icon_menu_item.dart';
+import '../../widgets/core_widgets/empty_state.dart';
+import '../common/name_entry_page.dart';
 
 /// "My lists" (personal list first) and "Shared with me".
 class ShoppingListsPage extends StatefulWidget {
@@ -31,26 +35,14 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
   }
 
   Future<String?> _askName(BuildContext context, {String initial = ''}) {
-    final controller = TextEditingController(text: initial);
     final s = S.of(context);
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(s.shopping_list_name),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: Theme.of(context).textTheme.bodyLarge,
-          onSubmitted: (v) => Navigator.pop(context, v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(s.shopping_save),
-          ),
-        ],
-      ),
+    return askName(
+      context,
+      title: initial.isEmpty ? s.shopping_new_list : s.shopping_rename,
+      label: s.shopping_list_name,
+      buttonLabel: s.common_save,
+      icon: FontAwesomeIcons.listUl,
+      initialName: initial,
     );
   }
 
@@ -70,6 +62,7 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
         }
       case 'delete':
         final bool? ok = await showAlertDialog(
+          destructive: true,
           context: context,
           title: s.shopping_delete_list,
           action: s.remove_button,
@@ -82,6 +75,7 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
         );
       case 'leave':
         final bool? ok = await showAlertDialog(
+          destructive: true,
           context: context,
           title: s.shopping_leave,
           action: s.shopping_leave,
@@ -104,15 +98,15 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
         actions: [
           IconButton(
             tooltip: s.shopping_join,
-            icon: const Icon(Icons.group_add),
+            icon: const FaIcon(FontAwesomeIcons.rightToBracket),
             onPressed: () => showJoinShoppingListDialog(context),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
+        tooltip: s.shopping_new_list,
         onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: Text(s.shopping_new_list),
+        child: const FaIcon(FontAwesomeIcons.plus),
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
@@ -133,10 +127,10 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
               children: [
                 _header(context, s.shopping_my_lists),
                 if (mine.isEmpty)
-                  ListTile(title: Text(s.shopping_no_list_offline)),
+                  EmptyState(message: s.shopping_no_list_offline, icon: FontAwesomeIcons.cartShopping),
                 ...mine.map((l) => _tile(context, l, isOwner: true)),
                 if (shared.isNotEmpty) ...[
-                  _header(context, s.shopping_shared_with_me),
+                  _header(context, s.common_shared_with_me),
                   ...shared.map((l) => _tile(context, l, isOwner: false)),
                 ],
               ],
@@ -149,14 +143,14 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
 
   Widget _header(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+    child: Text(title, style: Theme.of(context).textTheme.displayMedium),
   );
 
   Widget _tile(BuildContext context, ShoppingList list, {required bool isOwner}) {
     final s = S.of(context);
     final TextStyle textStyle = Theme.of(context).textTheme.bodyLarge!;
     return ListTile(
-      leading: Icon(list.personal ? Icons.person : (list.users.length > 1 ? Icons.group : Icons.list_alt)),
+      leading: Icon(list.personal ? FontAwesomeIcons.user : (list.users.length > 1 ? FontAwesomeIcons.userGroup : FontAwesomeIcons.listUl)),
       title: Text(shoppingListDisplayName(context, list), style: textStyle),
       subtitle: Text(s.shopping_items_count(list.remainingCount)),
       onTap: () => Navigator.of(context).push(
@@ -167,12 +161,12 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
           : PopupMenuButton<String>(
               onSelected: (a) => _onMenu(list, a),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'share', child: Text(s.shopping_share, style: textStyle)),
+                iconMenuItem(context, value: 'share', label: s.shopping_share, icon: FontAwesomeIcons.share),
                 if (isOwner) ...[
-                  PopupMenuItem(value: 'rename', child: Text(s.shopping_rename, style: textStyle)),
-                  PopupMenuItem(value: 'delete', child: Text(s.shopping_delete_list, style: textStyle)),
+                  iconMenuItem(context, value: 'rename', label: s.shopping_rename, icon: FontAwesomeIcons.penToSquare),
+                  iconMenuItem(context, value: 'delete', label: s.shopping_delete_list, icon: FontAwesomeIcons.trashCan),
                 ] else
-                  PopupMenuItem(value: 'leave', child: Text(s.shopping_leave, style: textStyle)),
+                  iconMenuItem(context, value: 'leave', label: s.shopping_leave, icon: FontAwesomeIcons.rightFromBracket),
               ],
             ),
     );

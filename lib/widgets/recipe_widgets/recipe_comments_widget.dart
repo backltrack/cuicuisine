@@ -108,6 +108,7 @@ class _RecipeCommentsWidgetState extends State<RecipeCommentsWidget> {
                                     widget.userAccess == AccessLevel.own
                                 ? () {
                                     showAlertDialog(
+                                      destructive: true,
                                       context: context,
                                       title: S.of(context).comment_remove_title,
                                       action: S.of(context).popup_delete_title,

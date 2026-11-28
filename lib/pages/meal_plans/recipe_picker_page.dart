@@ -1,10 +1,13 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/core_widgets/neutral_style.dart';
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
 import '../../widgets/core_widgets/search_app_bar.dart';
+import '../../widgets/core_widgets/empty_state.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Picks a recipe among all the user's books. Pops with (recipe, book).
 class RecipePickerPage extends StatefulWidget {
@@ -53,8 +56,8 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
                   for (final book in [null, ...books])
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        label: Text(book?.name ?? s.menu_all_books),
+                      child: NeutralChoiceChip(
+                        label: book?.name ?? s.menu_all_books,
                         selected: _bookId == book?.id,
                         onSelected: (_) => setState(() => _bookId = book?.id),
                       ),
@@ -64,7 +67,7 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
             ),
           Expanded(
             child: entries.isEmpty
-                ? Center(child: Text(s.no_recipe, style: textStyle))
+                ? EmptyState(message: s.no_recipe, icon: FontAwesomeIcons.utensils)
                 : ListView.builder(
                     itemCount: entries.length,
                     itemBuilder: (_, i) {

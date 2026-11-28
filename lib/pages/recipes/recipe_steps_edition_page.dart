@@ -43,6 +43,7 @@ class _RecipeStepsEditionPageState extends State<RecipeStepsEditionPage> {
           return;
         }
         await showAlertDialog(
+          destructive: true,
           context: context,
           title: S.of(context).popup_loose_data_title,
           action: S.of(context).popup_quit_title,
@@ -83,6 +84,7 @@ class _RecipeStepsEditionPageState extends State<RecipeStepsEditionPage> {
             onPressed: () async {
               bool returnValue = false;
               await showAlertDialog(
+                destructive: true,
                 context: context,
                 title: S.of(context).popup_loose_data_title,
                 action: S.of(context).popup_quit_title,
