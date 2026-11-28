@@ -1370,6 +1370,11 @@ class HiveConnector {
     }
   }
 
+  /// Removes a list from this device only (left or removed from it).
+  Future<void> removeShoppingListLocally(String id) async {
+    await getShoppingList(id)?.delete();
+  }
+
   /// True when queued operations on this list were not pushed yet: the server
   /// version must not overwrite them.
   bool hasPendingShoppingOperations(String listId) {

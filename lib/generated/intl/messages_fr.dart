@@ -51,11 +51,17 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m11(count) =>
       "${Intl.plural(count, zero: 'Rien à acheter', one: '1 article à acheter', other: '${count} articles à acheter')}";
 
-  static String m12(quantity) => "Déjà dans la liste : ${quantity}";
+  static String m12(name) => "Tu as rejoint « ${name} »";
 
-  static String m13(total) => "Additionner (${total})";
+  static String m13(name) => "Quitter « ${name} » ? Tu n\'y auras plus accès.";
 
-  static String m14(count, name) =>
+  static String m14(name) => "Retirer ${name} de la liste ?";
+
+  static String m15(quantity) => "Déjà dans la liste : ${quantity}";
+
+  static String m16(total) => "Additionner (${total})";
+
+  static String m17(count, name) =>
       "Ce tag est utilisé dans ${count} recette(s) (\"${name}\"). La suppression le retirera de toutes ces recettes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -441,12 +447,25 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Article supprimé"),
         "shopping_item_name": MessageLookupByLibrary.simpleMessage("Article"),
         "shopping_items_count": m11,
+        "shopping_join":
+            MessageLookupByLibrary.simpleMessage("Rejoindre une liste"),
+        "shopping_join_confirm": MessageLookupByLibrary.simpleMessage(
+            "Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier."),
+        "shopping_join_failed": MessageLookupByLibrary.simpleMessage(
+            "Impossible de rejoindre la liste. Vérifie le lien et ta connexion."),
+        "shopping_join_hint":
+            MessageLookupByLibrary.simpleMessage("Lien ou code de la liste"),
+        "shopping_joined": m12,
+        "shopping_leave":
+            MessageLookupByLibrary.simpleMessage("Quitter la liste"),
+        "shopping_leave_confirm": m13,
         "shopping_list":
             MessageLookupByLibrary.simpleMessage("Liste des courses"),
         "shopping_list_name":
             MessageLookupByLibrary.simpleMessage("Nom de la liste"),
         "shopping_manage_aisles":
             MessageLookupByLibrary.simpleMessage("Gérer les rayons"),
+        "shopping_members": MessageLookupByLibrary.simpleMessage("Membres"),
         "shopping_my_lists": MessageLookupByLibrary.simpleMessage("Mes listes"),
         "shopping_new_list":
             MessageLookupByLibrary.simpleMessage("Nouvelle liste"),
@@ -454,10 +473,12 @@ class MessageLookup extends MessageLookupByLibrary {
             "Connecte-toi au serveur pour créer ta liste de courses."),
         "shopping_no_writable_list": MessageLookupByLibrary.simpleMessage(
             "Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne."),
+        "shopping_owner": MessageLookupByLibrary.simpleMessage("propriétaire"),
         "shopping_personal_list":
             MessageLookupByLibrary.simpleMessage("Ma liste"),
         "shopping_remove_checked":
             MessageLookupByLibrary.simpleMessage("Retirer les articles cochés"),
+        "shopping_remove_member": m14,
         "shopping_rename": MessageLookupByLibrary.simpleMessage("Renommer"),
         "shopping_reset_aisles": MessageLookupByLibrary.simpleMessage(
             "Revenir aux rayons par défaut"),
@@ -465,6 +486,12 @@ class MessageLookup extends MessageLookupByLibrary {
             "Remplacer tes rayons par ceux par défaut ? Les rayons déjà choisis pour tes ingrédients sont conservés."),
         "shopping_save": MessageLookupByLibrary.simpleMessage("Enregistrer"),
         "shopping_servings": MessageLookupByLibrary.simpleMessage("Pour"),
+        "shopping_share":
+            MessageLookupByLibrary.simpleMessage("Partager la liste"),
+        "shopping_share_description": MessageLookupByLibrary.simpleMessage(
+            "Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier."),
+        "shopping_share_link":
+            MessageLookupByLibrary.simpleMessage("Partager le lien"),
         "shopping_shared_with_me":
             MessageLookupByLibrary.simpleMessage("Partagées avec moi"),
         "shopping_sort_alpha":
@@ -474,12 +501,13 @@ class MessageLookup extends MessageLookupByLibrary {
         "shopping_undo": MessageLookupByLibrary.simpleMessage("Annuler"),
         "shopping_unit_conflict_description": MessageLookupByLibrary.simpleMessage(
             "Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s\'il faut les convertir et les additionner, ou les garder sur une ligne séparée."),
-        "shopping_unit_conflict_existing": m12,
-        "shopping_unit_conflict_merge": m13,
+        "shopping_unit_conflict_existing": m15,
+        "shopping_unit_conflict_merge": m16,
         "shopping_unit_conflict_separate":
             MessageLookupByLibrary.simpleMessage("Ligne séparée"),
         "shopping_unit_conflict_title":
             MessageLookupByLibrary.simpleMessage("Unités différentes"),
+        "shopping_you": MessageLookupByLibrary.simpleMessage("toi"),
         "sign_out_popup_description": MessageLookupByLibrary.simpleMessage(
             "Veux-tu vraiment te déconnecter ?"),
         "sign_out_popup_title":
@@ -517,7 +545,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Autres"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Veux-tu quand même le supprimer ?"),
-        "tag_delete_used_warning": m14,
+        "tag_delete_used_warning": m17,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cuisson"),
         "time_widget_preparation":

@@ -24,6 +24,7 @@ import 'recipes/recipe_page.dart';
 import 'recipes/filter_page.dart';
 import 'recipes/recipe_import_page.dart';
 import 'shopping/shopping_lists_page.dart';
+import 'shopping/shopping_list_share_page.dart';
 import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
@@ -375,6 +376,8 @@ class _HomePageState extends State<HomePage> {
       _openRecipeFromDeepLink(recipeId);
     }
 
+    _checkPendingShoppingDeepLink();
+
     final bookId = DatabaseMgr().pendingDeepLinkBookId;
     if (bookId != null) {
       DatabaseMgr().pendingDeepLinkBookId = null;
@@ -387,6 +390,13 @@ class _HomePageState extends State<HomePage> {
         }
       });
     }
+  }
+
+  void _checkPendingShoppingDeepLink() {
+    final listId = DatabaseMgr().pendingDeepLinkShoppingListId;
+    if (listId == null) return;
+    DatabaseMgr().pendingDeepLinkShoppingListId = null;
+    joinShoppingListById(context, listId);
   }
 
   void _openRecipeFromDeepLink(String recipeId) {

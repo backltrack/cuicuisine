@@ -16,6 +16,7 @@ class DatabaseMgr with ChangeNotifier {
 
   String? pendingDeepLinkRecipeId;
   String? pendingDeepLinkBookId;
+  String? pendingDeepLinkShoppingListId;
 
   bool get isOnline => _isOnline;
   bool get isCompatible => _isCompatible;

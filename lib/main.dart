@@ -140,6 +140,8 @@ class _CuicuisineState extends State<Cuicuisine> {
       DatabaseMgr().pendingDeepLinkRecipeId = id;
     } else if (uri.host == 'book') {
       DatabaseMgr().pendingDeepLinkBookId = id;
+    } else if (uri.host == 'shopping') {
+      DatabaseMgr().pendingDeepLinkShoppingListId = id;
     } else {
       return;
     }

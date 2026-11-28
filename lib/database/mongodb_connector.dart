@@ -494,6 +494,47 @@ class MongoConnector {
     return null;
   }
 
+  // sharing: online only (like books)
+
+  /// Joins a shared list and stores it locally. Returns the list, null on failure.
+  Future<ShoppingList?> joinShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/join/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return null;
+    final ShoppingList? list = await fetchShoppingList(id);
+    if (list == null) return null;
+    await DatabaseMgr().localMgr.saveShoppingListFromServer(list);
+    await _addShoppingListChange(id, OperationType.update);
+    return list;
+  }
+
+  /// Leaves a list shared with the user and removes it locally.
+  Future<bool> leaveShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/leave/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addShoppingListChange(id, OperationType.update);
+    await DatabaseMgr().localMgr.removeShoppingListLocally(id);
+    return true;
+  }
+
+  /// Owner only: removes a member.
+  Future<bool> removeUserFromShoppingList(String listId, String userId) async {
+    final response = await _securePostJsonRequest('/shopping/remove_user', {'listId': listId, 'userId': userId});
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addShoppingListChange(listId, OperationType.update);
+    final ShoppingList? list = await fetchShoppingList(listId);
+    if (list != null) await DatabaseMgr().localMgr.saveShoppingListFromServer(list);
+    return true;
+  }
+
+  /// Member names by user id.
+  Future<Map<String, String>> getShoppingListUserNames(String listId) async {
+    final response = await _secureGetRequest('/shopping/get_users/$listId');
+    if (response != null && response.statusCode == 200) {
+      return Map<String, String>.from(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return {};
+  }
+
   /// Reconciles local lists with the server: fetches new or updated lists and
   /// removes the ones the user is not a member of anymore. Lists with operations
   /// still waiting in the queue are left untouched until they are pushed.

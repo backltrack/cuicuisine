@@ -330,5 +330,20 @@
   "shopping_csv_exported": "List exported",
   "shopping_from_recipes": "For: {recipes}",
   "shopping_csv_header": "Aisle;Item;Quantity;Unit;Checked;Recipes",
-  "shopping_no_writable_list": "No list available. Open the shopping lists once connected to create yours."
+  "shopping_no_writable_list": "No list available. Open the shopping lists once connected to create yours.",
+
+  "shopping_share": "Share the list",
+  "shopping_share_link": "Share the link",
+  "shopping_share_description": "People who open this link join the list and can edit it.",
+  "shopping_members": "Members",
+  "shopping_owner": "owner",
+  "shopping_you": "you",
+  "shopping_remove_member": "Remove {name} from the list?",
+  "shopping_leave": "Leave the list",
+  "shopping_leave_confirm": "Leave “{name}”? You will lose access to it.",
+  "shopping_join": "Join a list",
+  "shopping_join_hint": "List link or code",
+  "shopping_join_confirm": "Join this shopping list? You will be able to see and edit it.",
+  "shopping_join_failed": "Could not join the list. Check the link and your connection.",
+  "shopping_joined": "You joined “{name}”"
 }

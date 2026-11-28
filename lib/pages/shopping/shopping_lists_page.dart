@@ -4,9 +4,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
 import '../../models/shopping_model.dart';
+import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import 'shopping_list_page.dart';
+import 'shopping_list_share_page.dart';
 
 /// "My lists" (personal list first) and "Shared with me".
 class ShoppingListsPage extends StatefulWidget {
@@ -74,6 +76,20 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
           description: Text(s.shopping_delete_list_confirm(list.name), textAlign: TextAlign.center),
         );
         if (ok == true) await DatabaseMgr().localMgr.deleteShoppingList(list.id);
+      case 'share':
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => ShoppingListSharePage(listId: list.id)),
+        );
+      case 'leave':
+        final bool? ok = await showAlertDialog(
+          context: context,
+          title: s.shopping_leave,
+          action: s.shopping_leave,
+          description: Text(s.shopping_leave_confirm(list.name), textAlign: TextAlign.center),
+        );
+        if (ok == true && !await DatabaseMgr().remoteMgr.leaveShoppingList(list.id)) {
+          ToastNotifier().showError(s.connexion_needed2);
+        }
     }
   }
 
@@ -83,7 +99,16 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
     final String? userId = DatabaseMgr().localMgr.getUserId();
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.shopping_title)),
+      appBar: AppBar(
+        title: Text(s.shopping_title),
+        actions: [
+          IconButton(
+            tooltip: s.shopping_join,
+            icon: const Icon(Icons.group_add),
+            onPressed: () => showJoinShoppingListDialog(context),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.add),
@@ -137,15 +162,19 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => ShoppingListPage(listId: list.id)),
       ),
-      trailing: isOwner && !list.personal
-          ? PopupMenuButton<String>(
+      trailing: list.personal
+          ? null
+          : PopupMenuButton<String>(
               onSelected: (a) => _onMenu(list, a),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'rename', child: Text(s.shopping_rename, style: textStyle)),
-                PopupMenuItem(value: 'delete', child: Text(s.shopping_delete_list, style: textStyle)),
+                PopupMenuItem(value: 'share', child: Text(s.shopping_share, style: textStyle)),
+                if (isOwner) ...[
+                  PopupMenuItem(value: 'rename', child: Text(s.shopping_rename, style: textStyle)),
+                  PopupMenuItem(value: 'delete', child: Text(s.shopping_delete_list, style: textStyle)),
+                ] else
+                  PopupMenuItem(value: 'leave', child: Text(s.shopping_leave, style: textStyle)),
               ],
-            )
-          : null,
+            ),
     );
   }
 }

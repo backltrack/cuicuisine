@@ -2915,6 +2915,146 @@ class S {
       args: [],
     );
   }
+
+  /// `Partager la liste`
+  String get shopping_share {
+    return Intl.message(
+      'Partager la liste',
+      name: 'shopping_share',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partager le lien`
+  String get shopping_share_link {
+    return Intl.message(
+      'Partager le lien',
+      name: 'shopping_share_link',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier.`
+  String get shopping_share_description {
+    return Intl.message(
+      'Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier.',
+      name: 'shopping_share_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Membres`
+  String get shopping_members {
+    return Intl.message(
+      'Membres',
+      name: 'shopping_members',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `propriétaire`
+  String get shopping_owner {
+    return Intl.message(
+      'propriétaire',
+      name: 'shopping_owner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `toi`
+  String get shopping_you {
+    return Intl.message(
+      'toi',
+      name: 'shopping_you',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer {name} de la liste ?`
+  String shopping_remove_member(Object name) {
+    return Intl.message(
+      'Retirer $name de la liste ?',
+      name: 'shopping_remove_member',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Quitter la liste`
+  String get shopping_leave {
+    return Intl.message(
+      'Quitter la liste',
+      name: 'shopping_leave',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Quitter « {name} » ? Tu n'y auras plus accès.`
+  String shopping_leave_confirm(Object name) {
+    return Intl.message(
+      'Quitter « $name » ? Tu n\'y auras plus accès.',
+      name: 'shopping_leave_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Rejoindre une liste`
+  String get shopping_join {
+    return Intl.message(
+      'Rejoindre une liste',
+      name: 'shopping_join',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lien ou code de la liste`
+  String get shopping_join_hint {
+    return Intl.message(
+      'Lien ou code de la liste',
+      name: 'shopping_join_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier.`
+  String get shopping_join_confirm {
+    return Intl.message(
+      'Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier.',
+      name: 'shopping_join_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de rejoindre la liste. Vérifie le lien et ta connexion.`
+  String get shopping_join_failed {
+    return Intl.message(
+      'Impossible de rejoindre la liste. Vérifie le lien et ta connexion.',
+      name: 'shopping_join_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as rejoint « {name} »`
+  String shopping_joined(Object name) {
+    return Intl.message(
+      'Tu as rejoint « $name »',
+      name: 'shopping_joined',
+      desc: '',
+      args: [name],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

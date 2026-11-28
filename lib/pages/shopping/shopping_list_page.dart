@@ -20,6 +20,7 @@ import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import 'shopping_aisles_page.dart';
+import 'shopping_list_share_page.dart';
 
 class ShoppingListPage extends StatefulWidget {
   final String listId;
@@ -136,6 +137,14 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     }
   }
 
+  Future<void> _openShare(ShoppingList list) async {
+    final navigator = Navigator.of(context);
+    final left = await navigator.push(
+      MaterialPageRoute(builder: (_) => ShoppingListSharePage(listId: list.id)),
+    );
+    if (left == true && mounted) navigator.pop();
+  }
+
   Future<void> _edit(ShoppingList list, ShoppingItem item) async {
     final ShoppingItem? edited = await showDialog<ShoppingItem>(
       context: context,
@@ -203,6 +212,12 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
           appBar: AppBar(
             title: Text(shoppingListDisplayName(context, list)),
             actions: [
+              if (!list.personal)
+                IconButton(
+                  tooltip: s.shopping_share,
+                  icon: Icon(list.users.length > 1 ? Icons.group : Icons.person_add_alt),
+                  onPressed: () => _openShare(list),
+                ),
               IconButton(
                 tooltip: _byAisle ? s.shopping_sort_alpha : s.shopping_group_by_aisle,
                 icon: Icon(_byAisle ? Icons.sort_by_alpha : Icons.view_agenda_outlined),

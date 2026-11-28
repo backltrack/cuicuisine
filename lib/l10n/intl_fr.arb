@@ -330,5 +330,20 @@
   "shopping_csv_exported": "Liste exportée",
   "shopping_from_recipes": "Pour : {recipes}",
   "shopping_csv_header": "Rayon;Article;Quantité;Unité;Coché;Recettes",
-  "shopping_no_writable_list": "Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne."
+  "shopping_no_writable_list": "Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne.",
+
+  "shopping_share": "Partager la liste",
+  "shopping_share_link": "Partager le lien",
+  "shopping_share_description": "Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier.",
+  "shopping_members": "Membres",
+  "shopping_owner": "propriétaire",
+  "shopping_you": "toi",
+  "shopping_remove_member": "Retirer {name} de la liste ?",
+  "shopping_leave": "Quitter la liste",
+  "shopping_leave_confirm": "Quitter « {name} » ? Tu n'y auras plus accès.",
+  "shopping_join": "Rejoindre une liste",
+  "shopping_join_hint": "Lien ou code de la liste",
+  "shopping_join_confirm": "Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier.",
+  "shopping_join_failed": "Impossible de rejoindre la liste. Vérifie le lien et ta connexion.",
+  "shopping_joined": "Tu as rejoint « {name} »"
 }
