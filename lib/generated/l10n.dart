@@ -2447,6 +2447,474 @@ class S {
       args: [count],
     );
   }
+
+  /// `Listes de courses`
+  String get shopping_title {
+    return Intl.message(
+      'Listes de courses',
+      name: 'shopping_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ma liste`
+  String get shopping_personal_list {
+    return Intl.message(
+      'Ma liste',
+      name: 'shopping_personal_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mes listes`
+  String get shopping_my_lists {
+    return Intl.message(
+      'Mes listes',
+      name: 'shopping_my_lists',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partagées avec moi`
+  String get shopping_shared_with_me {
+    return Intl.message(
+      'Partagées avec moi',
+      name: 'shopping_shared_with_me',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouvelle liste`
+  String get shopping_new_list {
+    return Intl.message(
+      'Nouvelle liste',
+      name: 'shopping_new_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom de la liste`
+  String get shopping_list_name {
+    return Intl.message(
+      'Nom de la liste',
+      name: 'shopping_list_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Renommer`
+  String get shopping_rename {
+    return Intl.message(
+      'Renommer',
+      name: 'shopping_rename',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer la liste`
+  String get shopping_delete_list {
+    return Intl.message(
+      'Supprimer la liste',
+      name: 'shopping_delete_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer « {name} » et tous ses articles ?`
+  String shopping_delete_list_confirm(Object name) {
+    return Intl.message(
+      'Supprimer « $name » et tous ses articles ?',
+      name: 'shopping_delete_list_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `{count, plural, =0{Rien à acheter} =1{1 article à acheter} other{{count} articles à acheter}}`
+  String shopping_items_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Rien à acheter',
+      one: '1 article à acheter',
+      other: '$count articles à acheter',
+      name: 'shopping_items_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Connecte-toi au serveur pour créer ta liste de courses.`
+  String get shopping_no_list_offline {
+    return Intl.message(
+      'Connecte-toi au serveur pour créer ta liste de courses.',
+      name: 'shopping_no_list_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter un article (ex : 2 kg de pommes)`
+  String get shopping_add_item_hint {
+    return Intl.message(
+      'Ajouter un article (ex : 2 kg de pommes)',
+      name: 'shopping_add_item_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `La liste est vide.`
+  String get shopping_empty {
+    return Intl.message(
+      'La liste est vide.',
+      name: 'shopping_empty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dans le panier`
+  String get shopping_in_cart {
+    return Intl.message(
+      'Dans le panier',
+      name: 'shopping_in_cart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Grouper par rayon`
+  String get shopping_group_by_aisle {
+    return Intl.message(
+      'Grouper par rayon',
+      name: 'shopping_group_by_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trier de A à Z`
+  String get shopping_sort_alpha {
+    return Intl.message(
+      'Trier de A à Z',
+      name: 'shopping_sort_alpha',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer les articles cochés`
+  String get shopping_remove_checked {
+    return Intl.message(
+      'Retirer les articles cochés',
+      name: 'shopping_remove_checked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vider la liste`
+  String get shopping_clear {
+    return Intl.message(
+      'Vider la liste',
+      name: 'shopping_clear',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer tous les articles de la liste ?`
+  String get shopping_clear_confirm {
+    return Intl.message(
+      'Retirer tous les articles de la liste ?',
+      name: 'shopping_clear_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exporter en CSV`
+  String get shopping_export_csv {
+    return Intl.message(
+      'Exporter en CSV',
+      name: 'shopping_export_csv',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gérer les rayons`
+  String get shopping_manage_aisles {
+    return Intl.message(
+      'Gérer les rayons',
+      name: 'shopping_manage_aisles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Article supprimé`
+  String get shopping_item_deleted {
+    return Intl.message(
+      'Article supprimé',
+      name: 'shopping_item_deleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Annuler`
+  String get shopping_undo {
+    return Intl.message(
+      'Annuler',
+      name: 'shopping_undo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier l'article`
+  String get shopping_edit_item {
+    return Intl.message(
+      'Modifier l\'article',
+      name: 'shopping_edit_item',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Article`
+  String get shopping_item_name {
+    return Intl.message(
+      'Article',
+      name: 'shopping_item_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rayon`
+  String get shopping_aisle {
+    return Intl.message(
+      'Rayon',
+      name: 'shopping_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enregistrer`
+  String get shopping_save {
+    return Intl.message(
+      'Enregistrer',
+      name: 'shopping_save',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter à la liste de courses`
+  String get shopping_add_to_list {
+    return Intl.message(
+      'Ajouter à la liste de courses',
+      name: 'shopping_add_to_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucun ingrédient} =1{Ajouter 1 ingrédient} other{Ajouter {count} ingrédients}}`
+  String shopping_add_to_list_button(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucun ingrédient',
+      one: 'Ajouter 1 ingrédient',
+      other: 'Ajouter $count ingrédients',
+      name: 'shopping_add_to_list_button',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 article ajouté à {list}} other{{count} articles ajoutés à {list}}}`
+  String shopping_added(num count, Object list) {
+    return Intl.plural(
+      count,
+      one: '1 article ajouté à $list',
+      other: '$count articles ajoutés à $list',
+      name: 'shopping_added',
+      desc: '',
+      args: [count, list],
+    );
+  }
+
+  /// `Pour`
+  String get shopping_servings {
+    return Intl.message(
+      'Pour',
+      name: 'shopping_servings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unités différentes`
+  String get shopping_unit_conflict_title {
+    return Intl.message(
+      'Unités différentes',
+      name: 'shopping_unit_conflict_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s'il faut les convertir et les additionner, ou les garder sur une ligne séparée.`
+  String get shopping_unit_conflict_description {
+    return Intl.message(
+      'Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s\'il faut les convertir et les additionner, ou les garder sur une ligne séparée.',
+      name: 'shopping_unit_conflict_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Déjà dans la liste : {quantity}`
+  String shopping_unit_conflict_existing(Object quantity) {
+    return Intl.message(
+      'Déjà dans la liste : $quantity',
+      name: 'shopping_unit_conflict_existing',
+      desc: '',
+      args: [quantity],
+    );
+  }
+
+  /// `Additionner ({total})`
+  String shopping_unit_conflict_merge(Object total) {
+    return Intl.message(
+      'Additionner ($total)',
+      name: 'shopping_unit_conflict_merge',
+      desc: '',
+      args: [total],
+    );
+  }
+
+  /// `Ligne séparée`
+  String get shopping_unit_conflict_separate {
+    return Intl.message(
+      'Ligne séparée',
+      name: 'shopping_unit_conflict_separate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rayons`
+  String get shopping_aisles_title {
+    return Intl.message(
+      'Rayons',
+      name: 'shopping_aisles_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouveau rayon`
+  String get shopping_add_aisle {
+    return Intl.message(
+      'Nouveau rayon',
+      name: 'shopping_add_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom du rayon`
+  String get shopping_aisle_name {
+    return Intl.message(
+      'Nom du rayon',
+      name: 'shopping_aisle_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revenir aux rayons par défaut`
+  String get shopping_reset_aisles {
+    return Intl.message(
+      'Revenir aux rayons par défaut',
+      name: 'shopping_reset_aisles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remplacer tes rayons par ceux par défaut ? Les rayons déjà choisis pour tes ingrédients sont conservés.`
+  String get shopping_reset_aisles_confirm {
+    return Intl.message(
+      'Remplacer tes rayons par ceux par défaut ? Les rayons déjà choisis pour tes ingrédients sont conservés.',
+      name: 'shopping_reset_aisles_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer le rayon « {name} » ? Les articles déjà dans tes listes gardent leur rayon.`
+  String shopping_delete_aisle_confirm(Object name) {
+    return Intl.message(
+      'Supprimer le rayon « $name » ? Les articles déjà dans tes listes gardent leur rayon.',
+      name: 'shopping_delete_aisle_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Liste exportée`
+  String get shopping_csv_exported {
+    return Intl.message(
+      'Liste exportée',
+      name: 'shopping_csv_exported',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pour : {recipes}`
+  String shopping_from_recipes(Object recipes) {
+    return Intl.message(
+      'Pour : $recipes',
+      name: 'shopping_from_recipes',
+      desc: '',
+      args: [recipes],
+    );
+  }
+
+  /// `Rayon;Article;Quantité;Unité;Coché;Recettes`
+  String get shopping_csv_header {
+    return Intl.message(
+      'Rayon;Article;Quantité;Unité;Coché;Recettes',
+      name: 'shopping_csv_header',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne.`
+  String get shopping_no_writable_list {
+    return Intl.message(
+      'Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne.',
+      name: 'shopping_no_writable_list',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

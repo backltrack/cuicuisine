@@ -22,13 +22,15 @@ class AppUserAdapter extends TypeAdapter<AppUser> {
       email: fields[2] as String,
       favoriteRecipes: (fields[3] as List).cast<String>(),
       lastUpdate: fields[4] as DateTime?,
+      aisles: (fields[5] as List?)?.cast<String>(),
+      ingredientAisles: (fields[6] as Map?)?.cast<String, String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, AppUser obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +40,11 @@ class AppUserAdapter extends TypeAdapter<AppUser> {
       ..writeByte(3)
       ..write(obj.favoriteRecipes)
       ..writeByte(4)
-      ..write(obj.lastUpdate);
+      ..write(obj.lastUpdate)
+      ..writeByte(5)
+      ..write(obj.aisles)
+      ..writeByte(6)
+      ..write(obj.ingredientAisles);
   }
 
   @override

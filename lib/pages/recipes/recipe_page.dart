@@ -16,6 +16,7 @@ import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/recipe_widgets/image_popup.dart';
 import '../../widgets/recipe_widgets/image_slideshow.dart';
 import '../../widgets/recipe_widgets/recipe_popup_menu.dart';
+import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import '../../widgets/recipe_widgets/book_picker_popup.dart';
 import '../../widgets/recipe_widgets/recipe_comments_widget.dart';
 import '../../widgets/recipe_widgets/widget_selection_overlay_widget.dart';
@@ -153,6 +154,8 @@ class _RecipePageState extends State<RecipePage> {
                       icon: const Icon(Icons.more_vert),
                       onSelected: (item) async {
                         switch (item) {
+                          case "add_to_shopping_list":
+                            return showAddToShoppingListSheet(context, recipe);
                           case "copy_into":
                             return showBookPickerDialog(
                               context: context,

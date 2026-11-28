@@ -21,13 +21,15 @@ class UserUpdateAdapter extends TypeAdapter<UserUpdate> {
       name: fields[1] as String?,
       email: fields[2] as String?,
       favoriteRecipes: (fields[3] as List?)?.cast<String>(),
+      aisles: (fields[5] as List?)?.cast<String>(),
+      ingredientAisles: (fields[6] as Map?)?.cast<String, String>(),
     )..requestDate = fields[4] as DateTime;
   }
 
   @override
   void write(BinaryWriter writer, UserUpdate obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -37,7 +39,11 @@ class UserUpdateAdapter extends TypeAdapter<UserUpdate> {
       ..writeByte(3)
       ..write(obj.favoriteRecipes)
       ..writeByte(4)
-      ..write(obj.requestDate);
+      ..write(obj.requestDate)
+      ..writeByte(5)
+      ..write(obj.aisles)
+      ..writeByte(6)
+      ..write(obj.ingredientAisles);
   }
 
   @override

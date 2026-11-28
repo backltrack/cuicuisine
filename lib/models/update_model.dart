@@ -16,12 +16,18 @@ class UserUpdate implements DatabaseObject {
   List<String>? favoriteRecipes;
   @HiveField(4)
   late DateTime requestDate;
+  @HiveField(5)
+  List<String>? aisles;
+  @HiveField(6)
+  Map<String, String>? ingredientAisles;
 
   UserUpdate({
     required this.id,
     this.name,
     this.email,
-    this.favoriteRecipes
+    this.favoriteRecipes,
+    this.aisles,
+    this.ingredientAisles,
   }) {
     requestDate = DateTime.now().toUtc();
   }
@@ -40,6 +46,12 @@ class UserUpdate implements DatabaseObject {
     }
     if (favoriteRecipes != null) {
       json['favoriteRecipes'] = favoriteRecipes!;
+    }
+    if (aisles != null) {
+      json['aisles'] = aisles!;
+    }
+    if (ingredientAisles != null) {
+      json['ingredientAisles'] = AppUser.ingredientAislesToJson(ingredientAisles!);
     }
 
     return json;

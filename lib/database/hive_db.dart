@@ -14,6 +14,7 @@ import '../models/data_model.dart';
 import '../models/default_data.dart';
 import '../models/update_model.dart';
 import '../models/sync_model.dart';
+import '../models/shopping_model.dart';
 import '../utilities/logger.dart';
 import './database_mgr.dart';
 import 'file_storage.dart';
@@ -32,6 +33,7 @@ class HiveConnector {
   late Box<String> _changeBox;
   late Box<dynamic> _contextBox;
   late Box<dynamic> _webImagesBox;
+  late Box<ShoppingList> _shoppingListBox;
   FileStorage fileStorage = FileStorage();
 
   HiveConnector();
@@ -64,7 +66,13 @@ class HiveConnector {
       ..registerAdapter(OperationAdapter())
       ..registerAdapter(OperationQueueAdapter())
       ..registerAdapter(RecipeImageAdapter())
-      ..registerAdapter(AccessLevelAdapter());
+      ..registerAdapter(AccessLevelAdapter())
+      ..registerAdapter(ShoppingSourceAdapter())
+      ..registerAdapter(ShoppingItemAdapter())
+      ..registerAdapter(ShoppingListAdapter())
+      ..registerAdapter(ShoppingListUpdateAdapter())
+      ..registerAdapter(ShoppingItemsUpsertAdapter())
+      ..registerAdapter(ShoppingItemsDeleteAdapter());
 
     _settingBox = await Hive.openBox('settings');
     _serverBox = await Hive.openBox('server');
@@ -76,6 +84,7 @@ class HiveConnector {
     _changeBox = await Hive.openBox('changes');
     _contextBox = await Hive.openBox('context');
     _webImagesBox = await Hive.openBox('webImages');
+    _shoppingListBox = await Hive.openBox('shoppingLists');
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -93,6 +102,7 @@ class HiveConnector {
     await _changeBox.clear();
     await _contextBox.clear();
     await _webImagesBox.clear();
+    await _shoppingListBox.clear();
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -256,12 +266,14 @@ class HiveConnector {
     String? name,
     String? email,
     List<String>? favoriteRecipes,
+    List<String>? aisles,
+    Map<String, String>? ingredientAisles,
     bool addToQueue = true,
   }) async {
     AppUser? user = getUser();
 
     if (user != null) {
-      if (name != null || email != null || favoriteRecipes != null) {
+      if (name != null || email != null || favoriteRecipes != null || aisles != null || ingredientAisles != null) {
         UserUpdate userUpdate = UserUpdate(id: user.id);
         if (name != null) {
           userUpdate.name = name;
@@ -274,6 +286,14 @@ class HiveConnector {
         if (favoriteRecipes != null) {
           userUpdate.favoriteRecipes = favoriteRecipes;
           user.favoriteRecipes = favoriteRecipes;
+        }
+        if (aisles != null) {
+          userUpdate.aisles = aisles;
+          user.aisles = aisles;
+        }
+        if (ingredientAisles != null) {
+          userUpdate.ingredientAisles = ingredientAisles;
+          user.ingredientAisles = ingredientAisles;
         }
 
         await user.save();
@@ -1308,6 +1328,118 @@ class HiveConnector {
       return true;
     }
     return false;
+  }
+
+  // SHOPPING LISTS //
+
+  ValueListenable<Box<ShoppingList>> shoppingListsListenable() => _shoppingListBox.listenable();
+
+  List<ShoppingList> getShoppingLists() => _shoppingListBox.values.toList();
+
+  ShoppingList? getShoppingList(String id) {
+    for (final list in _shoppingListBox.values) {
+      if (list.id == id) return list;
+    }
+    return null;
+  }
+
+  ShoppingList? getPersonalShoppingList() {
+    final String? userId = getUserId();
+    for (final list in _shoppingListBox.values) {
+      if (list.personal && list.ownerId == userId) return list;
+    }
+    return null;
+  }
+
+  /// Stores a list received from the server (no queue operation).
+  Future<void> saveShoppingListFromServer(ShoppingList list) async {
+    final ShoppingList? local = getShoppingList(list.id);
+    if (local != null) {
+      local.copyFromList(list);
+      await local.save();
+    } else {
+      await _shoppingListBox.put(list.id, list);
+    }
+  }
+
+  /// Removes lists the user is not a member of anymore (deleted or left).
+  Future<void> removeShoppingListsNotIn(Set<String> ids) async {
+    final toRemove = _shoppingListBox.values.where((l) => !ids.contains(l.id)).toList();
+    for (final list in toRemove) {
+      await list.delete();
+    }
+  }
+
+  /// True when queued operations on this list were not pushed yet: the server
+  /// version must not overwrite them.
+  bool hasPendingShoppingOperations(String listId) {
+    for (final ope in _queueOperationBox.values) {
+      final object = ope.object;
+      if ((object is ShoppingList && object.id == listId) ||
+          (object is ShoppingListUpdate && object.id == listId) ||
+          (object is ShoppingItemsUpsert && object.listId == listId) ||
+          (object is ShoppingItemsDelete && object.listId == listId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<ShoppingList> addShoppingList(String name) async {
+    final list = ShoppingList(
+      id: ObjectId().hexString,
+      name: name,
+      ownerId: getUserId() ?? '',
+      lastUpdate: DateTime.now().toUtc(),
+    );
+    await _shoppingListBox.put(list.id, list);
+    addQueueOperation(type: OperationType.create, object: list);
+    return list;
+  }
+
+  Future<void> renameShoppingList(String id, String name) async {
+    final list = getShoppingList(id);
+    if (list == null) return;
+    list.name = name;
+    await list.save();
+    addQueueOperation(type: OperationType.update, object: ShoppingListUpdate(id: id, name: name));
+  }
+
+  Future<void> deleteShoppingList(String id) async {
+    final list = getShoppingList(id);
+    if (list == null || list.personal) return;
+    await list.delete();
+    addQueueOperation(type: OperationType.delete, object: ShoppingList(id: id, name: '', ownerId: ''));
+  }
+
+  /// Adds or replaces items (matched by id).
+  Future<void> upsertShoppingItems(String listId, List<ShoppingItem> items) async {
+    final list = getShoppingList(listId);
+    if (list == null || items.isEmpty) return;
+    for (final item in items) {
+      final int index = list.items.indexWhere((i) => i.id == item.id);
+      if (index >= 0) {
+        list.items[index] = item.copy();
+      } else {
+        list.items.add(item.copy());
+      }
+    }
+    await list.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: ShoppingItemsUpsert(listId: listId, items: items.map((i) => i.copy()).toList()),
+    );
+  }
+
+  Future<void> deleteShoppingItems(String listId, List<String> itemIds) async {
+    final list = getShoppingList(listId);
+    if (list == null || itemIds.isEmpty) return;
+    list.items.removeWhere((i) => itemIds.contains(i.id));
+    await list.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: ShoppingItemsDelete(listId: listId, itemIds: [...itemIds]),
+    );
   }
 
   // QUEUE //

@@ -20,6 +20,20 @@ List<PopupMenuItem> makeRecipePopupMenu(BuildContext context, AccessLevel userAc
     //       ),
     //     )
     // ),
+    // Add to a shopping list
+    PopupMenuItem(
+        value: "add_to_shopping_list",
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width / 2,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: Text(S.of(context).shopping_add_to_list, style: ThemeMgr.getTheme(context)!.textTheme.bodyLarge)),
+              Icon(Icons.add_shopping_cart, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color)
+            ],
+          ),
+        )
+    ),
     // Send to other book
     PopupMenuItem(
         value: "copy_into",

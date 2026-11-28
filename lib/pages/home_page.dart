@@ -23,6 +23,8 @@ import 'settings/general_settings_page.dart';
 import 'recipes/recipe_page.dart';
 import 'recipes/filter_page.dart';
 import 'recipes/recipe_import_page.dart';
+import 'shopping/shopping_lists_page.dart';
+import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
 import '../widgets/core_widgets/circular_button.dart';
@@ -207,6 +209,8 @@ class _HomePageState extends State<HomePage> {
 
         if (item is String) {
           switch (item) {
+            case "add_to_shopping_list":
+              return showAddToShoppingListSheet(context, recipe);
             case "copy_into":
               return showBookPickerDialog(
                 context: context,
@@ -992,6 +996,16 @@ class _HomePageState extends State<HomePage> {
         ],
 
         const Divider(),
+        ListTile(
+          title: Text(S.of(context).shopping_title),
+          leading: const FaIcon(FontAwesomeIcons.cartShopping),
+          onTap: () {
+            if (!isWide) Navigator.pop(context);
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ShoppingListsPage()),
+            );
+          },
+        ),
         ListTile(
           title: Text(S.of(context).settings),
           leading: const FaIcon(FontAwesomeIcons.gear),

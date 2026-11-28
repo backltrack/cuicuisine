@@ -16,6 +16,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../utilities/logger.dart';
 import 'oauth2.dart';
 import '../models/data_model.dart';
+import '../models/shopping_model.dart';
 import '../utilities/recipe_import_parser.dart';
 
 final _log = Logger('MongoConnector');
@@ -425,6 +426,104 @@ class MongoConnector {
     return false;
   }
 
+  // ── Shopping lists ───────────────────────────────────────────────
+
+  /// Registers a 'shopping_list' change so that other members fetch the list.
+  Future<void> _addShoppingListChange(String listId, OperationType type) async {
+    String change = DatabaseMgr().localMgr.createChange();
+    final changeResponse = await _securePostJsonRequest('/change/add', {
+      'changeId': change,
+      'objectType': 'shopping_list',
+      'operationType': type.index,
+      'objectId': listId,
+    });
+    if (changeResponse != null && changeResponse.statusCode == 200 && bool.parse(changeResponse.body)) {
+      DatabaseMgr().localMgr.addChange(change);
+    }
+  }
+
+  /// Common handling of shopping list writes: the data is saved as soon as the
+  /// server answers 2xx (the change registration is best effort, lists are
+  /// reconciled at each sync anyway).
+  Future<OperationResult> _shoppingWrite(Response? response, String listId, OperationType type) async {
+    if (response != null && (response.statusCode == 200 || response.statusCode == 201)) {
+      try {
+        await _addShoppingListChange(listId, type);
+      } catch (e) {
+        _log.warning('shopping list change registration failed', e);
+      }
+      return OperationResult(action: OperationResultAction.delete, status: UpdateStatus.success);
+    }
+    if (response != null) {
+      final status = UpdateStatus.getStatusFromHttpCode(response.statusCode);
+      return OperationResult(action: OperationResultAction.getActionFromUpdateStatus(status), status: status);
+    }
+    return OperationResult(action: OperationResultAction.requeue, status: UpdateStatus.error);
+  }
+
+  Future<OperationResult> createShoppingList(ShoppingList list) async {
+    final response = await _securePostJsonRequest('/shopping/create', {'id': list.id, 'name': list.name});
+    return _shoppingWrite(response, list.id, OperationType.create);
+  }
+
+  Future<OperationResult> updateShoppingList(ShoppingListUpdate update) async {
+    final response = await _securePostJsonRequest('/shopping/update', update.toJson());
+    return _shoppingWrite(response, update.id, OperationType.update);
+  }
+
+  Future<OperationResult> deleteShoppingList(ShoppingList list) async {
+    final response = await _secureDeleteRequest('/shopping/delete', list.id);
+    return _shoppingWrite(response, list.id, OperationType.delete);
+  }
+
+  Future<OperationResult> upsertShoppingItems(ShoppingItemsUpsert upsert) async {
+    final response = await _securePostJsonRequest('/shopping/items/upsert', upsert.toJson());
+    return _shoppingWrite(response, upsert.listId, OperationType.update);
+  }
+
+  Future<OperationResult> deleteShoppingItems(ShoppingItemsDelete delete) async {
+    final response = await _securePostJsonRequest('/shopping/items/delete', delete.toJson());
+    return _shoppingWrite(response, delete.listId, OperationType.update);
+  }
+
+  Future<ShoppingList?> fetchShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/get/$id');
+    if (response != null && response.statusCode == 200) {
+      return ShoppingList.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return null;
+  }
+
+  /// Reconciles local lists with the server: fetches new or updated lists and
+  /// removes the ones the user is not a member of anymore. Lists with operations
+  /// still waiting in the queue are left untouched until they are pushed.
+  Future<bool> syncShoppingLists() async {
+    final response = await _secureGetRequest('/shopping/lists');
+    if (response == null || response.statusCode != 200) return false;
+
+    final List<dynamic> summaries = jsonDecode(utf8.decode(response.bodyBytes));
+    final localMgr = DatabaseMgr().localMgr;
+    final Set<String> serverIds = {};
+
+    for (final summary in summaries) {
+      final String id = summary['id'] as String;
+      serverIds.add(id);
+      if (localMgr.hasPendingShoppingOperations(id)) continue;
+      final DateTime serverUpdate = DateTime.parse(summary['lastUpdate']);
+      final DateTime? localUpdate = localMgr.getShoppingList(id)?.lastUpdate;
+      if (localUpdate != null && !serverUpdate.isAfter(_asUtc(localUpdate))) continue;
+      final ShoppingList? list = await fetchShoppingList(id);
+      if (list != null) await localMgr.saveShoppingListFromServer(list);
+    }
+
+    // lists created locally and not pushed yet are not on the server: keep them
+    final pendingIds = localMgr.getShoppingLists()
+        .where((l) => localMgr.hasPendingShoppingOperations(l.id))
+        .map((l) => l.id);
+    await localMgr.removeShoppingListsNotIn({...serverIds, ...pendingIds});
+    return true;
+  }
+
   /// Asks the server to fetch a recipe page and extract its schema.org Recipe.
   /// Error codes: 'offline', 'invalid_url', 'fetch_failed', 'no_recipe', 'server'.
   Future<(ImportedRecipe?, String?)> importRecipeFromUrl(String url) async {
@@ -581,6 +680,9 @@ class MongoConnector {
               await downloadMissingImages(recipe);
             }
           }
+
+          // 'shopping_list' changes: nothing to do here, lists are reconciled
+          // by syncShoppingLists() at the end of each sync
 
           // add change to local list
           DatabaseMgr().localMgr.addChange(change.changeId);

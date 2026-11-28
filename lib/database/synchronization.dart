@@ -6,6 +6,7 @@ import './database_mgr.dart';
 import '../models/data_model.dart';
 import '../models/update_model.dart';
 import '../models/sync_model.dart';
+import '../models/shopping_model.dart';
 import './hive_db.dart';
 import './mongodb_connector.dart';
 
@@ -168,6 +169,9 @@ class Synchronization {
 
     await pushQueue();
 
+    // after the push: the server already has our pending shopping operations
+    await _remoteMgr.syncShoppingLists();
+
     return true;
   }
 
@@ -178,6 +182,8 @@ class Synchronization {
       return await _remoteMgr.createRecipe(object, bookId: targetBookId);
     } else if (object is RecipeImage) {
       return await _remoteMgr.uploadImage(object);
+    } else if (object is ShoppingList) {
+      return await _remoteMgr.createShoppingList(object);
     }
 
     return OperationResult(
@@ -193,6 +199,12 @@ class Synchronization {
       return await _remoteMgr.updateBook(object);
     } else if (object is RecipeUpdate) {
       return await _remoteMgr.updateRecipe(object);
+    } else if (object is ShoppingListUpdate) {
+      return await _remoteMgr.updateShoppingList(object);
+    } else if (object is ShoppingItemsUpsert) {
+      return await _remoteMgr.upsertShoppingItems(object);
+    } else if (object is ShoppingItemsDelete) {
+      return await _remoteMgr.deleteShoppingItems(object);
     }
 
     return OperationResult(
@@ -209,6 +221,8 @@ class Synchronization {
       return await _remoteMgr.deleteRecipe(object);
     } else if (object is RecipeImage) {
       return await _remoteMgr.deleteImage(object.recipeId, object.imageId);
+    } else if (object is ShoppingList) {
+      return await _remoteMgr.deleteShoppingList(object);
     }
 
     return OperationResult(
