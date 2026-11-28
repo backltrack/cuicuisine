@@ -9,6 +9,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:diacritic/diacritic.dart';
 
 import '../models/data_model.dart';
+import '../models/recipe_filter.dart';
 import '../database/database_mgr.dart';
 import '../utilities/string_functions.dart';
 import '../utilities/toast_notifier.dart';
@@ -20,16 +21,16 @@ import 'books/book_name_page.dart';
 import 'books/book_settings_page.dart';
 import 'settings/general_settings_page.dart';
 import 'recipes/recipe_page.dart';
+import 'recipes/filter_page.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
 import '../widgets/core_widgets/circular_button.dart';
 import '../widgets/core_widgets/my_outlined_button.dart';
 import '../widgets/core_widgets/search_app_bar.dart';
 import '../widgets/core_widgets/alert_dialog.dart';
-import '../widgets/recipe_widgets/bottom_action_bar.dart';
 import '../widgets/recipe_widgets/recipe_card_tile.dart';
 import '../widgets/recipe_widgets/recipe_list_tile.dart';
-import '../widgets/recipe_widgets/filter_bottom_menu.dart';
+import '../widgets/recipe_widgets/recipe_toolbar.dart';
 import '../widgets/recipe_widgets/recipe_popup_menu.dart';
 import '../widgets/recipe_widgets/book_picker_popup.dart';
 import '../widgets/recipe_widgets/recipe_panel_widget.dart';
@@ -59,15 +60,11 @@ class _HomePageState extends State<HomePage> {
   bool askForBookCreation = false;
 
   // filtering variables
-  bool _displayFavorites = false;
-  int _time = 0;
-  bool _isTimeMax = false;
-  List<String> _mandatoryIngredients = [];
-  List<Tag> _mandatoryTags = [];
+  final RecipeFilter _filter = RecipeFilter();
 
   // sort and display variables
-  String _sortingMethod = "alphaDown";
-  bool _isListed = true;
+  SortMethod _sortMethod = SortMethod.nameAsc;
+  final bool _isListed = true;
 
   // research variable
   String _research = "";
@@ -82,6 +79,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     DatabaseMgr().addListener(_onDatabaseMgrChanged);
+    _filter.addListener(_onFilterChanged);
     init();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _checkPendingDeepLink(),
@@ -91,11 +89,52 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     DatabaseMgr().removeListener(_onDatabaseMgrChanged);
+    _filter.removeListener(_onFilterChanged);
+    _filter.dispose();
     super.dispose();
   }
 
   void _onDatabaseMgrChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _onFilterChanged() {
+    if (mounted) setState(() {});
+  }
+
+  bool _matchesSearch(Recipe recipe) =>
+      _research.isEmpty ||
+      removeDiacritics(recipe.name.toLowerCase())
+          .contains(removeDiacritics(_research.toLowerCase()));
+
+  List<Recipe> _visibleRecipes([RecipeFilter? filter]) {
+    final RecipeFilter f = filter ?? _filter;
+    final AppUser? user = DatabaseMgr().localMgr.getUser();
+    final List<Recipe> result = (recipes ?? [])
+        .where((r) => f.matches(r, user) && _matchesSearch(r))
+        .toList();
+    _sortMethod.sort(result);
+    return result;
+  }
+
+  Future<void> _openFilters() async {
+    final RecipeFilter? applied = await Navigator.of(context).push<RecipeFilter>(
+      MaterialPageRoute(
+        builder: (_) => FilterPage(
+          filter: _filter,
+          bookIngredients: DatabaseMgr().localMgr
+              .getBookIngredients()
+              .map((bi) => bi.name)
+              .toList(),
+          bookTags: DatabaseMgr().localMgr.getBookTags(),
+          countMatches: (draft) => _visibleRecipes(draft).length,
+        ),
+      ),
+    );
+    // null = cancelled (close button, Cancel or system back)
+    if (applied == null || !mounted) return;
+    _filter.assignFrom(applied);
+    applied.dispose();
   }
 
   void init() async {
@@ -272,6 +311,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> setBookAsDefaultAndRefresh(Book book) async {
+    // ingredients and tags are book-specific: start fresh on another book
+    if (selectedBook?.id != book.id) _filter.reset(notify: false);
     selectedBook = book;
     // store new default book
     DatabaseMgr().localMgr.saveCurrentBookId(book.id);
@@ -549,40 +590,6 @@ class _HomePageState extends State<HomePage> {
               onPressed: _addRecipe,
               child: const Icon(Icons.add),
             ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      bottomNavigationBar: selectedBook == null
-          ? null
-          : BottomActionBar(
-              currentBook: selectedBook,
-              onCloseFilters: () {
-                setState(() {
-                  _displayFavorites = BottomActionBar.displayFavorites;
-                  _time = FilterBottomMenu.time;
-                  _isTimeMax = FilterBottomMenu.isTimeMax;
-                  _mandatoryIngredients = FilterBottomMenu.mandatoryIngredients;
-                  _mandatoryTags = FilterBottomMenu.mandatoryTags;
-                });
-              },
-              onResetFilters: () {
-                setState(() {
-                  _displayFavorites = BottomActionBar.displayFavorites;
-                  _time = FilterBottomMenu.time;
-                  _isTimeMax = FilterBottomMenu.isTimeMax;
-                  _mandatoryIngredients = FilterBottomMenu.mandatoryIngredients;
-                  _mandatoryTags = FilterBottomMenu.mandatoryTags;
-                });
-              },
-              onSortingMethodChanged: () {
-                setState(() {
-                  _sortingMethod = BottomActionBar.sortingMethod;
-                });
-              },
-              onChangeDisplay: () {
-                setState(() {
-                  _isListed = BottomActionBar.isListed;
-                });
-              },
-            ),
     );
   }
 
@@ -625,6 +632,13 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
+        if (selectedBook != null)
+          RecipeToolbar(
+            filter: _filter,
+            sortMethod: _sortMethod,
+            onSortChanged: (m) => setState(() => _sortMethod = m),
+            onOpenFilters: _openFilters,
+          ),
         Expanded(
           child: selectedBook == null
               ? ListTile(title: Text(S.of(context).book_choice))
@@ -633,83 +647,7 @@ class _HomePageState extends State<HomePage> {
                   child: Builder(
                     builder: (context) {
                       if (recipes != null && recipes!.isNotEmpty) {
-                        List<Recipe> sortedData = List<Recipe>.from(recipes!);
-                        if (_sortingMethod == "alphaDown") {
-                          sortedData.sort(
-                            (a, b) => a.name.toLowerCase().compareTo(
-                              b.name.toLowerCase(),
-                            ),
-                          );
-                        } else if (_sortingMethod == "alphaUp") {
-                          sortedData.sort(
-                            (a, b) => b.name.toLowerCase().compareTo(
-                              a.name.toLowerCase(),
-                            ),
-                          );
-                        } else if (_sortingMethod == "timeDown") {
-                          sortedData.sort(
-                            (a, b) =>
-                                a.getTotalTime().compareTo(b.getTotalTime()),
-                          );
-                        } else if (_sortingMethod == "timeUp") {
-                          sortedData.sort(
-                            (a, b) =>
-                                b.getTotalTime().compareTo(a.getTotalTime()),
-                          );
-                        } else if (_sortingMethod == "lastUpdatedDown") {
-                          sortedData.sort(
-                            (a, b) => b.lastUpdate!.compareTo(a.lastUpdate!),
-                          );
-                        } else if (_sortingMethod == "lastUpdatedUp") {
-                          sortedData.sort(
-                            (a, b) => a.lastUpdate!.compareTo(b.lastUpdate!),
-                          );
-                        }
-
-                        final AppUser? user = DatabaseMgr().localMgr.getUser();
-                        final List<Recipe> filteredData = sortedData.where((
-                          recipe,
-                        ) {
-                          if (_mandatoryTags.isNotEmpty &&
-                              !_mandatoryTags.every(
-                                (tag) => recipe.tags.contains(tag.id),
-                              )) {
-                            return false;
-                          }
-                          if (_mandatoryIngredients.isNotEmpty) {
-                            final names = List<String>.generate(
-                              recipe.recipeIngredients.length,
-                              (i) => removeDiacritics(
-                                recipe.recipeIngredients[i].getName(),
-                              ).toLowerCase().trim(),
-                            );
-                            if (!_mandatoryIngredients.every(
-                              (ing) => names.contains(
-                                removeDiacritics(ing.toLowerCase().trim()),
-                              ),
-                            )) {
-                              return false;
-                            }
-                          }
-                          if (_displayFavorites &&
-                              !(user?.favoriteRecipes.contains(recipe.id) ??
-                                  false))
-                            return false;
-                          if (_time > 0) {
-                            final total = recipe.getTotalTime();
-                            if (_isTimeMax && total >= _time) return false;
-                            if (!_isTimeMax && total <= _time) return false;
-                          }
-                          if (_research.isNotEmpty &&
-                              !removeDiacritics(
-                                recipe.name.toLowerCase(),
-                              ).contains(
-                                removeDiacritics(_research.toLowerCase()),
-                              )) {
-                            return false;
-                          }
-                          return true;
-                        }).toList();
+                        final List<Recipe> filteredData = _visibleRecipes();
 
                         // On wide screens use a 2-column grid for card mode
                         if (!_isListed && isWide) {

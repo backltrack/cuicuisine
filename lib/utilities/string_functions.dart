@@ -56,7 +56,9 @@ class EmailPasswordValidator {
 }
 
 String beautifyName(String name) {
-  return name[0].toUpperCase() + name.substring(1).trim();
+  final String trimmed = name.trim();
+  if (trimmed.isEmpty) return trimmed;
+  return trimmed[0].toUpperCase() + trimmed.substring(1);
 }
 
 List<dynamic> moveListItem(List<dynamic> workingList, int oldIndex, int newIndex){

@@ -11,3 +11,16 @@ ROADMAP:
 - rework filter widget
 - 
 
+
+
+Filters:
+- favorite
+- time min - max
+- ingredients list -> et/ou
+- tags list -> et/ou
+
+Sorts:
+- alphabetic
+- creation date
+- last modification
+- recipe duration

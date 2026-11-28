@@ -20,7 +20,10 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(count, name) =>
+  static String m0(count) =>
+      "${Intl.plural(count, zero: 'No recipe', one: 'Show 1 recipe', other: 'Show ${count} recipes')}";
+
+  static String m1(count, name) =>
       "This tag is used in ${count} recipe(s) (\"${name}\"). Deleting it will remove it from all these recipes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -104,9 +107,6 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Share with QR code"),
         "book_settings_tags": MessageLookupByLibrary.simpleMessage("Tags"),
         "book_settings_users": MessageLookupByLibrary.simpleMessage("Users"),
-        "bottom_bar_sort_alpha":
-            MessageLookupByLibrary.simpleMessage("Alphabet"),
-        "bottom_bar_sort_time": MessageLookupByLibrary.simpleMessage("Time"),
         "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
         "change_password":
             MessageLookupByLibrary.simpleMessage("Change password"),
@@ -140,12 +140,21 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("The name is empty"),
         "existing_user":
             MessageLookupByLibrary.simpleMessage("User already exists"),
-        "filter_apply": MessageLookupByLibrary.simpleMessage("Apply filters"),
+        "filter_active": MessageLookupByLibrary.simpleMessage("Active filters"),
+        "filter_button": MessageLookupByLibrary.simpleMessage("Filters"),
         "filter_fav": MessageLookupByLibrary.simpleMessage("Favorites"),
+        "filter_fav_only":
+            MessageLookupByLibrary.simpleMessage("Favorites only"),
         "filter_ingredients":
             MessageLookupByLibrary.simpleMessage("Ingredients"),
+        "filter_none_active":
+            MessageLookupByLibrary.simpleMessage("No active filter"),
+        "filter_reset": MessageLookupByLibrary.simpleMessage("Reset"),
+        "filter_show_results": m0,
         "filter_tags": MessageLookupByLibrary.simpleMessage("Tags"),
         "filter_time": MessageLookupByLibrary.simpleMessage("Time"),
+        "filter_time_less": MessageLookupByLibrary.simpleMessage("Less than"),
+        "filter_time_more": MessageLookupByLibrary.simpleMessage("More than"),
         "general_settings_awake":
             MessageLookupByLibrary.simpleMessage("Keep screen awake"),
         "general_settings_credits":
@@ -319,6 +328,14 @@ class MessageLookup extends MessageLookupByLibrary {
             "Do you really want to sign out?"),
         "sign_out_popup_title":
             MessageLookupByLibrary.simpleMessage("Sign out"),
+        "sort_name_asc": MessageLookupByLibrary.simpleMessage("Name (A → Z)"),
+        "sort_name_desc": MessageLookupByLibrary.simpleMessage("Name (Z → A)"),
+        "sort_time_asc": MessageLookupByLibrary.simpleMessage("Quickest first"),
+        "sort_time_desc": MessageLookupByLibrary.simpleMessage("Longest first"),
+        "sort_updated_asc":
+            MessageLookupByLibrary.simpleMessage("Least recently updated"),
+        "sort_updated_desc":
+            MessageLookupByLibrary.simpleMessage("Recently updated"),
         "step_edition_hint":
             MessageLookupByLibrary.simpleMessage("Write your step here..."),
         "step_edition_title":
@@ -343,7 +360,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Other"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Do you still want to delete it?"),
-        "tag_delete_used_warning": m0,
+        "tag_delete_used_warning": m1,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cooking"),
         "time_widget_preparation":

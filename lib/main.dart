@@ -34,7 +34,6 @@ import 'pages/books/book_ingredients_page.dart';
 import 'pages/books/book_tags_edition_page.dart';
 import 'pages/settings/general_settings_page.dart';
 import 'pages/home_page.dart';
-import 'pages/item_selector_page.dart';
 import 'pages/recipes/ingredient_edition_page.dart';
 import 'pages/recipes/book_ingredient_edition_page.dart';
 import 'pages/recipes/new_tag_page.dart';
@@ -208,7 +207,6 @@ class _CuicuisineState extends State<Cuicuisine> {
               UpdatePassword.route: (ctx) => const UpdatePassword(),
               RemoveAccountPage.route: (ctx) => const RemoveAccountPage(),
               BookNamePage.route: (ctx) => const BookNamePage(),
-              ItemSelector.route: (ctx) => const ItemSelector(),
               PageNotFound.route: (ctx) => const PageNotFound(),
             },
             onGenerateRoute: (RouteSettings settings) {

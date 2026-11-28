@@ -20,7 +20,10 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'fr';
 
-  static String m0(count, name) =>
+  static String m0(count) =>
+      "${Intl.plural(count, zero: 'Aucune recette', one: 'Voir 1 recette', other: 'Voir ${count} recettes')}";
+
+  static String m1(count, name) =>
       "Ce tag est utilisé dans ${count} recette(s) (\"${name}\"). La suppression le retirera de toutes ces recettes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -111,9 +114,6 @@ class MessageLookup extends MessageLookupByLibrary {
         "book_settings_tags": MessageLookupByLibrary.simpleMessage("Tags"),
         "book_settings_users":
             MessageLookupByLibrary.simpleMessage("Utilisateurs"),
-        "bottom_bar_sort_alpha":
-            MessageLookupByLibrary.simpleMessage("Alphabet"),
-        "bottom_bar_sort_time": MessageLookupByLibrary.simpleMessage("Temps"),
         "cancel": MessageLookupByLibrary.simpleMessage("Annuler"),
         "change_password":
             MessageLookupByLibrary.simpleMessage("Changement mdp"),
@@ -147,12 +147,21 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Le nom est vide"),
         "existing_user":
             MessageLookupByLibrary.simpleMessage("Utilisateur déjà existant"),
-        "filter_apply": MessageLookupByLibrary.simpleMessage("Appliquer"),
+        "filter_active": MessageLookupByLibrary.simpleMessage("Filtres actifs"),
+        "filter_button": MessageLookupByLibrary.simpleMessage("Filtres"),
         "filter_fav": MessageLookupByLibrary.simpleMessage("Favoris"),
+        "filter_fav_only":
+            MessageLookupByLibrary.simpleMessage("Favoris uniquement"),
         "filter_ingredients":
             MessageLookupByLibrary.simpleMessage("Ingrédients"),
+        "filter_none_active":
+            MessageLookupByLibrary.simpleMessage("Aucun filtre actif"),
+        "filter_reset": MessageLookupByLibrary.simpleMessage("Réinitialiser"),
+        "filter_show_results": m0,
         "filter_tags": MessageLookupByLibrary.simpleMessage("Tags"),
         "filter_time": MessageLookupByLibrary.simpleMessage("Temps"),
+        "filter_time_less": MessageLookupByLibrary.simpleMessage("Moins de"),
+        "filter_time_more": MessageLookupByLibrary.simpleMessage("Plus de"),
         "general_settings_awake":
             MessageLookupByLibrary.simpleMessage("Garder l\'écran allumé"),
         "general_settings_credits":
@@ -335,6 +344,16 @@ class MessageLookup extends MessageLookupByLibrary {
             "Veux-tu vraiment te déconnecter ?"),
         "sign_out_popup_title":
             MessageLookupByLibrary.simpleMessage("Déconnexion"),
+        "sort_name_asc": MessageLookupByLibrary.simpleMessage("Nom (A → Z)"),
+        "sort_name_desc": MessageLookupByLibrary.simpleMessage("Nom (Z → A)"),
+        "sort_time_asc":
+            MessageLookupByLibrary.simpleMessage("Plus rapides d\'abord"),
+        "sort_time_desc":
+            MessageLookupByLibrary.simpleMessage("Plus longues d\'abord"),
+        "sort_updated_asc":
+            MessageLookupByLibrary.simpleMessage("Modifiées il y a longtemps"),
+        "sort_updated_desc":
+            MessageLookupByLibrary.simpleMessage("Modifiées récemment"),
         "step_edition_hint":
             MessageLookupByLibrary.simpleMessage("Décris l\'étape ici..."),
         "step_edition_title": MessageLookupByLibrary.simpleMessage("Étape"),
@@ -358,7 +377,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Autres"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Veux-tu quand même le supprimer ?"),
-        "tag_delete_used_warning": m0,
+        "tag_delete_used_warning": m1,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cuisson"),
         "time_widget_preparation":
