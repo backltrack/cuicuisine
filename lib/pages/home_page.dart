@@ -22,6 +22,7 @@ import 'books/book_settings_page.dart';
 import 'settings/general_settings_page.dart';
 import 'recipes/recipe_page.dart';
 import 'recipes/filter_page.dart';
+import 'recipes/recipe_import_page.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
 import '../widgets/core_widgets/circular_button.dart';
@@ -730,7 +731,37 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// "+" button: create an empty recipe or import one from a website.
   Future<void> _addRecipe() async {
+    final theme = Theme.of(context);
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+    final String? choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: theme.cardColor,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.edit_note, color: textStyle.color),
+              title: Text(S.of(context).add_recipe_new, style: textStyle),
+              onTap: () => Navigator.pop(context, 'new'),
+            ),
+            ListTile(
+              leading: Icon(Icons.link, color: textStyle.color),
+              title: Text(S.of(context).add_recipe_import, style: textStyle),
+              onTap: () => Navigator.pop(context, 'import'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'new') await _createRecipe();
+    if (choice == 'import') await _importRecipe();
+  }
+
+  Future<void> _createRecipe() async {
     final navigator = Navigator.of(context);
     final name = await navigator.push<String>(
       MaterialPageRoute(builder: (_) => RecipeNamePage(currentName: "")),
@@ -741,11 +772,23 @@ class _HomePageState extends State<HomePage> {
       bookId: selectedBook!.id,
     );
     if (!mounted) return;
-    await navigator.pushNamed(
-      "${RecipePage.route}/$newRecipeId",
+    await _openNewRecipe(newRecipeId, isNewRecipe: true);
+  }
+
+  Future<void> _importRecipe() async {
+    final String? newRecipeId = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => RecipeImportPage(bookId: selectedBook!.id)),
+    );
+    if (!mounted || newRecipeId == null) return;
+    await _openNewRecipe(newRecipeId, isNewRecipe: false);
+  }
+
+  Future<void> _openNewRecipe(String recipeId, {required bool isNewRecipe}) async {
+    await Navigator.of(context).pushNamed(
+      "${RecipePage.route}/$recipeId",
       arguments: {
-        'recipe': DatabaseMgr().localMgr.getRecipe(newRecipeId),
-        'isNewRecipe': true,
+        'recipe': DatabaseMgr().localMgr.getRecipe(recipeId),
+        'isNewRecipe': isNewRecipe,
       },
     );
     if (!mounted) return;

@@ -2242,6 +2242,211 @@ class S {
       args: [],
     );
   }
+
+  /// `Nouvelle recette`
+  String get add_recipe_new {
+    return Intl.message(
+      'Nouvelle recette',
+      name: 'add_recipe_new',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer depuis un site`
+  String get add_recipe_import {
+    return Intl.message(
+      'Importer depuis un site',
+      name: 'add_recipe_import',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer une recette`
+  String get import_title {
+    return Intl.message(
+      'Importer une recette',
+      name: 'import_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lien de la recette (Marmiton, 750g…)`
+  String get import_url_hint {
+    return Intl.message(
+      'Lien de la recette (Marmiton, 750g…)',
+      name: 'import_url_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Coller`
+  String get import_paste {
+    return Intl.message(
+      'Coller',
+      name: 'import_paste',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Analyser`
+  String get import_analyze {
+    return Intl.message(
+      'Analyser',
+      name: 'import_analyze',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de joindre le serveur.`
+  String get import_error_offline {
+    return Intl.message(
+      'Impossible de joindre le serveur.',
+      name: 'import_error_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce lien n'est pas valide.`
+  String get import_error_invalid_url {
+    return Intl.message(
+      'Ce lien n\'est pas valide.',
+      name: 'import_error_invalid_url',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de charger la page.`
+  String get import_error_fetch_failed {
+    return Intl.message(
+      'Impossible de charger la page.',
+      name: 'import_error_fetch_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette trouvée sur cette page.`
+  String get import_error_no_recipe {
+    return Intl.message(
+      'Aucune recette trouvée sur cette page.',
+      name: 'import_error_no_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Erreur du serveur, réessaie plus tard.`
+  String get import_error_server {
+    return Intl.message(
+      'Erreur du serveur, réessaie plus tard.',
+      name: 'import_error_server',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucune étape} =1{1 étape} other{{count} étapes}}`
+  String import_steps_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucune étape',
+      one: '1 étape',
+      other: '$count étapes',
+      name: 'import_steps_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Nouvel ingrédient : {name}`
+  String import_line_new(Object name) {
+    return Intl.message(
+      'Nouvel ingrédient : $name',
+      name: 'import_line_new',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Ignoré`
+  String get import_line_ignored {
+    return Intl.message(
+      'Ignoré',
+      name: 'import_line_ignored',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choisis un ingrédient`
+  String get import_line_unresolved {
+    return Intl.message(
+      'Choisis un ingrédient',
+      name: 'import_line_unresolved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unité « {unit} » non gérée`
+  String import_unsupported_unit(Object unit) {
+    return Intl.message(
+      'Unité « $unit » non gérée',
+      name: 'import_unsupported_unit',
+      desc: '',
+      args: [unit],
+    );
+  }
+
+  /// `Créer « {name} »`
+  String import_create(Object name) {
+    return Intl.message(
+      'Créer « $name »',
+      name: 'import_create',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Ignorer cette ligne`
+  String get import_ignore {
+    return Intl.message(
+      'Ignorer cette ligne',
+      name: 'import_ignore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer la recette`
+  String get import_save {
+    return Intl.message(
+      'Importer la recette',
+      name: 'import_save',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 ingrédient à choisir} other{{count} ingrédients à choisir}}`
+  String import_remaining(num count) {
+    return Intl.plural(
+      count,
+      one: '1 ingrédient à choisir',
+      other: '$count ingrédients à choisir',
+      name: 'import_remaining',
+      desc: '',
+      args: [count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -23,7 +23,19 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m0(count) =>
       "${Intl.plural(count, zero: 'Aucune recette', one: 'Voir 1 recette', other: 'Voir ${count} recettes')}";
 
-  static String m1(count, name) =>
+  static String m1(name) => "Créer « ${name} »";
+
+  static String m2(name) => "Nouvel ingrédient : ${name}";
+
+  static String m3(count) =>
+      "${Intl.plural(count, one: '1 ingrédient à choisir', other: '${count} ingrédients à choisir')}";
+
+  static String m4(count) =>
+      "${Intl.plural(count, zero: 'Aucune étape', one: '1 étape', other: '${count} étapes')}";
+
+  static String m5(unit) => "Unité « ${unit} » non gérée";
+
+  static String m6(count, name) =>
       "Ce tag est utilisé dans ${count} recette(s) (\"${name}\"). La suppression le retirera de toutes ces recettes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -34,6 +46,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "account_name_label": MessageLookupByLibrary.simpleMessage("Nom"),
         "add_book": MessageLookupByLibrary.simpleMessage("Ajoute un livre !"),
         "add_button": MessageLookupByLibrary.simpleMessage("Ajouter"),
+        "add_recipe_import":
+            MessageLookupByLibrary.simpleMessage("Importer depuis un site"),
+        "add_recipe_new":
+            MessageLookupByLibrary.simpleMessage("Nouvelle recette"),
         "auth_code_label": MessageLookupByLibrary.simpleMessage("Code"),
         "auth_connexion": MessageLookupByLibrary.simpleMessage("Connexion"),
         "auth_download_apk": MessageLookupByLibrary.simpleMessage(
@@ -181,6 +197,34 @@ class MessageLookup extends MessageLookupByLibrary {
         "general_settings_theme":
             MessageLookupByLibrary.simpleMessage("Changer de thème"),
         "images_edition_title": MessageLookupByLibrary.simpleMessage("Photos"),
+        "import_analyze": MessageLookupByLibrary.simpleMessage("Analyser"),
+        "import_create": m1,
+        "import_error_fetch_failed": MessageLookupByLibrary.simpleMessage(
+            "Impossible de charger la page."),
+        "import_error_invalid_url":
+            MessageLookupByLibrary.simpleMessage("Ce lien n\'est pas valide."),
+        "import_error_no_recipe": MessageLookupByLibrary.simpleMessage(
+            "Aucune recette trouvée sur cette page."),
+        "import_error_offline": MessageLookupByLibrary.simpleMessage(
+            "Impossible de joindre le serveur."),
+        "import_error_server": MessageLookupByLibrary.simpleMessage(
+            "Erreur du serveur, réessaie plus tard."),
+        "import_ignore":
+            MessageLookupByLibrary.simpleMessage("Ignorer cette ligne"),
+        "import_line_ignored": MessageLookupByLibrary.simpleMessage("Ignoré"),
+        "import_line_new": m2,
+        "import_line_unresolved":
+            MessageLookupByLibrary.simpleMessage("Choisis un ingrédient"),
+        "import_paste": MessageLookupByLibrary.simpleMessage("Coller"),
+        "import_remaining": m3,
+        "import_save":
+            MessageLookupByLibrary.simpleMessage("Importer la recette"),
+        "import_steps_count": m4,
+        "import_title":
+            MessageLookupByLibrary.simpleMessage("Importer une recette"),
+        "import_unsupported_unit": m5,
+        "import_url_hint": MessageLookupByLibrary.simpleMessage(
+            "Lien de la recette (Marmiton, 750g…)"),
         "info_share_book_description1": MessageLookupByLibrary.simpleMessage(
             "Tu t\'apprêtes à partager ce livre."),
         "info_share_book_description2": MessageLookupByLibrary.simpleMessage(
@@ -377,7 +421,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Autres"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Veux-tu quand même le supprimer ?"),
-        "tag_delete_used_warning": m1,
+        "tag_delete_used_warning": m6,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cuisson"),
         "time_widget_preparation":

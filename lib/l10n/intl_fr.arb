@@ -262,5 +262,26 @@
 
   "deeplink_recipe_not_found": "Recette introuvable. Vérifie que tu as bien accès à ce livre.",
 
-  "select_a_recipe": "Sélectionne une recette"
+  "select_a_recipe": "Sélectionne une recette",
+
+  "add_recipe_new": "Nouvelle recette",
+  "add_recipe_import": "Importer depuis un site",
+  "import_title": "Importer une recette",
+  "import_url_hint": "Lien de la recette (Marmiton, 750g…)",
+  "import_paste": "Coller",
+  "import_analyze": "Analyser",
+  "import_error_offline": "Impossible de joindre le serveur.",
+  "import_error_invalid_url": "Ce lien n'est pas valide.",
+  "import_error_fetch_failed": "Impossible de charger la page.",
+  "import_error_no_recipe": "Aucune recette trouvée sur cette page.",
+  "import_error_server": "Erreur du serveur, réessaie plus tard.",
+  "import_steps_count": "{count, plural, =0{Aucune étape} =1{1 étape} other{{count} étapes}}",
+  "import_line_new": "Nouvel ingrédient : {name}",
+  "import_line_ignored": "Ignoré",
+  "import_line_unresolved": "Choisis un ingrédient",
+  "import_unsupported_unit": "Unité « {unit} » non gérée",
+  "import_create": "Créer « {name} »",
+  "import_ignore": "Ignorer cette ligne",
+  "import_save": "Importer la recette",
+  "import_remaining": "{count, plural, =1{1 ingrédient à choisir} other{{count} ingrédients à choisir}}"
 }

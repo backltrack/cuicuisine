@@ -16,6 +16,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../utilities/logger.dart';
 import 'oauth2.dart';
 import '../models/data_model.dart';
+import '../utilities/recipe_import_parser.dart';
 
 final _log = Logger('MongoConnector');
 
@@ -422,6 +423,23 @@ class MongoConnector {
       return jsonDecode(utf8.decode(response.bodyBytes));
     }
     return false;
+  }
+
+  /// Asks the server to fetch a recipe page and extract its schema.org Recipe.
+  /// Error codes: 'offline', 'invalid_url', 'fetch_failed', 'no_recipe', 'server'.
+  Future<(ImportedRecipe?, String?)> importRecipeFromUrl(String url) async {
+    final response = await _securePostJsonRequest("/import/recipe", {'url': url});
+    if (response == null) return (null, 'offline');
+    if (response.statusCode == 200) {
+      return (ImportedRecipe.fromJson(jsonDecode(utf8.decode(response.bodyBytes))), null);
+    }
+    try {
+      final detail = jsonDecode(utf8.decode(response.bodyBytes))['detail'];
+      if (detail is String && const {'invalid_url', 'fetch_failed', 'no_recipe'}.contains(detail)) {
+        return (null, detail);
+      }
+    } catch (_) {}
+    return (null, 'server');
   }
 
   Future<Result> requestPasswordRecovery(String email) async {

@@ -23,7 +23,19 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m0(count) =>
       "${Intl.plural(count, zero: 'No recipe', one: 'Show 1 recipe', other: 'Show ${count} recipes')}";
 
-  static String m1(count, name) =>
+  static String m1(name) => "Create “${name}”";
+
+  static String m2(name) => "New ingredient: ${name}";
+
+  static String m3(count) =>
+      "${Intl.plural(count, one: '1 ingredient to pick', other: '${count} ingredients to pick')}";
+
+  static String m4(count) =>
+      "${Intl.plural(count, zero: 'No step', one: '1 step', other: '${count} steps')}";
+
+  static String m5(unit) => "Unit “${unit}” is not supported";
+
+  static String m6(count, name) =>
       "This tag is used in ${count} recipe(s) (\"${name}\"). Deleting it will remove it from all these recipes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -33,6 +45,9 @@ class MessageLookup extends MessageLookupByLibrary {
         "account_name_label": MessageLookupByLibrary.simpleMessage("Name"),
         "add_book": MessageLookupByLibrary.simpleMessage("Add a book!"),
         "add_button": MessageLookupByLibrary.simpleMessage("Add"),
+        "add_recipe_import":
+            MessageLookupByLibrary.simpleMessage("Import from a website"),
+        "add_recipe_new": MessageLookupByLibrary.simpleMessage("New recipe"),
         "auth_code_label": MessageLookupByLibrary.simpleMessage("Code"),
         "auth_connexion": MessageLookupByLibrary.simpleMessage("Connexion"),
         "auth_download_apk":
@@ -175,6 +190,33 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Switch theme"),
         "images_edition_title":
             MessageLookupByLibrary.simpleMessage("Pictures"),
+        "import_analyze": MessageLookupByLibrary.simpleMessage("Analyze"),
+        "import_create": m1,
+        "import_error_fetch_failed": MessageLookupByLibrary.simpleMessage(
+            "The page could not be loaded."),
+        "import_error_invalid_url":
+            MessageLookupByLibrary.simpleMessage("This link is not valid."),
+        "import_error_no_recipe": MessageLookupByLibrary.simpleMessage(
+            "No recipe found on this page."),
+        "import_error_offline":
+            MessageLookupByLibrary.simpleMessage("Cannot reach the server."),
+        "import_error_server": MessageLookupByLibrary.simpleMessage(
+            "Server error, try again later."),
+        "import_ignore":
+            MessageLookupByLibrary.simpleMessage("Ignore this line"),
+        "import_line_ignored": MessageLookupByLibrary.simpleMessage("Ignored"),
+        "import_line_new": m2,
+        "import_line_unresolved":
+            MessageLookupByLibrary.simpleMessage("Pick an ingredient"),
+        "import_paste": MessageLookupByLibrary.simpleMessage("Paste"),
+        "import_remaining": m3,
+        "import_save":
+            MessageLookupByLibrary.simpleMessage("Import the recipe"),
+        "import_steps_count": m4,
+        "import_title": MessageLookupByLibrary.simpleMessage("Import a recipe"),
+        "import_unsupported_unit": m5,
+        "import_url_hint": MessageLookupByLibrary.simpleMessage(
+            "Recipe link (Marmiton, 750g…)"),
         "info_share_book_description1": MessageLookupByLibrary.simpleMessage(
             "You\'re about to share this book."),
         "info_share_book_description2": MessageLookupByLibrary.simpleMessage(
@@ -360,7 +402,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Other"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Do you still want to delete it?"),
-        "tag_delete_used_warning": m1,
+        "tag_delete_used_warning": m6,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cooking"),
         "time_widget_preparation":
