@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
@@ -97,7 +98,7 @@ class RecipePanelWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.menu_book_outlined,
+              FontAwesomeIcons.bookOpen,
               size: 64,
               color: ThemeMgr.getTheme(context)!.textTheme.bodyMedium!.color,
             ),

@@ -28,6 +28,13 @@ class IncorrectPasswordException implements Exception {
   }
 }
 
+class InvalidVerificationCodeException implements Exception {
+  @override
+  String toString() {
+    return "InvalidVerificationCodeException: invalid or expired email verification code.";
+  }
+}
+
 class EmailAlreadyExistsException implements Exception {
   @override
   String toString() {
@@ -67,10 +74,11 @@ class OAuth2Connexion {
     }
   }
 
-  static Future<oauth2.Client?> createClientFromPassword({required String serverUri, required String email, required String password}) async {
+  /// [code]: email verification code, sent in the OAuth2 "scope" field.
+  static Future<oauth2.Client?> createClientFromPassword({required String serverUri, required String email, required String password, required String code}) async {
     _log.fine("createClientFromPassword: $serverUri");
     try {
-      oauth2.Client client = await oauth2.resourceOwnerPasswordGrant(Uri.parse("$serverUri/register"), email, password);
+      oauth2.Client client = await oauth2.resourceOwnerPasswordGrant(Uri.parse("$serverUri/register"), email, password, scopes: [code]);
 
       DatabaseMgr().localMgr.saveCredentials(client.credentials.toJson());
       
@@ -84,6 +92,9 @@ class OAuth2Connexion {
       else if (e.toString().contains("Email already exists")) {
 
         throw EmailAlreadyExistsException();
+      }
+      else if (e.toString().contains("Invalid verification code")) {
+        throw InvalidVerificationCodeException();
       }
       else {
         _log.warning('registration error', e);

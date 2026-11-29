@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../generated/l10n.dart';
 
 class Loading extends StatefulWidget {
   const Loading({super.key});
@@ -22,7 +23,7 @@ class _LoadingState extends State<Loading> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Center(
-            child: Text("LOADING"),
+            child: Text(S.of(context).loading),
           )
         ],
       )

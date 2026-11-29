@@ -1,6 +1,7 @@
 import 'package:cuicuisine/pages/recipes/recipe_name_page.dart';
 import 'package:cuicuisine/themes/theme_mgr.dart';
 import 'package:flutter/foundation.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -8,8 +9,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:diacritic/diacritic.dart';
 
 import '../models/data_model.dart';
+import '../models/recipe_filter.dart';
 import '../database/database_mgr.dart';
-import '../utilities/string_functions.dart';
 import '../utilities/toast_notifier.dart';
 import '../fonts/custom_icons.dart';
 import '../generated/l10n.dart';
@@ -17,23 +18,29 @@ import '../generated/l10n.dart';
 import 'books/book_join_page.dart';
 import 'books/book_name_page.dart';
 import 'books/book_settings_page.dart';
-import 'settings/general_settings_page.dart';
 import 'recipes/recipe_page.dart';
+import 'recipes/filter_page.dart';
+import 'recipes/recipe_import_page.dart';
+import 'shopping/shopping_list_share_page.dart';
+import 'meal_plans/meal_plan_share_page.dart';
+import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
 import '../widgets/core_widgets/circular_button.dart';
 import '../widgets/core_widgets/my_outlined_button.dart';
 import '../widgets/core_widgets/search_app_bar.dart';
 import '../widgets/core_widgets/alert_dialog.dart';
-import '../widgets/recipe_widgets/bottom_action_bar.dart';
 import '../widgets/recipe_widgets/recipe_card_tile.dart';
 import '../widgets/recipe_widgets/recipe_list_tile.dart';
-import '../widgets/recipe_widgets/filter_bottom_menu.dart';
+import '../widgets/recipe_widgets/recipe_toolbar.dart';
 import '../widgets/recipe_widgets/recipe_popup_menu.dart';
 import '../widgets/recipe_widgets/book_picker_popup.dart';
 import '../widgets/recipe_widgets/recipe_panel_widget.dart';
 import '../utilities/breakpoints.dart';
 import '../utilities/logger.dart';
+import '../widgets/core_widgets/empty_state.dart';
+import '../widgets/core_widgets/neutral_style.dart';
+import '../widgets/core_widgets/profile_avatar.dart';
 
 final _log = Logger('HomePage');
 
@@ -58,18 +65,16 @@ class _HomePageState extends State<HomePage> {
   bool askForBookCreation = false;
 
   // filtering variables
-  bool _displayFavorites = false;
-  int _time = 0;
-  bool _isTimeMax = false;
-  List<String> _mandatoryIngredients = [];
-  List<Tag> _mandatoryTags = [];
+  final RecipeFilter _filter = RecipeFilter();
 
   // sort and display variables
-  String _sortingMethod = "alphaDown";
-  bool _isListed = true;
+  SortMethod _sortMethod = SortMethod.nameAsc;
+  final bool _isListed = true;
 
   // research variable
   String _research = "";
+  // search scope: current book (default) or all the user's books
+  bool _searchAllBooks = false;
 
   // popup menu position and selection
   Offset _tapPosition = const Offset(0, 0);
@@ -81,6 +86,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     DatabaseMgr().addListener(_onDatabaseMgrChanged);
+    _filter.addListener(_onFilterChanged);
     init();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _checkPendingDeepLink(),
@@ -90,11 +96,80 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     DatabaseMgr().removeListener(_onDatabaseMgrChanged);
+    _filter.removeListener(_onFilterChanged);
+    _filter.dispose();
     super.dispose();
   }
 
   void _onDatabaseMgrChanged() {
     if (mounted) setState(() {});
+  }
+
+  void _onFilterChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Search in all the user's books, grouped by book. Only the text search
+  /// applies here (tags and filters belong to one book). Opening a recipe of
+  /// another book switches to that book, as a shared recipe link does.
+  Widget _allBooksResults(BuildContext context) {
+    final localMgr = DatabaseMgr().localMgr;
+    final List<Book> userBooks = localMgr.getUserBooks()
+      ..sort((a, b) => removeDiacritics(a.name.toLowerCase()).compareTo(removeDiacritics(b.name.toLowerCase())));
+    final List<Widget> rows = [];
+    for (final book in userBooks) {
+      final matches = localMgr.getRecipesFromBook(book.id).where(_matchesSearch).toList();
+      if (matches.isEmpty) continue;
+      _sortMethod.sort(matches);
+      rows.add(Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text('${book.name} (${matches.length})', style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
+      ));
+      rows.addAll(matches.map((recipe) => RecipeListTile(
+            key: ValueKey('all_${recipe.id}'),
+            recipe: recipe,
+            onTap: () => _openRecipeFromDeepLink(recipe.id),
+          )));
+    }
+    if (rows.isEmpty) {
+      return EmptyState(message: S.of(context).no_recipe, icon: FontAwesomeIcons.magnifyingGlass);
+    }
+    return ListView(padding: const EdgeInsets.only(bottom: 80), children: rows);
+  }
+
+  bool _matchesSearch(Recipe recipe) =>
+      _research.isEmpty ||
+      removeDiacritics(recipe.name.toLowerCase())
+          .contains(removeDiacritics(_research.toLowerCase()));
+
+  List<Recipe> _visibleRecipes([RecipeFilter? filter]) {
+    final RecipeFilter f = filter ?? _filter;
+    final AppUser? user = DatabaseMgr().localMgr.getUser();
+    final List<Recipe> result = (recipes ?? [])
+        .where((r) => f.matches(r, user) && _matchesSearch(r))
+        .toList();
+    _sortMethod.sort(result);
+    return result;
+  }
+
+  Future<void> _openFilters() async {
+    final RecipeFilter? applied = await Navigator.of(context).push<RecipeFilter>(
+      MaterialPageRoute(
+        builder: (_) => FilterPage(
+          filter: _filter,
+          bookIngredients: DatabaseMgr().localMgr
+              .getBookIngredients()
+              .map((bi) => bi.name)
+              .toList(),
+          bookTags: DatabaseMgr().localMgr.getBookTags(),
+          countMatches: (draft) => _visibleRecipes(draft).length,
+        ),
+      ),
+    );
+    // null = cancelled (close button, Cancel or system back)
+    if (applied == null || !mounted) return;
+    _filter.assignFrom(applied);
+    applied.dispose();
   }
 
   void init() async {
@@ -166,6 +241,8 @@ class _HomePageState extends State<HomePage> {
 
         if (item is String) {
           switch (item) {
+            case "add_to_shopping_list":
+              return showAddToShoppingListSheet(context, recipe);
             case "copy_into":
               return showBookPickerDialog(
                 context: context,
@@ -184,8 +261,15 @@ class _HomePageState extends State<HomePage> {
                   setState(() {});
                 }
               });
+            case "share":
+              return Share.share(
+                'cuicuisine://recipe/${recipe.id}',
+                subject: recipe.name,
+              );
             case "remove":
               return showAlertDialog(
+                action: S.of(context).remove_button,
+                destructive: true,
                 context: context,
                 title: S.of(context).popup_delete_title,
                 description: userAccess.index <= AccessLevel.read.index
@@ -266,6 +350,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> setBookAsDefaultAndRefresh(Book book) async {
+    // ingredients and tags are book-specific: start fresh on another book
+    if (selectedBook?.id != book.id) _filter.reset(notify: false);
     selectedBook = book;
     // store new default book
     DatabaseMgr().localMgr.saveCurrentBookId(book.id);
@@ -318,9 +404,38 @@ class _HomePageState extends State<HomePage> {
 
   void _checkPendingDeepLink() {
     final recipeId = DatabaseMgr().pendingDeepLinkRecipeId;
-    if (recipeId == null) return;
-    DatabaseMgr().pendingDeepLinkRecipeId = null;
-    _openRecipeFromDeepLink(recipeId);
+    if (recipeId != null) {
+      DatabaseMgr().pendingDeepLinkRecipeId = null;
+      _openRecipeFromDeepLink(recipeId);
+    }
+
+    _checkPendingShoppingDeepLink();
+
+    final bookId = DatabaseMgr().pendingDeepLinkBookId;
+    if (bookId != null) {
+      DatabaseMgr().pendingDeepLinkBookId = null;
+      Navigator.of(context).pushNamed('${BookJoinPage.route}/$bookId').then((
+        value,
+      ) async {
+        if (value is Book) {
+          books = DatabaseMgr().localMgr.getUserBooks();
+          await setBookAsDefaultAndRefresh(value);
+        }
+      });
+    }
+  }
+
+  void _checkPendingShoppingDeepLink() {
+    final listId = DatabaseMgr().pendingDeepLinkShoppingListId;
+    if (listId != null) {
+      DatabaseMgr().pendingDeepLinkShoppingListId = null;
+      joinShoppingListById(context, listId);
+    }
+    final planId = DatabaseMgr().pendingDeepLinkMealPlanId;
+    if (planId != null) {
+      DatabaseMgr().pendingDeepLinkMealPlanId = null;
+      joinMealPlanById(context, planId);
+    }
   }
 
   void _openRecipeFromDeepLink(String recipeId) {
@@ -390,9 +505,10 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: SearchAppBar(
-        myTitle: selectedBook != null
-            ? selectedBook!.name
-            : S.of(context).title,
+        // profile (settings) on the left, as on every tab
+        leading: const ProfileAvatarButton(),
+        // on phones the book name opens the book list (drawer)
+        titleWidget: _bookTitle(context, isWide),
         onSearchChanged: (String val) {
           setState(() {
             _research = val;
@@ -479,7 +595,7 @@ class _HomePageState extends State<HomePage> {
                               child: FloatingActionButton(
                                 heroTag: 'fab_add_recipe',
                                 onPressed: _addRecipe,
-                                child: const Icon(Icons.add),
+                                child: const FaIcon(FontAwesomeIcons.plus),
                               ),
                             ),
                         ],
@@ -508,7 +624,7 @@ class _HomePageState extends State<HomePage> {
                               child: FloatingActionButton(
                                 heroTag: 'fab_edit_recipe',
                                 onPressed: _editPanelRecipe,
-                                child: const Icon(Icons.edit),
+                                child: const FaIcon(FontAwesomeIcons.penToSquare),
                               ),
                             ),
                         ],
@@ -526,42 +642,10 @@ class _HomePageState extends State<HomePage> {
               !DatabaseMgr().isCompatible)
           ? null
           : FloatingActionButton(
+              // unique tag: the tabs live in the same route (Hero tags must differ)
+              heroTag: 'fab_home_add',
               onPressed: _addRecipe,
-              child: const Icon(Icons.add),
-            ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      bottomNavigationBar: selectedBook == null
-          ? null
-          : BottomActionBar(
-              currentBook: selectedBook,
-              onCloseFilters: () {
-                setState(() {
-                  _displayFavorites = BottomActionBar.displayFavorites;
-                  _time = FilterBottomMenu.time;
-                  _isTimeMax = FilterBottomMenu.isTimeMax;
-                  _mandatoryIngredients = FilterBottomMenu.mandatoryIngredients;
-                  _mandatoryTags = FilterBottomMenu.mandatoryTags;
-                });
-              },
-              onResetFilters: () {
-                setState(() {
-                  _displayFavorites = BottomActionBar.displayFavorites;
-                  _time = FilterBottomMenu.time;
-                  _isTimeMax = FilterBottomMenu.isTimeMax;
-                  _mandatoryIngredients = FilterBottomMenu.mandatoryIngredients;
-                  _mandatoryTags = FilterBottomMenu.mandatoryTags;
-                });
-              },
-              onSortingMethodChanged: () {
-                setState(() {
-                  _sortingMethod = BottomActionBar.sortingMethod;
-                });
-              },
-              onChangeDisplay: () {
-                setState(() {
-                  _isListed = BottomActionBar.isListed;
-                });
-              },
+              child: const FaIcon(FontAwesomeIcons.plus),
             ),
     );
   }
@@ -576,7 +660,7 @@ class _HomePageState extends State<HomePage> {
         if (!DatabaseMgr().isCompatible)
           MaterialBanner(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            backgroundColor: const Color(0xFFE6A817),
+            backgroundColor: Theme.of(context).hintColor, // notification color
             leading: const FaIcon(
               FontAwesomeIcons.triangleExclamation,
               color: Colors.white,
@@ -589,7 +673,7 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFFE6A817),
+                  foregroundColor: Theme.of(context).hintColor,
                 ),
                 onPressed: () async {
                   final serverUri = DatabaseMgr().localMgr.getServerUri();
@@ -605,91 +689,43 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
+        if (selectedBook != null)
+          RecipeToolbar(
+            filter: _filter,
+            sortMethod: _sortMethod,
+            onSortChanged: (m) => setState(() => _sortMethod = m),
+            onOpenFilters: _openFilters,
+          ),
+        if (selectedBook != null && _research.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+            child: Row(
+              children: [
+                NeutralChoiceChip(
+                  label: S.of(context).search_this_book,
+                  selected: !_searchAllBooks,
+                  onSelected: (_) => setState(() => _searchAllBooks = false),
+                ),
+                const SizedBox(width: 6),
+                NeutralChoiceChip(
+                  label: S.of(context).search_all_books,
+                  selected: _searchAllBooks,
+                  onSelected: (_) => setState(() => _searchAllBooks = true),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: selectedBook == null
-              ? ListTile(title: Text(S.of(context).book_choice))
+              ? EmptyState(message: S.of(context).book_choice, icon: FontAwesomeIcons.book)
+              : _searchAllBooks && _research.isNotEmpty
+              ? _allBooksResults(context)
               : RefreshIndicator(
                   onRefresh: refreshData,
                   child: Builder(
                     builder: (context) {
                       if (recipes != null && recipes!.isNotEmpty) {
-                        List<Recipe> sortedData = List<Recipe>.from(recipes!);
-                        if (_sortingMethod == "alphaDown") {
-                          sortedData.sort(
-                            (a, b) => a.name.toLowerCase().compareTo(
-                              b.name.toLowerCase(),
-                            ),
-                          );
-                        } else if (_sortingMethod == "alphaUp") {
-                          sortedData.sort(
-                            (a, b) => b.name.toLowerCase().compareTo(
-                              a.name.toLowerCase(),
-                            ),
-                          );
-                        } else if (_sortingMethod == "timeDown") {
-                          sortedData.sort(
-                            (a, b) =>
-                                a.getTotalTime().compareTo(b.getTotalTime()),
-                          );
-                        } else if (_sortingMethod == "timeUp") {
-                          sortedData.sort(
-                            (a, b) =>
-                                b.getTotalTime().compareTo(a.getTotalTime()),
-                          );
-                        } else if (_sortingMethod == "lastUpdatedDown") {
-                          sortedData.sort(
-                            (a, b) => b.lastUpdate!.compareTo(a.lastUpdate!),
-                          );
-                        } else if (_sortingMethod == "lastUpdatedUp") {
-                          sortedData.sort(
-                            (a, b) => a.lastUpdate!.compareTo(b.lastUpdate!),
-                          );
-                        }
-
-                        final AppUser? user = DatabaseMgr().localMgr.getUser();
-                        final List<Recipe> filteredData = sortedData.where((
-                          recipe,
-                        ) {
-                          if (_mandatoryTags.isNotEmpty &&
-                              !_mandatoryTags.every(
-                                (tag) => recipe.tags.contains(tag.id),
-                              )) {
-                            return false;
-                          }
-                          if (_mandatoryIngredients.isNotEmpty) {
-                            final names = List<String>.generate(
-                              recipe.recipeIngredients.length,
-                              (i) => removeDiacritics(
-                                recipe.recipeIngredients[i].getName(),
-                              ).toLowerCase().trim(),
-                            );
-                            if (!_mandatoryIngredients.every(
-                              (ing) => names.contains(
-                                removeDiacritics(ing.toLowerCase().trim()),
-                              ),
-                            )) {
-                              return false;
-                            }
-                          }
-                          if (_displayFavorites &&
-                              !(user?.favoriteRecipes.contains(recipe.id) ??
-                                  false))
-                            return false;
-                          if (_time > 0) {
-                            final total = recipe.getTotalTime();
-                            if (_isTimeMax && total >= _time) return false;
-                            if (!_isTimeMax && total <= _time) return false;
-                          }
-                          if (_research.isNotEmpty &&
-                              !removeDiacritics(
-                                recipe.name.toLowerCase(),
-                              ).contains(
-                                removeDiacritics(_research.toLowerCase()),
-                              )) {
-                            return false;
-                          }
-                          return true;
-                        }).toList();
+                        final List<Recipe> filteredData = _visibleRecipes();
 
                         // On wide screens use a 2-column grid for card mode
                         if (!_isListed && isWide) {
@@ -760,7 +796,7 @@ class _HomePageState extends State<HomePage> {
                           },
                         );
                       } else if (recipes != null) {
-                        return ListTile(title: Text(S.of(context).no_recipe));
+                        return ListView(children: [EmptyState(message: S.of(context).no_recipe, icon: FontAwesomeIcons.utensils)]);
                       } else {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -772,7 +808,37 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// "+" button: create an empty recipe or import one from a website.
   Future<void> _addRecipe() async {
+    final theme = Theme.of(context);
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+    final String? choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: theme.cardColor,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.filePen, color: textStyle.color),
+              title: Text(S.of(context).add_recipe_new, style: textStyle),
+              onTap: () => Navigator.pop(context, 'new'),
+            ),
+            ListTile(
+              leading: FaIcon(FontAwesomeIcons.link, color: textStyle.color),
+              title: Text(S.of(context).add_recipe_import, style: textStyle),
+              onTap: () => Navigator.pop(context, 'import'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'new') await _createRecipe();
+    if (choice == 'import') await _importRecipe();
+  }
+
+  Future<void> _createRecipe() async {
     final navigator = Navigator.of(context);
     final name = await navigator.push<String>(
       MaterialPageRoute(builder: (_) => RecipeNamePage(currentName: "")),
@@ -783,11 +849,23 @@ class _HomePageState extends State<HomePage> {
       bookId: selectedBook!.id,
     );
     if (!mounted) return;
-    await navigator.pushNamed(
-      "${RecipePage.route}/$newRecipeId",
+    await _openNewRecipe(newRecipeId, isNewRecipe: true);
+  }
+
+  Future<void> _importRecipe() async {
+    final String? newRecipeId = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => RecipeImportPage(bookId: selectedBook!.id)),
+    );
+    if (!mounted || newRecipeId == null) return;
+    await _openNewRecipe(newRecipeId, isNewRecipe: false);
+  }
+
+  Future<void> _openNewRecipe(String recipeId, {required bool isNewRecipe}) async {
+    await Navigator.of(context).pushNamed(
+      "${RecipePage.route}/$recipeId",
       arguments: {
-        'recipe': DatabaseMgr().localMgr.getRecipe(newRecipeId),
-        'isNewRecipe': true,
+        'recipe': DatabaseMgr().localMgr.getRecipe(recipeId),
+        'isNewRecipe': isNewRecipe,
       },
     );
     if (!mounted) return;
@@ -815,6 +893,30 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// "Mon livre ▾": opens the book list. Plain title on wide screens (books are
+  /// always shown in the side panel).
+  Widget _bookTitle(BuildContext context, bool isWide) {
+    final String title = selectedBook?.name ?? S.of(context).title;
+    if (isWide) return Text(title);
+    final Color? color = ThemeMgr.getTheme(context)!.appBarTheme.titleTextStyle?.color;
+    return Builder(
+      builder: (context) => InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => Scaffold.of(context).openDrawer(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+              Icon(Icons.arrow_drop_down, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Drawer homepageDrawer(AppUser? appUser) {
     if (appUser == null) return const Drawer();
     return Drawer(child: _sidebarContent(appUser, isWide: false));
@@ -833,39 +935,17 @@ class _HomePageState extends State<HomePage> {
         Stack(
           fit: StackFit.loose,
           children: [
-            UserAccountsDrawerHeader(
-              decoration: BoxDecoration(
-                color: ThemeMgr.getTheme(context)!.appBarTheme.backgroundColor,
-              ),
-              accountName: Text(
-                appUser.name,
-                style: ThemeMgr.getTheme(context)!.appBarTheme.titleTextStyle,
-              ),
-              accountEmail: Text(
-                appUser.email,
-                style: ThemeMgr.getTheme(
-                  context,
-                )!.appBarTheme.titleTextStyle!.copyWith(fontSize: 13),
-              ),
-              currentAccountPicture: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CircleAvatar(child: Text(getInitials(appUser.name))),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      width: 12.0,
-                      height: 12.0,
-                      decoration: BoxDecoration(
-                        color: DatabaseMgr().isOnline
-                            ? Colors.green
-                            : Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
+            // the drawer is the book list: profile and settings are in the
+            // app bar avatar of every tab
+            SafeArea(
+              bottom: false,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 20, 56, 12),
+                child: Text(
+                  S.of(context).drawer_my_books,
+                  style: ThemeMgr.getTheme(context)!.textTheme.displayLarge,
+                ),
               ),
             ),
             if (defaultTargetPlatform == TargetPlatform.linux ||
@@ -936,11 +1016,16 @@ class _HomePageState extends State<HomePage> {
                                 selectedBook != null &&
                                     selectedBook!.id == sortedBooks[index].id
                                 ? CircularIconButton(
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.gear,
-                                      color: ThemeMgr.getTheme(
-                                        context,
-                                      )!.textTheme.bodyLarge!.color,
+                                    // pending access requests (owner)
+                                    icon: Badge(
+                                      isLabelVisible: (DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0) > 0,
+                                      label: Text('${DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0}'),
+                                      child: FaIcon(
+                                        FontAwesomeIcons.gear,
+                                        color: ThemeMgr.getTheme(
+                                          context,
+                                        )!.textTheme.bodyLarge!.color,
+                                      ),
                                     ),
                                     color: ThemeMgr.getTheme(
                                       context,
@@ -970,6 +1055,8 @@ class _HomePageState extends State<HomePage> {
                                           });
                                     },
                                   )
+                                : (DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0) > 0
+                                ? Badge(label: Text('${DatabaseMgr().accessRequestCounts[sortedBooks[index].id]}'))
                                 : null,
                             onTap: () async {
                               setBookAsDefaultAndRefresh(sortedBooks[index]);
@@ -990,14 +1077,6 @@ class _HomePageState extends State<HomePage> {
           const Spacer(),
         ],
 
-        const Divider(),
-        ListTile(
-          title: Text(S.of(context).settings),
-          leading: const FaIcon(FontAwesomeIcons.gear),
-          onTap: () {
-            Navigator.of(context).pushNamed(GeneralSettingsPage.route);
-          },
-        ),
       ],
     );
   }

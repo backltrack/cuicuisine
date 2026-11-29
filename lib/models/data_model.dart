@@ -20,13 +20,21 @@ class AppUser extends HiveObject implements DatabaseObject {
   List<String> favoriteRecipes;
   @HiveField(4)
   DateTime? lastUpdate;
+  /// Shopping list aisles, in display order. null = not customized yet (app defaults).
+  @HiveField(5)
+  List<String>? aisles;
+  /// Aisle chosen for an ingredient, by normalized ingredient name.
+  @HiveField(6)
+  Map<String, String>? ingredientAisles;
 
   AppUser({
     this.id = '',
     required this.name,
     required this.email,
     this.favoriteRecipes = const [],
-    this.lastUpdate
+    this.lastUpdate,
+    this.aisles,
+    this.ingredientAisles,
   }) {
     lastUpdate ??= DateTime.now().toUtc();
   }
@@ -35,8 +43,20 @@ class AppUser extends HiveObject implements DatabaseObject {
     return {
       'name': name,
       'email': email,
-      'favoriteRecipes': favoriteRecipes
+      'favoriteRecipes': favoriteRecipes,
+      if (aisles != null) 'aisles': aisles,
+      if (ingredientAisles != null) 'ingredientAisles': ingredientAislesToJson(ingredientAisles!),
     };
+  }
+
+  /// Stored server side as a list of {name, aisle}: ingredient names may contain
+  /// characters MongoDB does not like in field names ('.', '\$').
+  static List<Map<String, String>> ingredientAislesToJson(Map<String, String> map) =>
+      map.entries.map((e) => {'name': e.key, 'aisle': e.value}).toList();
+
+  static Map<String, String>? ingredientAislesFromJson(dynamic data) {
+    if (data is! List) return null;
+    return {for (final e in data) e['name'] as String: e['aisle'] as String};
   }
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
@@ -50,7 +70,9 @@ class AppUser extends HiveObject implements DatabaseObject {
       name: json['name'],
       email: json['email'],
       favoriteRecipes: snapFav,
-      lastUpdate: DateTime.parse(json['lastUpdate'])
+      lastUpdate: DateTime.parse(json['lastUpdate']),
+      aisles: json['aisles'] != null ? List<String>.from(json['aisles']) : null,
+      ingredientAisles: ingredientAislesFromJson(json['ingredientAisles']),
     );
   }
 
@@ -58,12 +80,16 @@ class AppUser extends HiveObject implements DatabaseObject {
     name = user.name;
     email = user.email;
     favoriteRecipes = [...user.favoriteRecipes];
+    aisles = user.aisles != null ? [...user.aisles!] : null;
+    ingredientAisles = user.ingredientAisles != null ? {...user.ingredientAisles!} : null;
   }
 
   void copyFromUpdate(UserUpdate userUpdate) {
     name = userUpdate.name ?? name;
     email = userUpdate.email ?? email;
     favoriteRecipes = userUpdate.favoriteRecipes != null ? [...userUpdate.favoriteRecipes!] : favoriteRecipes;
+    aisles = userUpdate.aisles != null ? [...userUpdate.aisles!] : aisles;
+    ingredientAisles = userUpdate.ingredientAisles != null ? {...userUpdate.ingredientAisles!} : ingredientAisles;
   }
 }
 

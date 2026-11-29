@@ -8,6 +8,7 @@ import '../../themes/theme_mgr.dart';
 import 'package:flutter_alarm_clock/flutter_alarm_clock.dart';
 
 import '../../models/data_model.dart';
+import '../../themes/colors.dart';
 
 class RecipeStepsWidget extends StatefulWidget {
   final List<RecipeStep> steps;
@@ -73,7 +74,7 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.zoom_out),
+                      icon: const FaIcon(FontAwesomeIcons.magnifyingGlassMinus),
                       onPressed: () {
                         setState(() {
                           _textSize = _textSize > 12 ? _textSize - 2.0 : _textSize;
@@ -81,7 +82,7 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.zoom_in),
+                      icon: const FaIcon(FontAwesomeIcons.magnifyingGlassPlus),
                       onPressed: () {
                         setState(() {
                           _textSize = _textSize < 24 ? _textSize + 2.0 : _textSize;
@@ -115,7 +116,7 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                             onPressed: () {
                               FlutterAlarmClock.createTimer(length: widget.steps[index].time * 60);
                             },
-                            icon: const FaIcon(Icons.timer_outlined)
+                            icon: const FaIcon(FontAwesomeIcons.stopwatch)
                           )
                       ],
                     ),
@@ -128,7 +129,7 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                         customStyles: DefaultStyles(
                           link: DefaultStyles.getInstance(context).link!.copyWith(
                             decoration: TextDecoration.underline,
-                            color: Colors.blue
+                            color: StatusColors.link
                           ),
                           paragraph: DefaultTextBlockStyle(
                             DefaultStyles.getInstance(context).paragraph!.style.merge(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../themes/theme_mgr.dart';
 
 Future<void> showImagePopup({required context, required Image image}) async {
@@ -17,7 +18,7 @@ Future<void> showImagePopup({required context, required Image image}) async {
               top: 8,
               right: 8,
               child: IconButton(
-                icon: const Icon(Icons.close),
+                icon: const FaIcon(FontAwesomeIcons.xmark),
                 color: ThemeMgr.getTheme(context)!.iconTheme.color,
                 onPressed: () => Navigator.of(context).pop(),
               ),

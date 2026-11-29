@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../generated/l10n.dart';
+import '../../themes/colors.dart';
 
 class StepEditionPage extends StatefulWidget {
   const StepEditionPage({super.key});
@@ -89,7 +90,7 @@ class _StepEditionPageState extends State<StepEditionPage> {
                 customStyles: DefaultStyles(
                   link: DefaultStyles.getInstance(context).link!.copyWith(
                     decoration: TextDecoration.underline,
-                    color: Colors.blue
+                    color: StatusColors.link
                   )
                 )
               )

@@ -23,7 +23,7 @@ class ToastNotifier {
       style: ToastificationStyle.flat,
       backgroundColor: DarkColors.tileBackgroundColor,
       foregroundColor: DarkColors.writingColor,
-      borderSide: BorderSide(color: Colors.green, width: 2),
+      borderSide: BorderSide(color: StatusColors.success, width: 2),
       autoCloseDuration: const Duration(seconds: 3),
     );
   }
@@ -36,7 +36,7 @@ class ToastNotifier {
       style: ToastificationStyle.flat,
       backgroundColor: DarkColors.tileBackgroundColor,
       foregroundColor: DarkColors.writingColor,
-      borderSide: BorderSide(color: Colors.blue, width: 2),
+      borderSide: BorderSide(color: StatusColors.info, width: 2),
       autoCloseDuration: const Duration(seconds: 4),
     );
   }
@@ -48,7 +48,7 @@ class ToastNotifier {
       alignment: AlignmentDirectional.topCenter,
       style: ToastificationStyle.flat,backgroundColor: DarkColors.tileBackgroundColor,
       foregroundColor: DarkColors.writingColor,
-      borderSide: BorderSide(color: Colors.orange, width: 2),
+      borderSide: BorderSide(color: StatusColors.warning, width: 2),
       autoCloseDuration: const Duration(seconds: 4),
     );
   }
@@ -60,7 +60,7 @@ class ToastNotifier {
       alignment: AlignmentDirectional.topCenter,
       style: ToastificationStyle.flat,backgroundColor: DarkColors.tileBackgroundColor,
       foregroundColor: DarkColors.writingColor,
-      borderSide: BorderSide(color: Colors.red, width: 2),
+      borderSide: BorderSide(color: StatusColors.error, width: 2),
       autoCloseDuration: const Duration(seconds: 5),
     );
   }

@@ -10,12 +10,14 @@ class SearchAppBar extends AppBar {
   static bool isSearching = false;
 
   final String? myTitle;
+  /// replaces [myTitle] (e.g. the book name button of the recipes tab)
+  final Widget? titleWidget;
   final Function(String) onSearchChanged;
   final IconButton? extraWebButton;
   @override
   final Widget? leading;
 
-  SearchAppBar({super.key, this.myTitle, required this.onSearchChanged, this.leading, this.extraWebButton});
+  SearchAppBar({super.key, this.myTitle, this.titleWidget, required this.onSearchChanged, this.leading, this.extraWebButton});
 
   @override
   _SearchAppBarState createState() => _SearchAppBarState();
@@ -31,8 +33,9 @@ class _SearchAppBarState extends State<SearchAppBar> {
     final bool hasDrawer = scaffold?.hasDrawer ?? false;
 
     return AppBar(
-      title: widget.myTitle != null ? Text(widget.myTitle!) : null,
-      leading: hasDrawer ? Builder(
+      title: widget.titleWidget ?? (widget.myTitle != null ? Text(widget.myTitle!) : null),
+      // a given leading wins over the drawer button
+      leading: widget.leading ?? (hasDrawer ? Builder(
         builder: (BuildContext context) {
           return IconButton(
             icon: const Icon(Icons.menu, size: 26),
@@ -41,7 +44,7 @@ class _SearchAppBarState extends State<SearchAppBar> {
             },
           );
         }
-      ) : widget.leading,
+      ) : null),
       actions: [
         kIsWeb ? widget.extraWebButton ?? const SizedBox() : const SizedBox(),
         Container(

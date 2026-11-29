@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../generated/l10n.dart';
+import 'neutral_style.dart';
 
-Future<bool?> showAlertDialog({required context, required String title, Widget? description}) async {
+/// Confirmation dialog: Cancel (neutral) + [action] (primary button).
+/// [destructive] actions (delete, leave, discard...) are shown in the error color.
+Future<bool?> showAlertDialog({
+  required BuildContext context,
+  required String title,
+  required String action,
+  bool destructive = false,
+  Widget? description,
+}) async {
   return showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
@@ -9,12 +18,14 @@ Future<bool?> showAlertDialog({required context, required String title, Widget? 
       content: description,
       actions: <Widget>[
         TextButton(
+          style: neutralTextButtonStyle(context),
           onPressed: () => Navigator.pop(context, false),
           child: Text(S.of(context).cancel),
         ),
-        TextButton(
+        ElevatedButton(
+          style: destructive ? destructiveButtonStyle(context) : null,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(S.of(context).ok),
+          child: Text(action),
         ),
       ],
     ),

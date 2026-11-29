@@ -14,6 +14,8 @@ import '../models/data_model.dart';
 import '../models/default_data.dart';
 import '../models/update_model.dart';
 import '../models/sync_model.dart';
+import '../models/shopping_model.dart';
+import '../models/meal_plan_model.dart';
 import '../utilities/logger.dart';
 import './database_mgr.dart';
 import 'file_storage.dart';
@@ -32,6 +34,8 @@ class HiveConnector {
   late Box<String> _changeBox;
   late Box<dynamic> _contextBox;
   late Box<dynamic> _webImagesBox;
+  late Box<ShoppingList> _shoppingListBox;
+  late Box<MealPlan> _mealPlanBox;
   FileStorage fileStorage = FileStorage();
 
   HiveConnector();
@@ -64,7 +68,19 @@ class HiveConnector {
       ..registerAdapter(OperationAdapter())
       ..registerAdapter(OperationQueueAdapter())
       ..registerAdapter(RecipeImageAdapter())
-      ..registerAdapter(AccessLevelAdapter());
+      ..registerAdapter(AccessLevelAdapter())
+      ..registerAdapter(ShoppingSourceAdapter())
+      ..registerAdapter(ShoppingItemAdapter())
+      ..registerAdapter(ShoppingListAdapter())
+      ..registerAdapter(ShoppingListUpdateAdapter())
+      ..registerAdapter(ShoppingItemsUpsertAdapter())
+      ..registerAdapter(ShoppingItemsDeleteAdapter())
+      ..registerAdapter(PlannedDishAdapter())
+      ..registerAdapter(PlannedMealAdapter())
+      ..registerAdapter(MealPlanAdapter())
+      ..registerAdapter(MealPlanUpdateAdapter())
+      ..registerAdapter(PlannedMealsUpsertAdapter())
+      ..registerAdapter(PlannedMealsDeleteAdapter());
 
     _settingBox = await Hive.openBox('settings');
     _serverBox = await Hive.openBox('server');
@@ -76,6 +92,8 @@ class HiveConnector {
     _changeBox = await Hive.openBox('changes');
     _contextBox = await Hive.openBox('context');
     _webImagesBox = await Hive.openBox('webImages');
+    _shoppingListBox = await Hive.openBox('shoppingLists');
+    _mealPlanBox = await Hive.openBox('mealPlans');
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -93,6 +111,8 @@ class HiveConnector {
     await _changeBox.clear();
     await _contextBox.clear();
     await _webImagesBox.clear();
+    await _shoppingListBox.clear();
+    await _mealPlanBox.clear();
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -256,12 +276,14 @@ class HiveConnector {
     String? name,
     String? email,
     List<String>? favoriteRecipes,
+    List<String>? aisles,
+    Map<String, String>? ingredientAisles,
     bool addToQueue = true,
   }) async {
     AppUser? user = getUser();
 
     if (user != null) {
-      if (name != null || email != null || favoriteRecipes != null) {
+      if (name != null || email != null || favoriteRecipes != null || aisles != null || ingredientAisles != null) {
         UserUpdate userUpdate = UserUpdate(id: user.id);
         if (name != null) {
           userUpdate.name = name;
@@ -274,6 +296,14 @@ class HiveConnector {
         if (favoriteRecipes != null) {
           userUpdate.favoriteRecipes = favoriteRecipes;
           user.favoriteRecipes = favoriteRecipes;
+        }
+        if (aisles != null) {
+          userUpdate.aisles = aisles;
+          user.aisles = aisles;
+        }
+        if (ingredientAisles != null) {
+          userUpdate.ingredientAisles = ingredientAisles;
+          user.ingredientAisles = ingredientAisles;
         }
 
         await user.save();
@@ -1308,6 +1338,247 @@ class HiveConnector {
       return true;
     }
     return false;
+  }
+
+  // SHOPPING LISTS //
+
+  ValueListenable<Box<ShoppingList>> shoppingListsListenable() => _shoppingListBox.listenable();
+
+  List<ShoppingList> getShoppingLists() => _shoppingListBox.values.toList();
+
+  ShoppingList? getShoppingList(String id) {
+    for (final list in _shoppingListBox.values) {
+      if (list.id == id) return list;
+    }
+    return null;
+  }
+
+  ShoppingList? getPersonalShoppingList() {
+    final String? userId = getUserId();
+    for (final list in _shoppingListBox.values) {
+      if (list.personal && list.ownerId == userId) return list;
+    }
+    return null;
+  }
+
+  /// Stores a list received from the server (no queue operation).
+  Future<void> saveShoppingListFromServer(ShoppingList list) async {
+    final ShoppingList? local = getShoppingList(list.id);
+    if (local != null) {
+      local.copyFromList(list);
+      await local.save();
+    } else {
+      await _shoppingListBox.put(list.id, list);
+    }
+  }
+
+  /// Removes lists the user is not a member of anymore (deleted or left).
+  Future<void> removeShoppingListsNotIn(Set<String> ids) async {
+    final toRemove = _shoppingListBox.values.where((l) => !ids.contains(l.id)).toList();
+    for (final list in toRemove) {
+      await list.delete();
+    }
+  }
+
+  /// Removes a list from this device only (left or removed from it).
+  Future<void> removeShoppingListLocally(String id) async {
+    await getShoppingList(id)?.delete();
+  }
+
+  /// True when queued operations on this list were not pushed yet: the server
+  /// version must not overwrite them.
+  bool hasPendingShoppingOperations(String listId) {
+    for (final ope in _queueOperationBox.values) {
+      final object = ope.object;
+      if ((object is ShoppingList && object.id == listId) ||
+          (object is ShoppingListUpdate && object.id == listId) ||
+          (object is ShoppingItemsUpsert && object.listId == listId) ||
+          (object is ShoppingItemsDelete && object.listId == listId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<ShoppingList> addShoppingList(String name) async {
+    final list = ShoppingList(
+      id: ObjectId().hexString,
+      name: name,
+      ownerId: getUserId() ?? '',
+      lastUpdate: DateTime.now().toUtc(),
+    );
+    await _shoppingListBox.put(list.id, list);
+    addQueueOperation(type: OperationType.create, object: list);
+    return list;
+  }
+
+  Future<void> renameShoppingList(String id, String name) async {
+    final list = getShoppingList(id);
+    if (list == null) return;
+    list.name = name;
+    await list.save();
+    addQueueOperation(type: OperationType.update, object: ShoppingListUpdate(id: id, name: name));
+  }
+
+  Future<void> deleteShoppingList(String id) async {
+    final list = getShoppingList(id);
+    if (list == null || list.personal) return;
+    await list.delete();
+    addQueueOperation(type: OperationType.delete, object: ShoppingList(id: id, name: '', ownerId: ''));
+  }
+
+  /// Adds or replaces items (matched by id).
+  Future<void> upsertShoppingItems(String listId, List<ShoppingItem> items) async {
+    final list = getShoppingList(listId);
+    if (list == null || items.isEmpty) return;
+    for (final item in items) {
+      final int index = list.items.indexWhere((i) => i.id == item.id);
+      if (index >= 0) {
+        list.items[index] = item.copy();
+      } else {
+        list.items.add(item.copy());
+      }
+    }
+    await list.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: ShoppingItemsUpsert(listId: listId, items: items.map((i) => i.copy()).toList()),
+    );
+  }
+
+  Future<void> deleteShoppingItems(String listId, List<String> itemIds) async {
+    final list = getShoppingList(listId);
+    if (list == null || itemIds.isEmpty) return;
+    list.items.removeWhere((i) => itemIds.contains(i.id));
+    await list.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: ShoppingItemsDelete(listId: listId, itemIds: [...itemIds]),
+    );
+  }
+
+  // MEAL PLANS //
+
+  ValueListenable<Box<MealPlan>> mealPlansListenable() => _mealPlanBox.listenable();
+
+  List<MealPlan> getMealPlans() => _mealPlanBox.values.toList();
+
+  MealPlan? getMealPlan(String id) {
+    for (final plan in _mealPlanBox.values) {
+      if (plan.id == id) return plan;
+    }
+    return null;
+  }
+
+  Future<void> saveMealPlanFromServer(MealPlan plan) async {
+    final MealPlan? local = getMealPlan(plan.id);
+    if (local != null) {
+      local.copyFromPlan(plan);
+      await local.save();
+    } else {
+      await _mealPlanBox.put(plan.id, plan);
+    }
+  }
+
+  Future<void> removeMealPlansNotIn(Set<String> ids) async {
+    final toRemove = _mealPlanBox.values.where((p) => !ids.contains(p.id)).toList();
+    for (final plan in toRemove) {
+      await plan.delete();
+    }
+  }
+
+  Future<void> removeMealPlanLocally(String id) async {
+    await getMealPlan(id)?.delete();
+  }
+
+  bool hasPendingMealPlanOperations(String planId) {
+    for (final ope in _queueOperationBox.values) {
+      final object = ope.object;
+      if ((object is MealPlan && object.id == planId) ||
+          (object is MealPlanUpdate && object.id == planId) ||
+          (object is PlannedMealsUpsert && object.planId == planId) ||
+          (object is PlannedMealsDelete && object.planId == planId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<MealPlan> addMealPlan(String name, DateTime start, DateTime end) async {
+    final plan = MealPlan(
+      id: ObjectId().hexString,
+      name: name,
+      ownerId: getUserId() ?? '',
+      startDate: dateToKey(start),
+      endDate: dateToKey(end),
+      lastUpdate: DateTime.now().toUtc(),
+    );
+    await _mealPlanBox.put(plan.id, plan);
+    addQueueOperation(type: OperationType.create, object: plan);
+    return plan;
+  }
+
+  /// Name and/or period. Meals outside a new period are deleted.
+  Future<void> updateMealPlan(String id, {String? name, DateTime? start, DateTime? end}) async {
+    final plan = getMealPlan(id);
+    if (plan == null) return;
+    if (name != null) plan.name = name;
+    if (start != null) plan.startDate = dateToKey(start);
+    if (end != null) plan.endDate = dateToKey(end);
+    final List<String> outside = plan.meals
+        .where((m) => m.date.compareTo(plan.startDate) < 0 || m.date.compareTo(plan.endDate) > 0)
+        .map((m) => m.id)
+        .toList();
+    await plan.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: MealPlanUpdate(
+        id: id,
+        name: name,
+        startDate: start != null ? plan.startDate : null,
+        endDate: end != null ? plan.endDate : null,
+      ),
+    );
+    if (outside.isNotEmpty) await deleteMeals(id, outside);
+  }
+
+  Future<void> deleteMealPlan(String id) async {
+    final plan = getMealPlan(id);
+    if (plan == null) return;
+    await plan.delete();
+    addQueueOperation(
+      type: OperationType.delete,
+      object: MealPlan(id: id, name: '', ownerId: '', startDate: '', endDate: ''),
+    );
+  }
+
+  Future<void> upsertMeals(String planId, List<PlannedMeal> meals) async {
+    final plan = getMealPlan(planId);
+    if (plan == null || meals.isEmpty) return;
+    for (final meal in meals) {
+      final int index = plan.meals.indexWhere((m) => m.id == meal.id);
+      if (index >= 0) {
+        plan.meals[index] = meal.copy();
+      } else {
+        plan.meals.add(meal.copy());
+      }
+    }
+    await plan.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: PlannedMealsUpsert(planId: planId, meals: meals.map((m) => m.copy()).toList()),
+    );
+  }
+
+  Future<void> deleteMeals(String planId, List<String> mealIds) async {
+    final plan = getMealPlan(planId);
+    if (plan == null || mealIds.isEmpty) return;
+    plan.meals.removeWhere((m) => mealIds.contains(m.id));
+    await plan.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: PlannedMealsDelete(planId: planId, mealIds: [...mealIds]),
+    );
   }
 
   // QUEUE //

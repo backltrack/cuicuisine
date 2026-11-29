@@ -16,6 +16,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../utilities/logger.dart';
 import 'oauth2.dart';
 import '../models/data_model.dart';
+import '../models/shopping_model.dart';
+import '../models/meal_plan_model.dart';
+import '../generated/l10n.dart';
+import '../utilities/recipe_import_parser.dart';
 
 final _log = Logger('MongoConnector');
 
@@ -235,14 +239,14 @@ class MongoConnector {
       bool result = bool.parse(response.body);
       if (wasOnline != result) {
         DatabaseMgr().isOnline = result;
-        ToastNotifier().showInfo(result ? "Back online" : "You are offline");
+        ToastNotifier().showInfo(result ? S.current.back_online : S.current.you_are_offline);
       }
       if (result) await checkMinimumVersion();
       return result;
     } catch (e) {
       _log.warning('error', e);
       DatabaseMgr().isOnline = false;
-      ToastNotifier().showError("You are offline");
+      ToastNotifier().showError(S.current.you_are_offline);
       return false;
     }
   }
@@ -376,12 +380,48 @@ class MongoConnector {
     return null;
   }
 
-  Future<AppUser?> registerWithEmail(String email, String password, String name, {Function(AppUser)? onSuccess, Function(String)? onFailure}) async {
+  /// Step 1 of the registration: sends a verification code to [email].
+  /// 'sent' | 'exists' | 'too_many', null when the server cannot be reached.
+  Future<String?> sendRegistrationCode(String email) async {
+    try {
+      final response = await http.post(Uri.parse("$server/register/send_code"),
+        headers: {'accept': 'application/json', 'Content-type': 'application/json'},
+        body: jsonEncode({'email': await RSAEncrypter.encryptData(email)}),
+      );
+      if (response.statusCode == 200) return jsonDecode(response.body)['status'] as String?;
+    } catch (e) {
+      _log.warning('sendRegistrationCode', e);
+    }
+    return null;
+  }
+
+  /// Contact of the data controller (privacy policy), null when unreachable.
+  Future<String?> getPrivacyContact() async {
+    try {
+      final response = await http.get(Uri.parse("$server/privacy"), headers: {'accept': 'application/json'})
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        final String email = jsonDecode(response.body)['contactEmail'] as String? ?? '';
+        return email.isEmpty ? null : email;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// GDPR export: zip with donnees.json and the recipe pictures.
+  Future<List<int>?> exportMyData() async {
+    final response = await _secureGetRequest('/users/me/export');
+    if (response != null && response.statusCode == 200) return response.bodyBytes;
+    return null;
+  }
+
+  /// Step 2: creates the account with the code received by email.
+  Future<AppUser?> registerWithEmail(String email, String password, String name, String code, {Function(AppUser)? onSuccess, Function(String)? onFailure}) async {
     String encPwd = await RSAEncrypter.encryptData(password);
     String encEmail = await RSAEncrypter.encryptData(email);
     
     try {
-      oauth2.Client? client = await OAuth2Connexion.createClientFromPassword(serverUri: server, email: encEmail, password: encPwd);
+      oauth2.Client? client = await OAuth2Connexion.createClientFromPassword(serverUri: server, email: encEmail, password: encPwd, code: code);
       if (client != null) {
         this.client = client;
 
@@ -395,17 +435,23 @@ class MongoConnector {
         }
         return user;
       }
+      onFailure?.call("error");
     }
     on IncorrectPasswordException catch(e) {
       _log.warning('error', e);
-      onFailure??("Incorrect password");
+      onFailure?.call("Incorrect password");
     }
     on EmailAlreadyExistsException catch(e) {
       _log.warning('error', e);
-      onFailure??("Email already exists");
+      onFailure?.call("Email already exists");
+    }
+    on InvalidVerificationCodeException catch(e) {
+      _log.warning('error', e);
+      onFailure?.call("Invalid verification code");
     }
     catch (e) {
       _log.warning('error', e);
+      onFailure?.call("error");
     }
     
     return null;
@@ -419,9 +465,303 @@ class MongoConnector {
     });
 
     if (response != null && response.statusCode == 200) {
-      return jsonDecode(utf8.decode(response.bodyBytes));
+      final bool changed = jsonDecode(utf8.decode(response.bodyBytes));
+      // the server refuses the tokens issued before a password change (other
+      // sessions are closed): log in again here with the new password
+      final String? email = DatabaseMgr().localMgr.getUser()?.email;
+      if (changed && email != null) await connectWithEmail(email, newPwd);
+      return changed;
     }
     return false;
+  }
+
+  // ── Shopping lists ───────────────────────────────────────────────
+
+  /// Registers a change on a shared document ('shopping_list', 'meal_plan')
+  /// so that other members fetch it.
+  Future<void> _addSharedChange(String objectType, String id, OperationType type) async {
+    String change = DatabaseMgr().localMgr.createChange();
+    final changeResponse = await _securePostJsonRequest('/change/add', {
+      'changeId': change,
+      'objectType': objectType,
+      'operationType': type.index,
+      'objectId': id,
+    });
+    if (changeResponse != null && changeResponse.statusCode == 200 && bool.parse(changeResponse.body)) {
+      DatabaseMgr().localMgr.addChange(change);
+    }
+  }
+
+  /// Common handling of shopping list writes: the data is saved as soon as the
+  /// server answers 2xx (the change registration is best effort, lists are
+  /// reconciled at each sync anyway).
+  Future<OperationResult> _sharedWrite(Response? response, String objectType, String id, OperationType type) async {
+    if (response != null && (response.statusCode == 200 || response.statusCode == 201)) {
+      try {
+        await _addSharedChange(objectType, id, type);
+      } catch (e) {
+        _log.warning('shopping list change registration failed', e);
+      }
+      return OperationResult(action: OperationResultAction.delete, status: UpdateStatus.success);
+    }
+    if (response != null) {
+      final status = UpdateStatus.getStatusFromHttpCode(response.statusCode);
+      return OperationResult(action: OperationResultAction.getActionFromUpdateStatus(status), status: status);
+    }
+    return OperationResult(action: OperationResultAction.requeue, status: UpdateStatus.error);
+  }
+
+  Future<OperationResult> createShoppingList(ShoppingList list) async {
+    final response = await _securePostJsonRequest('/shopping/create', {'id': list.id, 'name': list.name});
+    return _sharedWrite(response, 'shopping_list', list.id, OperationType.create);
+  }
+
+  Future<OperationResult> updateShoppingList(ShoppingListUpdate update) async {
+    final response = await _securePostJsonRequest('/shopping/update', update.toJson());
+    return _sharedWrite(response, 'shopping_list', update.id, OperationType.update);
+  }
+
+  Future<OperationResult> deleteShoppingList(ShoppingList list) async {
+    final response = await _secureDeleteRequest('/shopping/delete', list.id);
+    return _sharedWrite(response, 'shopping_list', list.id, OperationType.delete);
+  }
+
+  Future<OperationResult> upsertShoppingItems(ShoppingItemsUpsert upsert) async {
+    final response = await _securePostJsonRequest('/shopping/items/upsert', upsert.toJson());
+    return _sharedWrite(response, 'shopping_list', upsert.listId, OperationType.update);
+  }
+
+  Future<OperationResult> deleteShoppingItems(ShoppingItemsDelete delete) async {
+    final response = await _securePostJsonRequest('/shopping/items/delete', delete.toJson());
+    return _sharedWrite(response, 'shopping_list', delete.listId, OperationType.update);
+  }
+
+  Future<ShoppingList?> fetchShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/get/$id');
+    if (response != null && response.statusCode == 200) {
+      return ShoppingList.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return null;
+  }
+
+  // sharing: online only (like books)
+
+  /// Joins a shared list and stores it locally. Returns the list, null on failure.
+  Future<ShoppingList?> joinShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/join/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return null;
+    final ShoppingList? list = await fetchShoppingList(id);
+    if (list == null) return null;
+    await DatabaseMgr().localMgr.saveShoppingListFromServer(list);
+    await _addSharedChange('shopping_list', id, OperationType.update);
+    return list;
+  }
+
+  /// Leaves a list shared with the user and removes it locally.
+  Future<bool> leaveShoppingList(String id) async {
+    final response = await _secureGetRequest('/shopping/leave/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addSharedChange('shopping_list', id, OperationType.update);
+    await DatabaseMgr().localMgr.removeShoppingListLocally(id);
+    return true;
+  }
+
+  /// Owner only: removes a member.
+  Future<bool> removeUserFromShoppingList(String listId, String userId) async {
+    final response = await _securePostJsonRequest('/shopping/remove_user', {'listId': listId, 'userId': userId});
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addSharedChange('shopping_list', listId, OperationType.update);
+    final ShoppingList? list = await fetchShoppingList(listId);
+    if (list != null) await DatabaseMgr().localMgr.saveShoppingListFromServer(list);
+    return true;
+  }
+
+  /// Member names by user id.
+  Future<Map<String, String>> getShoppingListUserNames(String listId) async {
+    final response = await _secureGetRequest('/shopping/get_users/$listId');
+    if (response != null && response.statusCode == 200) {
+      return Map<String, String>.from(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return {};
+  }
+
+  /// Reconciles local lists with the server: fetches new or updated lists and
+  /// removes the ones the user is not a member of anymore. Lists with operations
+  /// still waiting in the queue are left untouched until they are pushed.
+  Future<bool> syncShoppingLists() async {
+    final response = await _secureGetRequest('/shopping/lists');
+    if (response == null || response.statusCode != 200) return false;
+
+    final List<dynamic> summaries = jsonDecode(utf8.decode(response.bodyBytes));
+    final localMgr = DatabaseMgr().localMgr;
+    final Set<String> serverIds = {};
+
+    for (final summary in summaries) {
+      final String id = summary['id'] as String;
+      serverIds.add(id);
+      if (localMgr.hasPendingShoppingOperations(id)) continue;
+      final DateTime serverUpdate = DateTime.parse(summary['lastUpdate']);
+      final DateTime? localUpdate = localMgr.getShoppingList(id)?.lastUpdate;
+      if (localUpdate != null && !serverUpdate.isAfter(_asUtc(localUpdate))) continue;
+      final ShoppingList? list = await fetchShoppingList(id);
+      if (list != null) await localMgr.saveShoppingListFromServer(list);
+    }
+
+    // lists created locally and not pushed yet are not on the server: keep them
+    final pendingIds = localMgr.getShoppingLists()
+        .where((l) => localMgr.hasPendingShoppingOperations(l.id))
+        .map((l) => l.id);
+    await localMgr.removeShoppingListsNotIn({...serverIds, ...pendingIds});
+    return true;
+  }
+
+  // ── Meal plans (same model as shopping lists) ────────────────────
+
+  Future<OperationResult> createMealPlan(MealPlan plan) async {
+    final response = await _securePostJsonRequest('/mealplans/create', {
+      'id': plan.id,
+      'name': plan.name,
+      'startDate': plan.startDate,
+      'endDate': plan.endDate,
+    });
+    return _sharedWrite(response, 'meal_plan', plan.id, OperationType.create);
+  }
+
+  Future<OperationResult> updateMealPlan(MealPlanUpdate update) async {
+    final response = await _securePostJsonRequest('/mealplans/update', update.toJson());
+    return _sharedWrite(response, 'meal_plan', update.id, OperationType.update);
+  }
+
+  Future<OperationResult> deleteMealPlan(MealPlan plan) async {
+    final response = await _secureDeleteRequest('/mealplans/delete', plan.id);
+    return _sharedWrite(response, 'meal_plan', plan.id, OperationType.delete);
+  }
+
+  Future<OperationResult> upsertMeals(PlannedMealsUpsert upsert) async {
+    final response = await _securePostJsonRequest('/mealplans/meals/upsert', upsert.toJson());
+    return _sharedWrite(response, 'meal_plan', upsert.planId, OperationType.update);
+  }
+
+  Future<OperationResult> deleteMeals(PlannedMealsDelete delete) async {
+    final response = await _securePostJsonRequest('/mealplans/meals/delete', delete.toJson());
+    return _sharedWrite(response, 'meal_plan', delete.planId, OperationType.update);
+  }
+
+  Future<MealPlan?> fetchMealPlan(String id) async {
+    final response = await _secureGetRequest('/mealplans/get/$id');
+    if (response != null && response.statusCode == 200) {
+      return MealPlan.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return null;
+  }
+
+  /// See syncShoppingLists().
+  Future<bool> syncMealPlans() async {
+    final response = await _secureGetRequest('/mealplans/list');
+    if (response == null || response.statusCode != 200) return false;
+
+    final List<dynamic> summaries = jsonDecode(utf8.decode(response.bodyBytes));
+    final localMgr = DatabaseMgr().localMgr;
+    final Set<String> serverIds = {};
+
+    for (final summary in summaries) {
+      final String id = summary['id'] as String;
+      serverIds.add(id);
+      if (localMgr.hasPendingMealPlanOperations(id)) continue;
+      final DateTime serverUpdate = DateTime.parse(summary['lastUpdate']);
+      final DateTime? localUpdate = localMgr.getMealPlan(id)?.lastUpdate;
+      if (localUpdate != null && !serverUpdate.isAfter(_asUtc(localUpdate))) continue;
+      final MealPlan? plan = await fetchMealPlan(id);
+      if (plan != null) await localMgr.saveMealPlanFromServer(plan);
+    }
+
+    final pendingIds = localMgr.getMealPlans()
+        .where((p) => localMgr.hasPendingMealPlanOperations(p.id))
+        .map((p) => p.id);
+    await localMgr.removeMealPlansNotIn({...serverIds, ...pendingIds});
+    return true;
+  }
+
+  Future<MealPlan?> joinMealPlan(String id) async {
+    final response = await _secureGetRequest('/mealplans/join/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return null;
+    final MealPlan? plan = await fetchMealPlan(id);
+    if (plan == null) return null;
+    await DatabaseMgr().localMgr.saveMealPlanFromServer(plan);
+    await _addSharedChange('meal_plan', id, OperationType.update);
+    return plan;
+  }
+
+  Future<bool> leaveMealPlan(String id) async {
+    final response = await _secureGetRequest('/mealplans/leave/$id');
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addSharedChange('meal_plan', id, OperationType.update);
+    await DatabaseMgr().localMgr.removeMealPlanLocally(id);
+    return true;
+  }
+
+  Future<bool> removeUserFromMealPlan(String planId, String userId) async {
+    final response = await _securePostJsonRequest('/mealplans/remove_user', {'planId': planId, 'userId': userId});
+    if (response == null || response.statusCode != 200 || !bool.parse(response.body)) return false;
+    await _addSharedChange('meal_plan', planId, OperationType.update);
+    final MealPlan? plan = await fetchMealPlan(planId);
+    if (plan != null) await DatabaseMgr().localMgr.saveMealPlanFromServer(plan);
+    return true;
+  }
+
+  Future<Map<String, String>> getMealPlanUserNames(String planId) async {
+    final response = await _secureGetRequest('/mealplans/get_users/$planId');
+    if (response != null && response.statusCode == 200) {
+      return Map<String, String>.from(jsonDecode(utf8.decode(response.bodyBytes)));
+    }
+    return {};
+  }
+
+  // ── Book access requests (from a shared menu) ───────────────────
+
+  /// 'sent', 'already_member', or null when it failed (offline...).
+  Future<String?> requestRecipeAccess(String recipeId, String mealPlanId) async {
+    final response = await _securePostJsonRequest('/books/request_access', {'recipeId': recipeId, 'mealPlanId': mealPlanId});
+    if (response == null || response.statusCode != 200) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes))['status'] as String?;
+  }
+
+  /// Pending requests per owned book.
+  Future<Map<String, int>?> getAccessRequestCounts() async {
+    final response = await _secureGetRequest('/books/access_requests_count');
+    if (response == null || response.statusCode != 200) return null;
+    return Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)))
+        .map((k, v) => MapEntry(k, (v as num).toInt()));
+  }
+
+  /// Owner only: [{id, requesterName, recipeName, creationDate}].
+  Future<List<Map<String, dynamic>>> getBookAccessRequests(String bookId) async {
+    final response = await _secureGetRequest('/books/access_requests/$bookId');
+    if (response == null || response.statusCode != 200) return [];
+    return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(response.bodyBytes)));
+  }
+
+  /// Accept (read access) or decline a request.
+  Future<bool> answerAccessRequest(String requestId, bool accept) async {
+    final response = await _securePostJsonRequest('/books/access_requests/answer', {'requestId': requestId, 'accept': accept});
+    return response != null && response.statusCode == 200 && bool.parse(response.body);
+  }
+
+  /// Asks the server to fetch a recipe page and extract its schema.org Recipe.
+  /// Error codes: 'offline', 'invalid_url', 'fetch_failed', 'no_recipe', 'server'.
+  Future<(ImportedRecipe?, String?)> importRecipeFromUrl(String url) async {
+    final response = await _securePostJsonRequest("/import/recipe", {'url': url});
+    if (response == null) return (null, 'offline');
+    if (response.statusCode == 200) {
+      return (ImportedRecipe.fromJson(jsonDecode(utf8.decode(response.bodyBytes))), null);
+    }
+    try {
+      final detail = jsonDecode(utf8.decode(response.bodyBytes))['detail'];
+      if (detail is String && const {'invalid_url', 'fetch_failed', 'no_recipe'}.contains(detail)) {
+        return (null, detail);
+      }
+    } catch (_) {}
+    return (null, 'server');
   }
 
   Future<Result> requestPasswordRecovery(String email) async {
@@ -563,6 +903,9 @@ class MongoConnector {
               await downloadMissingImages(recipe);
             }
           }
+
+          // 'shopping_list' changes: nothing to do here, lists are reconciled
+          // by syncShoppingLists() at the end of each sync
 
           // add change to local list
           DatabaseMgr().localMgr.addChange(change.changeId);

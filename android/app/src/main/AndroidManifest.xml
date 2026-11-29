@@ -32,6 +32,9 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="cuicuisine" android:host="recipe"/>
+                <data android:scheme="cuicuisine" android:host="book"/>
+                <data android:scheme="cuicuisine" android:host="shopping"/>
+                <data android:scheme="cuicuisine" android:host="menu"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

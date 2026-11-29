@@ -18,7 +18,7 @@ class SocialButton extends StatelessWidget {
       child: RawMaterialButton(
         // email sign in button
           shape: const StadiumBorder(),
-          fillColor: onPressed == null ? Colors.grey: ThemeMgr.getTheme(context)!.primaryColor,
+          fillColor: onPressed == null ? ThemeMgr.getTheme(context)!.disabledColor : ThemeMgr.getTheme(context)!.primaryColor,
           textStyle: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.copyWith(color: DarkColors.writingColor),
           onPressed: onPressed,
           child: child

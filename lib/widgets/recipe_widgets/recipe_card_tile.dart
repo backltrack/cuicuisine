@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../models/data_model.dart';
 import '../../themes/theme_mgr.dart';
+import '../../utilities/time_functions.dart';
+import '../core_widgets/neutral_style.dart';
 
 class RecipeCardTile extends StatefulWidget {
   final Recipe recipe;
@@ -21,23 +24,24 @@ class _RecipeCardTileState extends State<RecipeCardTile> {
   Widget build(BuildContext context) {
     final double cardWidth = MediaQuery.of(context).size.width / 2 - 20;
     
+    final TextStyle textStyle = ThemeMgr.getTheme(context)!.textTheme.bodyLarge!;
+    final int totalTime = widget.recipe.getTotalTime();
+
     return GestureDetector(
-      child: Card(
+      child: NeutralCard(
         child: SizedBox(
           width: cardWidth,
-          child: Column(
-            children: [
-              ListTile(
-                title: Text(widget.recipe.name),
-              ),
-              Container(
-                height: 50,
-                color: ThemeMgr.getTheme(context)!.cardColor,
-              ),
-              ListTile(
-                subtitle: Text("my description"),
-              )
-            ],
+          child: ListTile(
+            title: Text(widget.recipe.name, style: textStyle),
+            subtitle: totalTime > 0
+                ? Row(
+                    children: [
+                      FaIcon(FontAwesomeIcons.clock, size: 14, color: textStyle.color),
+                      const SizedBox(width: 6),
+                      Text(minutesToTime(totalTime), style: ThemeMgr.getTheme(context)!.textTheme.bodyMedium),
+                    ],
+                  )
+                : null,
           ),
         ),
       ),

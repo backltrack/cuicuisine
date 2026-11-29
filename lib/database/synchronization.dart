@@ -2,10 +2,13 @@ import 'dart:async';
 
 import '../utilities/logger.dart';
 import '../utilities/toast_notifier.dart';
+import '../generated/l10n.dart';
 import './database_mgr.dart';
 import '../models/data_model.dart';
 import '../models/update_model.dart';
 import '../models/sync_model.dart';
+import '../models/shopping_model.dart';
+import '../models/meal_plan_model.dart';
 import './hive_db.dart';
 import './mongodb_connector.dart';
 
@@ -89,18 +92,16 @@ class Synchronization {
       ope = await _localMgr.getFirstOperation();
     }
     if (successCount > 0) {
-      ToastNotifier().showSuccess("$successCount operations pushed");
+      ToastNotifier().showSuccess(S.current.sync_pushed(successCount));
     }
     if (notAuthorizedCount > 0) {
-      ToastNotifier().showError(
-        "$notAuthorizedCount operations failed: not authorized",
-      );
+      ToastNotifier().showError(S.current.sync_failed_not_authorized(notAuthorizedCount));
     }
     if (notFoundCount > 0) {
-      ToastNotifier().showError("$notFoundCount operations failed: not found");
+      ToastNotifier().showError(S.current.sync_failed_not_found(notFoundCount));
     }
     if (conflictCount > 0) {
-      ToastNotifier().showError("$conflictCount operations failed: conflict");
+      ToastNotifier().showError(S.current.sync_failed_conflict(conflictCount));
     }
 
     if (failedOperations.isEmpty) {
@@ -123,9 +124,7 @@ class Synchronization {
           pushAfter: false,
         );
       }
-      ToastNotifier().showWarning(
-        "${failedOperations.length} operations failed to push, re-queued",
-      );
+      ToastNotifier().showWarning(S.current.sync_requeued(failedOperations.length));
 
       return false;
     }
@@ -168,6 +167,13 @@ class Synchronization {
 
     await pushQueue();
 
+    // after the push: the server already has our pending shopping operations
+    await _remoteMgr.syncShoppingLists();
+    await _remoteMgr.syncMealPlans();
+
+    final counts = await _remoteMgr.getAccessRequestCounts();
+    if (counts != null) DatabaseMgr().accessRequestCounts = counts;
+
     return true;
   }
 
@@ -178,6 +184,10 @@ class Synchronization {
       return await _remoteMgr.createRecipe(object, bookId: targetBookId);
     } else if (object is RecipeImage) {
       return await _remoteMgr.uploadImage(object);
+    } else if (object is ShoppingList) {
+      return await _remoteMgr.createShoppingList(object);
+    } else if (object is MealPlan) {
+      return await _remoteMgr.createMealPlan(object);
     }
 
     return OperationResult(
@@ -193,6 +203,18 @@ class Synchronization {
       return await _remoteMgr.updateBook(object);
     } else if (object is RecipeUpdate) {
       return await _remoteMgr.updateRecipe(object);
+    } else if (object is ShoppingListUpdate) {
+      return await _remoteMgr.updateShoppingList(object);
+    } else if (object is ShoppingItemsUpsert) {
+      return await _remoteMgr.upsertShoppingItems(object);
+    } else if (object is ShoppingItemsDelete) {
+      return await _remoteMgr.deleteShoppingItems(object);
+    } else if (object is MealPlanUpdate) {
+      return await _remoteMgr.updateMealPlan(object);
+    } else if (object is PlannedMealsUpsert) {
+      return await _remoteMgr.upsertMeals(object);
+    } else if (object is PlannedMealsDelete) {
+      return await _remoteMgr.deleteMeals(object);
     }
 
     return OperationResult(
@@ -209,6 +231,10 @@ class Synchronization {
       return await _remoteMgr.deleteRecipe(object);
     } else if (object is RecipeImage) {
       return await _remoteMgr.deleteImage(object.recipeId, object.imageId);
+    } else if (object is ShoppingList) {
+      return await _remoteMgr.deleteShoppingList(object);
+    } else if (object is MealPlan) {
+      return await _remoteMgr.deleteMealPlan(object);
     }
 
     return OperationResult(

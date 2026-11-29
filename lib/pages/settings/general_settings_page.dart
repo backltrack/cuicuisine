@@ -11,6 +11,8 @@ import '../../widgets/core_widgets/alert_dialog.dart';
 import '../account/account_page.dart';
 import '../authentication/authentication_page.dart';
 import 'credits_page.dart';
+import 'privacy_page.dart';
+import '../../widgets/core_widgets/profile_avatar.dart';
 
 class GeneralSettingsPage extends StatefulWidget {
   static const String route = "/settings";
@@ -38,6 +40,23 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
       appBar: AppBar(title: Text(S.of(context).settings)),
       body: Column(
         children: [
+          // Profile and connection state (moved from the drawer header)
+          ListenableBuilder(
+            listenable: DatabaseMgr(),
+            builder: (context, _) {
+              final user = DatabaseMgr().localMgr.getUser();
+              return ListTile(
+                leading: const ProfileAvatar(radius: 22),
+                title: Text(user?.name ?? '', style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
+                subtitle: Text(
+                  '${user?.email ?? ''}\n${DatabaseMgr().isOnline ? S.of(context).profile_online : S.of(context).profile_offline}',
+                ),
+                isThreeLine: true,
+                onTap: () => Navigator.pushNamed(context, AccountPage.route),
+              );
+            },
+          ),
+          const Divider(),
           // Theme
           Container(
             padding: const EdgeInsets.all(12),
@@ -49,7 +68,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 ),
                 const Spacer(),
                 PopupMenuButton(
-                  icon: const Icon(Icons.palette),
+                  icon: const FaIcon(FontAwesomeIcons.palette),
                   itemBuilder: (context) => List<PopupMenuItem>.generate(
                     AppThemes.themes.length,
                     (index) => PopupMenuItem(
@@ -79,7 +98,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 ),
                 const Spacer(),
                 PopupMenuButton(
-                  icon: const Icon(Icons.language),
+                  icon: const FaIcon(FontAwesomeIcons.language),
                   itemBuilder: (context) => List<PopupMenuItem>.generate(
                     S.delegate.supportedLocales.length,
                     (index) => PopupMenuItem(
@@ -127,15 +146,6 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           ),
 
           // const Divider(),
-          // // Export
-          // ListTile(
-          //   title: Text(S.of(context).general_settings_export, style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
-          //   trailing: const FaIcon(FontAwesomeIcons.fileExport),
-          //   onTap: () async {
-          //     await exportAllAsJson();
-          //   }
-          // ),
-          // const Divider(),
           // // Synchronization
           // ListTile(
           //   title: Text(S.of(context).general_settings_synchronization, style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
@@ -146,6 +156,12 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           // ),
           const Spacer(),
           const Divider(),
+          // Privacy (GDPR information)
+          ListTile(
+            title: Text(S.of(context).privacy_title),
+            leading: const FaIcon(FontAwesomeIcons.shieldHalved),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage())),
+          ),
           // Credits
           ListTile(
             title: Text(S.of(context).general_settings_credits),
@@ -170,8 +186,10 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
             leading: const FaIcon(FontAwesomeIcons.rightFromBracket),
             onTap: () async {
               bool? shouldSignOut = await showAlertDialog(
+                destructive: true,
                 context: context,
                 title: S.of(context).sign_out_popup_title,
+                action: S.of(context).sign_out_popup_title,
                 description: Text(S.of(context).sign_out_popup_description),
               );
               if (shouldSignOut != null && shouldSignOut) {

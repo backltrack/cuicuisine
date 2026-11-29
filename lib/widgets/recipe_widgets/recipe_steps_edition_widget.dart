@@ -13,6 +13,7 @@ import '../../models/data_model.dart';
 import '../core_widgets/circular_button.dart';
 import '../core_widgets/my_outlined_button.dart';
 import '../../utilities/logger.dart';
+import '../../themes/colors.dart';
 
 final _log = Logger('RecipeStepsEditionWidget');
 
@@ -131,7 +132,7 @@ class _RecipeStepsEditionWidgetState extends State<RecipeStepsEditionWidget> {
                                 customStyles: DefaultStyles(
                                   link: DefaultStyles.getInstance(context).link!.copyWith(
                                     decoration: TextDecoration.underline,
-                                    color: Colors.blue
+                                    color: StatusColors.link
                                   )
                                 )
                               ),
@@ -173,7 +174,7 @@ class _RecipeStepsEditionWidgetState extends State<RecipeStepsEditionWidget> {
                             children: [
                               IconButton(
                                 onPressed: null,
-                                icon: FaIcon(Icons.timer_outlined, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color),
+                                icon: FaIcon(FontAwesomeIcons.stopwatch, color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color),
                               ),
                               Text(minutesToTime(widget.steps[index].time))
                             ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../generated/l10n.dart';
 import '../../themes/theme_mgr.dart';
 import '../../widgets/recipe_widgets/quantity_name_dialog.dart';
@@ -51,7 +52,7 @@ class _QuantitySelectorWidgetState extends State<QuantitySelectorWidget> {
                     if (widget.onQuantityChanged != null) widget.onQuantityChanged!(_quantity);
                   }
                 },
-                icon: Icon(Icons.remove, color: ThemeMgr.getTheme(context)!.colorScheme.surface)
+                icon: FaIcon(FontAwesomeIcons.minus, color: ThemeMgr.getTheme(context)!.colorScheme.surface)
             ),
             widget.isEdition ?
             TextButton(
@@ -83,7 +84,7 @@ class _QuantitySelectorWidgetState extends State<QuantitySelectorWidget> {
                     _quantity = _quantity + 1;
                   if (widget.onQuantityChanged != null) widget.onQuantityChanged!(_quantity);
                 },
-                icon: Icon(Icons.add, color: ThemeMgr.getTheme(context)!.colorScheme.surface)
+                icon: FaIcon(FontAwesomeIcons.plus, color: ThemeMgr.getTheme(context)!.colorScheme.surface)
             )
           ],
         ),

@@ -150,6 +150,149 @@ class S {
     );
   }
 
+  /// `Filtres`
+  String get filter_button {
+    return Intl.message(
+      'Filtres',
+      name: 'filter_button',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Filtres actifs`
+  String get filter_active {
+    return Intl.message(
+      'Filtres actifs',
+      name: 'filter_active',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucun filtre actif`
+  String get filter_none_active {
+    return Intl.message(
+      'Aucun filtre actif',
+      name: 'filter_none_active',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Réinitialiser`
+  String get filter_reset {
+    return Intl.message(
+      'Réinitialiser',
+      name: 'filter_reset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Favoris uniquement`
+  String get filter_fav_only {
+    return Intl.message(
+      'Favoris uniquement',
+      name: 'filter_fav_only',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Moins de`
+  String get filter_time_less {
+    return Intl.message(
+      'Moins de',
+      name: 'filter_time_less',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plus de`
+  String get filter_time_more {
+    return Intl.message(
+      'Plus de',
+      name: 'filter_time_more',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucune recette} =1{Voir 1 recette} other{Voir {count} recettes}}`
+  String filter_show_results(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucune recette',
+      one: 'Voir 1 recette',
+      other: 'Voir $count recettes',
+      name: 'filter_show_results',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Nom (A → Z)`
+  String get sort_name_asc {
+    return Intl.message(
+      'Nom (A → Z)',
+      name: 'sort_name_asc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom (Z → A)`
+  String get sort_name_desc {
+    return Intl.message(
+      'Nom (Z → A)',
+      name: 'sort_name_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plus rapides d'abord`
+  String get sort_time_asc {
+    return Intl.message(
+      'Plus rapides d\'abord',
+      name: 'sort_time_asc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plus longues d'abord`
+  String get sort_time_desc {
+    return Intl.message(
+      'Plus longues d\'abord',
+      name: 'sort_time_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifiées récemment`
+  String get sort_updated_desc {
+    return Intl.message(
+      'Modifiées récemment',
+      name: 'sort_updated_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifiées il y a longtemps`
+  String get sort_updated_asc {
+    return Intl.message(
+      'Modifiées il y a longtemps',
+      name: 'sort_updated_asc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Favoris`
   String get filter_fav {
     return Intl.message(
@@ -185,36 +328,6 @@ class S {
     return Intl.message(
       'Tags',
       name: 'filter_tags',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Appliquer`
-  String get filter_apply {
-    return Intl.message(
-      'Appliquer',
-      name: 'filter_apply',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Alphabet`
-  String get bottom_bar_sort_alpha {
-    return Intl.message(
-      'Alphabet',
-      name: 'bottom_bar_sort_alpha',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Temps`
-  String get bottom_bar_sort_time {
-    return Intl.message(
-      'Temps',
-      name: 'bottom_bar_sort_time',
       desc: '',
       args: [],
     );
@@ -2125,6 +2238,2147 @@ class S {
     return Intl.message(
       'Sélectionne une recette',
       name: 'select_a_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouvelle recette`
+  String get add_recipe_new {
+    return Intl.message(
+      'Nouvelle recette',
+      name: 'add_recipe_new',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer depuis un site`
+  String get add_recipe_import {
+    return Intl.message(
+      'Importer depuis un site',
+      name: 'add_recipe_import',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer une recette`
+  String get import_title {
+    return Intl.message(
+      'Importer une recette',
+      name: 'import_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lien de la recette (Marmiton, 750g…)`
+  String get import_url_hint {
+    return Intl.message(
+      'Lien de la recette (Marmiton, 750g…)',
+      name: 'import_url_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Coller`
+  String get import_paste {
+    return Intl.message(
+      'Coller',
+      name: 'import_paste',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Analyser`
+  String get import_analyze {
+    return Intl.message(
+      'Analyser',
+      name: 'import_analyze',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de joindre le serveur.`
+  String get import_error_offline {
+    return Intl.message(
+      'Impossible de joindre le serveur.',
+      name: 'import_error_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce lien n'est pas valide.`
+  String get import_error_invalid_url {
+    return Intl.message(
+      'Ce lien n\'est pas valide.',
+      name: 'import_error_invalid_url',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de charger la page.`
+  String get import_error_fetch_failed {
+    return Intl.message(
+      'Impossible de charger la page.',
+      name: 'import_error_fetch_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette trouvée sur cette page.`
+  String get import_error_no_recipe {
+    return Intl.message(
+      'Aucune recette trouvée sur cette page.',
+      name: 'import_error_no_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Erreur du serveur, réessaie plus tard.`
+  String get import_error_server {
+    return Intl.message(
+      'Erreur du serveur, réessaie plus tard.',
+      name: 'import_error_server',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucune étape} =1{1 étape} other{{count} étapes}}`
+  String import_steps_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucune étape',
+      one: '1 étape',
+      other: '$count étapes',
+      name: 'import_steps_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Nouvel ingrédient : {name}`
+  String import_line_new(Object name) {
+    return Intl.message(
+      'Nouvel ingrédient : $name',
+      name: 'import_line_new',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Ignoré`
+  String get import_line_ignored {
+    return Intl.message(
+      'Ignoré',
+      name: 'import_line_ignored',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choisis un ingrédient`
+  String get import_line_unresolved {
+    return Intl.message(
+      'Choisis un ingrédient',
+      name: 'import_line_unresolved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unité « {unit} » non gérée`
+  String import_unsupported_unit(Object unit) {
+    return Intl.message(
+      'Unité « $unit » non gérée',
+      name: 'import_unsupported_unit',
+      desc: '',
+      args: [unit],
+    );
+  }
+
+  /// `Créer « {name} »`
+  String import_create(Object name) {
+    return Intl.message(
+      'Créer « $name »',
+      name: 'import_create',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Ignorer cette ligne`
+  String get import_ignore {
+    return Intl.message(
+      'Ignorer cette ligne',
+      name: 'import_ignore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer la recette`
+  String get import_save {
+    return Intl.message(
+      'Importer la recette',
+      name: 'import_save',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 ingrédient à choisir} other{{count} ingrédients à choisir}}`
+  String import_remaining(num count) {
+    return Intl.plural(
+      count,
+      one: '1 ingrédient à choisir',
+      other: '$count ingrédients à choisir',
+      name: 'import_remaining',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Listes de courses`
+  String get shopping_title {
+    return Intl.message(
+      'Listes de courses',
+      name: 'shopping_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ma liste`
+  String get shopping_personal_list {
+    return Intl.message(
+      'Ma liste',
+      name: 'shopping_personal_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mes listes`
+  String get shopping_my_lists {
+    return Intl.message(
+      'Mes listes',
+      name: 'shopping_my_lists',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partagées avec moi`
+  String get common_shared_with_me {
+    return Intl.message(
+      'Partagées avec moi',
+      name: 'common_shared_with_me',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouvelle liste`
+  String get shopping_new_list {
+    return Intl.message(
+      'Nouvelle liste',
+      name: 'shopping_new_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom de la liste`
+  String get shopping_list_name {
+    return Intl.message(
+      'Nom de la liste',
+      name: 'shopping_list_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Renommer`
+  String get shopping_rename {
+    return Intl.message(
+      'Renommer',
+      name: 'shopping_rename',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer la liste`
+  String get shopping_delete_list {
+    return Intl.message(
+      'Supprimer la liste',
+      name: 'shopping_delete_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer « {name} » et tous ses articles ?`
+  String shopping_delete_list_confirm(Object name) {
+    return Intl.message(
+      'Supprimer « $name » et tous ses articles ?',
+      name: 'shopping_delete_list_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `{count, plural, =0{Rien à acheter} =1{1 article à acheter} other{{count} articles à acheter}}`
+  String shopping_items_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Rien à acheter',
+      one: '1 article à acheter',
+      other: '$count articles à acheter',
+      name: 'shopping_items_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Connecte-toi au serveur pour créer ta liste de courses.`
+  String get shopping_no_list_offline {
+    return Intl.message(
+      'Connecte-toi au serveur pour créer ta liste de courses.',
+      name: 'shopping_no_list_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter un article (ex : 2 kg de pommes)`
+  String get shopping_add_item_hint {
+    return Intl.message(
+      'Ajouter un article (ex : 2 kg de pommes)',
+      name: 'shopping_add_item_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `La liste est vide.`
+  String get shopping_empty {
+    return Intl.message(
+      'La liste est vide.',
+      name: 'shopping_empty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dans le panier`
+  String get shopping_in_cart {
+    return Intl.message(
+      'Dans le panier',
+      name: 'shopping_in_cart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Grouper par rayon`
+  String get shopping_group_by_aisle {
+    return Intl.message(
+      'Grouper par rayon',
+      name: 'shopping_group_by_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Trier de A à Z`
+  String get shopping_sort_alpha {
+    return Intl.message(
+      'Trier de A à Z',
+      name: 'shopping_sort_alpha',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer les articles cochés`
+  String get shopping_remove_checked {
+    return Intl.message(
+      'Retirer les articles cochés',
+      name: 'shopping_remove_checked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vider la liste`
+  String get shopping_clear {
+    return Intl.message(
+      'Vider la liste',
+      name: 'shopping_clear',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer tous les articles de la liste ?`
+  String get shopping_clear_confirm {
+    return Intl.message(
+      'Retirer tous les articles de la liste ?',
+      name: 'shopping_clear_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exporter en CSV`
+  String get shopping_export_csv {
+    return Intl.message(
+      'Exporter en CSV',
+      name: 'shopping_export_csv',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gérer les rayons`
+  String get shopping_manage_aisles {
+    return Intl.message(
+      'Gérer les rayons',
+      name: 'shopping_manage_aisles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Article supprimé`
+  String get shopping_item_deleted {
+    return Intl.message(
+      'Article supprimé',
+      name: 'shopping_item_deleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Annuler`
+  String get shopping_undo {
+    return Intl.message(
+      'Annuler',
+      name: 'shopping_undo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier l'article`
+  String get shopping_edit_item {
+    return Intl.message(
+      'Modifier l\'article',
+      name: 'shopping_edit_item',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Article`
+  String get shopping_item_name {
+    return Intl.message(
+      'Article',
+      name: 'shopping_item_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rayon`
+  String get shopping_aisle {
+    return Intl.message(
+      'Rayon',
+      name: 'shopping_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enregistrer`
+  String get common_save {
+    return Intl.message(
+      'Enregistrer',
+      name: 'common_save',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter à la liste de courses`
+  String get shopping_add_to_list {
+    return Intl.message(
+      'Ajouter à la liste de courses',
+      name: 'shopping_add_to_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucun ingrédient} =1{Ajouter 1 ingrédient} other{Ajouter {count} ingrédients}}`
+  String shopping_add_to_list_button(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucun ingrédient',
+      one: 'Ajouter 1 ingrédient',
+      other: 'Ajouter $count ingrédients',
+      name: 'shopping_add_to_list_button',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 article ajouté à {list}} other{{count} articles ajoutés à {list}}}`
+  String shopping_added(num count, Object list) {
+    return Intl.plural(
+      count,
+      one: '1 article ajouté à $list',
+      other: '$count articles ajoutés à $list',
+      name: 'shopping_added',
+      desc: '',
+      args: [count, list],
+    );
+  }
+
+  /// `Pour`
+  String get shopping_servings {
+    return Intl.message(
+      'Pour',
+      name: 'shopping_servings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unités différentes`
+  String get shopping_unit_conflict_title {
+    return Intl.message(
+      'Unités différentes',
+      name: 'shopping_unit_conflict_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s'il faut les convertir et les additionner, ou les garder sur une ligne séparée.`
+  String get shopping_unit_conflict_description {
+    return Intl.message(
+      'Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s\'il faut les convertir et les additionner, ou les garder sur une ligne séparée.',
+      name: 'shopping_unit_conflict_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Déjà dans la liste : {quantity}`
+  String shopping_unit_conflict_existing(Object quantity) {
+    return Intl.message(
+      'Déjà dans la liste : $quantity',
+      name: 'shopping_unit_conflict_existing',
+      desc: '',
+      args: [quantity],
+    );
+  }
+
+  /// `Additionner ({total})`
+  String shopping_unit_conflict_merge(Object total) {
+    return Intl.message(
+      'Additionner ($total)',
+      name: 'shopping_unit_conflict_merge',
+      desc: '',
+      args: [total],
+    );
+  }
+
+  /// `Ligne séparée`
+  String get shopping_unit_conflict_separate {
+    return Intl.message(
+      'Ligne séparée',
+      name: 'shopping_unit_conflict_separate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rayons`
+  String get shopping_aisles_title {
+    return Intl.message(
+      'Rayons',
+      name: 'shopping_aisles_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouveau rayon`
+  String get shopping_add_aisle {
+    return Intl.message(
+      'Nouveau rayon',
+      name: 'shopping_add_aisle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom du rayon`
+  String get shopping_aisle_name {
+    return Intl.message(
+      'Nom du rayon',
+      name: 'shopping_aisle_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revenir aux rayons par défaut`
+  String get shopping_reset_aisles {
+    return Intl.message(
+      'Revenir aux rayons par défaut',
+      name: 'shopping_reset_aisles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remplacer tes rayons par ceux par défaut ? Les rayons déjà choisis pour tes ingrédients sont conservés.`
+  String get shopping_reset_aisles_confirm {
+    return Intl.message(
+      'Remplacer tes rayons par ceux par défaut ? Les rayons déjà choisis pour tes ingrédients sont conservés.',
+      name: 'shopping_reset_aisles_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer le rayon « {name} » ? Les articles déjà dans tes listes gardent leur rayon.`
+  String shopping_delete_aisle_confirm(Object name) {
+    return Intl.message(
+      'Supprimer le rayon « $name » ? Les articles déjà dans tes listes gardent leur rayon.',
+      name: 'shopping_delete_aisle_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Liste exportée`
+  String get shopping_csv_exported {
+    return Intl.message(
+      'Liste exportée',
+      name: 'shopping_csv_exported',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pour : {recipes}`
+  String shopping_from_recipes(Object recipes) {
+    return Intl.message(
+      'Pour : $recipes',
+      name: 'shopping_from_recipes',
+      desc: '',
+      args: [recipes],
+    );
+  }
+
+  /// `Rayon;Article;Quantité;Unité;Coché;Recettes`
+  String get shopping_csv_header {
+    return Intl.message(
+      'Rayon;Article;Quantité;Unité;Coché;Recettes',
+      name: 'shopping_csv_header',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne.`
+  String get shopping_no_writable_list {
+    return Intl.message(
+      'Aucune liste disponible. Ouvre les listes de courses une fois connecté pour créer la tienne.',
+      name: 'shopping_no_writable_list',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partager la liste`
+  String get shopping_share {
+    return Intl.message(
+      'Partager la liste',
+      name: 'shopping_share',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partager le lien`
+  String get common_share_link {
+    return Intl.message(
+      'Partager le lien',
+      name: 'common_share_link',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier.`
+  String get shopping_share_description {
+    return Intl.message(
+      'Les personnes qui ouvrent ce lien rejoignent la liste et peuvent la modifier.',
+      name: 'shopping_share_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Membres`
+  String get common_members {
+    return Intl.message(
+      'Membres',
+      name: 'common_members',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `propriétaire`
+  String get common_owner {
+    return Intl.message(
+      'propriétaire',
+      name: 'common_owner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `toi`
+  String get common_you {
+    return Intl.message(
+      'toi',
+      name: 'common_you',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer {name} de la liste ?`
+  String common_remove_member(Object name) {
+    return Intl.message(
+      'Retirer $name de la liste ?',
+      name: 'common_remove_member',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Quitter la liste`
+  String get shopping_leave {
+    return Intl.message(
+      'Quitter la liste',
+      name: 'shopping_leave',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Quitter « {name} » ? Tu n'y auras plus accès.`
+  String shopping_leave_confirm(Object name) {
+    return Intl.message(
+      'Quitter « $name » ? Tu n\'y auras plus accès.',
+      name: 'shopping_leave_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Rejoindre une liste`
+  String get shopping_join {
+    return Intl.message(
+      'Rejoindre une liste',
+      name: 'shopping_join',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lien ou code de la liste`
+  String get shopping_join_hint {
+    return Intl.message(
+      'Lien ou code de la liste',
+      name: 'shopping_join_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier.`
+  String get shopping_join_confirm {
+    return Intl.message(
+      'Rejoindre cette liste de courses ? Tu pourras la consulter et la modifier.',
+      name: 'shopping_join_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de rejoindre la liste. Vérifie le lien et ta connexion.`
+  String get shopping_join_failed {
+    return Intl.message(
+      'Impossible de rejoindre la liste. Vérifie le lien et ta connexion.',
+      name: 'shopping_join_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as rejoint « {name} »`
+  String shopping_joined(Object name) {
+    return Intl.message(
+      'Tu as rejoint « $name »',
+      name: 'shopping_joined',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Menus`
+  String get menu_title {
+    return Intl.message(
+      'Menus',
+      name: 'menu_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouveau menu`
+  String get menu_new {
+    return Intl.message(
+      'Nouveau menu',
+      name: 'menu_new',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom du menu`
+  String get menu_name {
+    return Intl.message(
+      'Nom du menu',
+      name: 'menu_name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Semaine du {date}`
+  String menu_default_name(Object date) {
+    return Intl.message(
+      'Semaine du $date',
+      name: 'menu_default_name',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Mes menus`
+  String get menu_my_menus {
+    return Intl.message(
+      'Mes menus',
+      name: 'menu_my_menus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucun menu pour l'instant.`
+  String get menu_none {
+    return Intl.message(
+      'Aucun menu pour l\'instant.',
+      name: 'menu_none',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Période`
+  String get menu_period {
+    return Intl.message(
+      'Période',
+      name: 'menu_period',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier le menu`
+  String get menu_edit {
+    return Intl.message(
+      'Modifier le menu',
+      name: 'menu_edit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer le menu`
+  String get menu_delete {
+    return Intl.message(
+      'Supprimer le menu',
+      name: 'menu_delete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer « {name} » et tous ses repas ?`
+  String menu_delete_confirm(Object name) {
+    return Intl.message(
+      'Supprimer « $name » et tous ses repas ?',
+      name: 'menu_delete_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Les repas en dehors de la nouvelle période seront supprimés.`
+  String get menu_period_shrink_confirm {
+    return Intl.message(
+      'Les repas en dehors de la nouvelle période seront supprimés.',
+      name: 'menu_period_shrink_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter un repas`
+  String get menu_add_meal {
+    return Intl.message(
+      'Ajouter un repas',
+      name: 'menu_add_meal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier le repas`
+  String get menu_edit_meal {
+    return Intl.message(
+      'Modifier le repas',
+      name: 'menu_edit_meal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer le repas`
+  String get menu_delete_meal {
+    return Intl.message(
+      'Supprimer le repas',
+      name: 'menu_delete_meal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Petit-déjeuner`
+  String get menu_meal_breakfast {
+    return Intl.message(
+      'Petit-déjeuner',
+      name: 'menu_meal_breakfast',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Déjeuner`
+  String get menu_meal_lunch {
+    return Intl.message(
+      'Déjeuner',
+      name: 'menu_meal_lunch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Goûter`
+  String get menu_meal_snack {
+    return Intl.message(
+      'Goûter',
+      name: 'menu_meal_snack',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dîner`
+  String get menu_meal_dinner {
+    return Intl.message(
+      'Dîner',
+      name: 'menu_meal_dinner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Autre`
+  String get menu_meal_other {
+    return Intl.message(
+      'Autre',
+      name: 'menu_meal_other',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nom du repas`
+  String get menu_meal_custom_label {
+    return Intl.message(
+      'Nom du repas',
+      name: 'menu_meal_custom_label',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 convive} other{{count} convives}}`
+  String menu_guests(num count) {
+    return Intl.plural(
+      count,
+      one: '1 convive',
+      other: '$count convives',
+      name: 'menu_guests',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Convives`
+  String get menu_guests_label {
+    return Intl.message(
+      'Convives',
+      name: 'menu_guests_label',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ajouter un plat`
+  String get menu_add_dish {
+    return Intl.message(
+      'Ajouter un plat',
+      name: 'menu_add_dish',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer le plat`
+  String get menu_remove_dish {
+    return Intl.message(
+      'Retirer le plat',
+      name: 'menu_remove_dish',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choisir une recette`
+  String get menu_pick_recipe {
+    return Intl.message(
+      'Choisir une recette',
+      name: 'menu_pick_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Entrée`
+  String get menu_course_starter {
+    return Intl.message(
+      'Entrée',
+      name: 'menu_course_starter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plat`
+  String get menu_course_main {
+    return Intl.message(
+      'Plat',
+      name: 'menu_course_main',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dessert`
+  String get menu_course_dessert {
+    return Intl.message(
+      'Dessert',
+      name: 'menu_course_dessert',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Autre`
+  String get menu_course_other {
+    return Intl.message(
+      'Autre',
+      name: 'menu_course_other',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Type de plat`
+  String get menu_course_custom {
+    return Intl.message(
+      'Type de plat',
+      name: 'menu_course_custom',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Le type de plat est aussi enregistré sur la recette.`
+  String get menu_course_saved_on_recipe {
+    return Intl.message(
+      'Le type de plat est aussi enregistré sur la recette.',
+      name: 'menu_course_saved_on_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu ne peux pas modifier le livre de cette recette : le type de plat reste dans le menu.`
+  String get menu_course_menu_only {
+    return Intl.message(
+      'Tu ne peux pas modifier le livre de cette recette : le type de plat reste dans le menu.',
+      name: 'menu_course_menu_only',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exporter en PDF`
+  String get menu_export_pdf {
+    return Intl.message(
+      'Exporter en PDF',
+      name: 'menu_export_pdf',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Menu exporté`
+  String get menu_pdf_exported {
+    return Intl.message(
+      'Menu exporté',
+      name: 'menu_pdf_exported',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vider la liste avant ?`
+  String get menu_clear_list_first_title {
+    return Intl.message(
+      'Vider la liste avant ?',
+      name: 'menu_clear_list_first_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `« {list} » contient déjà des articles. Les retirer avant d'ajouter les ingrédients du menu ?`
+  String menu_clear_list_first_description(Object list) {
+    return Intl.message(
+      '« $list » contient déjà des articles. Les retirer avant d\'ajouter les ingrédients du menu ?',
+      name: 'menu_clear_list_first_description',
+      desc: '',
+      args: [list],
+    );
+  }
+
+  /// `Garder`
+  String get menu_keep {
+    return Intl.message(
+      'Garder',
+      name: 'menu_keep',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vider`
+  String get menu_clear {
+    return Intl.message(
+      'Vider',
+      name: 'menu_clear',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 recette absente de cet appareil a été ignorée} other{{count} recettes absentes de cet appareil ont été ignorées}}`
+  String menu_missing_recipes(num count) {
+    return Intl.plural(
+      count,
+      one: '1 recette absente de cet appareil a été ignorée',
+      other: '$count recettes absentes de cet appareil ont été ignorées',
+      name: 'menu_missing_recipes',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Partager le menu`
+  String get menu_share {
+    return Intl.message(
+      'Partager le menu',
+      name: 'menu_share',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Les personnes qui ouvrent ce lien rejoignent le menu et peuvent le modifier.`
+  String get menu_share_description {
+    return Intl.message(
+      'Les personnes qui ouvrent ce lien rejoignent le menu et peuvent le modifier.',
+      name: 'menu_share_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Quitter le menu`
+  String get menu_leave {
+    return Intl.message(
+      'Quitter le menu',
+      name: 'menu_leave',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Quitter « {name} » ? Tu n'y auras plus accès.`
+  String menu_leave_confirm(Object name) {
+    return Intl.message(
+      'Quitter « $name » ? Tu n\'y auras plus accès.',
+      name: 'menu_leave_confirm',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Rejoindre un menu`
+  String get menu_join {
+    return Intl.message(
+      'Rejoindre un menu',
+      name: 'menu_join',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lien ou code du menu`
+  String get menu_join_hint {
+    return Intl.message(
+      'Lien ou code du menu',
+      name: 'menu_join_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rejoindre ce menu ? Tu pourras le consulter et le modifier.`
+  String get menu_join_confirm {
+    return Intl.message(
+      'Rejoindre ce menu ? Tu pourras le consulter et le modifier.',
+      name: 'menu_join_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Impossible de rejoindre le menu. Vérifie le lien et ta connexion.`
+  String get menu_join_failed {
+    return Intl.message(
+      'Impossible de rejoindre le menu. Vérifie le lien et ta connexion.',
+      name: 'menu_join_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as rejoint « {name} »`
+  String menu_joined(Object name) {
+    return Intl.message(
+      'Tu as rejoint « $name »',
+      name: 'menu_joined',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Aucun repas`
+  String get menu_empty_day {
+    return Intl.message(
+      'Aucun repas',
+      name: 'menu_empty_day',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =0{Aucun repas} =1{1 repas} other{{count} repas}}`
+  String menu_meals_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucun repas',
+      one: '1 repas',
+      other: '$count repas',
+      name: 'menu_meals_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Tous les livres`
+  String get menu_all_books {
+    return Intl.message(
+      'Tous les livres',
+      name: 'menu_all_books',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Réinitialiser`
+  String get common_reset {
+    return Intl.message(
+      'Réinitialiser',
+      name: 'common_reset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Continuer`
+  String get common_continue {
+    return Intl.message(
+      'Continuer',
+      name: 'common_continue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passer hors ligne`
+  String get common_go_offline {
+    return Intl.message(
+      'Passer hors ligne',
+      name: 'common_go_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification envoyée} other{{count} modifications envoyées}}`
+  String sync_pushed(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification envoyée',
+      other: '$count modifications envoyées',
+      name: 'sync_pushed',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : accès non autorisé} other{{count} modifications refusées : accès non autorisé}}`
+  String sync_failed_not_authorized(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : accès non autorisé',
+      other: '$count modifications refusées : accès non autorisé',
+      name: 'sync_failed_not_authorized',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : élément introuvable} other{{count} modifications refusées : éléments introuvables}}`
+  String sync_failed_not_found(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : élément introuvable',
+      other: '$count modifications refusées : éléments introuvables',
+      name: 'sync_failed_not_found',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification refusée : conflit} other{{count} modifications refusées : conflit}}`
+  String sync_failed_conflict(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification refusée : conflit',
+      other: '$count modifications refusées : conflit',
+      name: 'sync_failed_conflict',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 modification non envoyée, nouvel essai plus tard} other{{count} modifications non envoyées, nouvel essai plus tard}}`
+  String sync_requeued(num count) {
+    return Intl.plural(
+      count,
+      one: '1 modification non envoyée, nouvel essai plus tard',
+      other: '$count modifications non envoyées, nouvel essai plus tard',
+      name: 'sync_requeued',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Tu es hors ligne`
+  String get you_are_offline {
+    return Intl.message(
+      'Tu es hors ligne',
+      name: 'you_are_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chargement`
+  String get loading {
+    return Intl.message(
+      'Chargement',
+      name: 'loading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De nouveau en ligne`
+  String get back_online {
+    return Intl.message(
+      'De nouveau en ligne',
+      name: 'back_online',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Un compte existe déjà avec cette adresse email.`
+  String get registration_email_exists {
+    return Intl.message(
+      'Un compte existe déjà avec cette adresse email.',
+      name: 'registration_email_exists',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Le mot de passe ne respecte pas les règles de sécurité.`
+  String get registration_password_invalid {
+    return Intl.message(
+      'Le mot de passe ne respecte pas les règles de sécurité.',
+      name: 'registration_password_invalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `L'inscription a échoué, réessaie plus tard.`
+  String get registration_failed {
+    return Intl.message(
+      'L\'inscription a échoué, réessaie plus tard.',
+      name: 'registration_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recette verrouillée`
+  String get menu_locked_title {
+    return Intl.message(
+      'Recette verrouillée',
+      name: 'menu_locked_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce plat vient d'un livre auquel tu n'as pas accès. Tu peux demander à son propriétaire l'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.`
+  String get menu_locked_description {
+    return Intl.message(
+      'Ce plat vient d\'un livre auquel tu n\'as pas accès. Tu peux demander à son propriétaire l\'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.',
+      name: 'menu_locked_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demander l'accès au livre`
+  String get menu_request_access {
+    return Intl.message(
+      'Demander l\'accès au livre',
+      name: 'menu_request_access',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demande d'accès au livre envoyée à son propriétaire`
+  String get menu_access_requested {
+    return Intl.message(
+      'Demande d\'accès au livre envoyée à son propriétaire',
+      name: 'menu_access_requested',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as déjà accès à ce livre : synchronise pour voir la recette.`
+  String get menu_access_already {
+    return Intl.message(
+      'Tu as déjà accès à ce livre : synchronise pour voir la recette.',
+      name: 'menu_access_already',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demandes d'accès`
+  String get book_access_requests {
+    return Intl.message(
+      'Demandes d\'accès',
+      name: 'book_access_requests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demande l'accès au livre (pour la recette « {recipe} »)`
+  String book_access_request_item(Object recipe) {
+    return Intl.message(
+      'Demande l\'accès au livre (pour la recette « $recipe »)',
+      name: 'book_access_request_item',
+      desc: '',
+      args: [recipe],
+    );
+  }
+
+  /// `Donner l'accès au livre`
+  String get book_access_accept {
+    return Intl.message(
+      'Donner l\'accès au livre',
+      name: 'book_access_accept',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Refuser`
+  String get book_access_decline {
+    return Intl.message(
+      'Refuser',
+      name: 'book_access_decline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} a maintenant accès au livre en lecture`
+  String book_access_accepted(Object name) {
+    return Intl.message(
+      '$name a maintenant accès au livre en lecture',
+      name: 'book_access_accepted',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Demande refusée`
+  String get book_access_declined {
+    return Intl.message(
+      'Demande refusée',
+      name: 'book_access_declined',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Donner à {name} l'accès en lecture à tout le livre « {book} » ? {name} verra ses {count} recettes, pas seulement « {recipe} ».`
+  String book_access_accept_confirm(
+      Object name, Object book, Object count, Object recipe) {
+    return Intl.message(
+      'Donner à $name l\'accès en lecture à tout le livre « $book » ? $name verra ses $count recettes, pas seulement « $recipe ».',
+      name: 'book_access_accept_confirm',
+      desc: '',
+      args: [name, book, count, recipe],
+    );
+  }
+
+  /// `Confidentialité`
+  String get privacy_title {
+    return Intl.message(
+      'Confidentialité',
+      name: 'privacy_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cuicuisine est une application de livres de recettes hébergée sur un serveur personnel. Cette page explique quelles données sont traitées, pourquoi, et comment exercer tes droits.`
+  String get privacy_intro {
+    return Intl.message(
+      'Cuicuisine est une application de livres de recettes hébergée sur un serveur personnel. Cette page explique quelles données sont traitées, pourquoi, et comment exercer tes droits.',
+      name: 'privacy_intro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Responsable du traitement`
+  String get privacy_controller_title {
+    return Intl.message(
+      'Responsable du traitement',
+      name: 'privacy_controller_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Le responsable du traitement est l'administrateur de ce serveur Cuicuisine. Contact : {email}`
+  String privacy_controller(Object email) {
+    return Intl.message(
+      'Le responsable du traitement est l\'administrateur de ce serveur Cuicuisine. Contact : $email',
+      name: 'privacy_controller',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `(adresse affichée une fois connecté au serveur)`
+  String get privacy_contact_unavailable {
+    return Intl.message(
+      '(adresse affichée une fois connecté au serveur)',
+      name: 'privacy_contact_unavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Données traitées`
+  String get privacy_data_title {
+    return Intl.message(
+      'Données traitées',
+      name: 'privacy_data_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).`
+  String get privacy_data {
+    return Intl.message(
+      'Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d\'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).',
+      name: 'privacy_data',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finalités et base légale`
+  String get privacy_purpose_title {
+    return Intl.message(
+      'Finalités et base légale',
+      name: 'privacy_purpose_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ces données servent uniquement à faire fonctionner le service : synchroniser tes recettes entre tes appareils, les partager avec les personnes que tu invites, vérifier ton email et récupérer ton mot de passe. Base légale : l'exécution du service que tu demandes en créant un compte (article 6.1.b du RGPD). Aucune publicité, aucun traceur, aucune revente.`
+  String get privacy_purpose {
+    return Intl.message(
+      'Ces données servent uniquement à faire fonctionner le service : synchroniser tes recettes entre tes appareils, les partager avec les personnes que tu invites, vérifier ton email et récupérer ton mot de passe. Base légale : l\'exécution du service que tu demandes en créant un compte (article 6.1.b du RGPD). Aucune publicité, aucun traceur, aucune revente.',
+      name: 'privacy_purpose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Destinataires`
+  String get privacy_recipients_title {
+    return Intl.message(
+      'Destinataires',
+      name: 'privacy_recipients_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Les personnes avec qui tu partages un livre, une liste ou un menu voient ce contenu. Les emails (code de vérification, mot de passe oublié) sont envoyés via Gmail (Google), qui agit comme sous-traitant et peut les traiter aux États-Unis, dans le cadre du Data Privacy Framework UE–États-Unis. Le serveur et ses sauvegardes sont hébergés en France.`
+  String get privacy_recipients {
+    return Intl.message(
+      'Les personnes avec qui tu partages un livre, une liste ou un menu voient ce contenu. Les emails (code de vérification, mot de passe oublié) sont envoyés via Gmail (Google), qui agit comme sous-traitant et peut les traiter aux États-Unis, dans le cadre du Data Privacy Framework UE–États-Unis. Le serveur et ses sauvegardes sont hébergés en France.',
+      name: 'privacy_recipients',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Durées de conservation`
+  String get privacy_retention_title {
+    return Intl.message(
+      'Durées de conservation',
+      name: 'privacy_retention_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compte et contenu : jusqu'à la suppression de ton compte.\nJournaux du serveur : 30 jours.\nCodes de vérification et de récupération : 15 minutes, effacés au plus tard après une heure.\nSauvegardes : les 15 dernières, les plus anciennes sont effacées.\nSession : déconnexion après 90 jours sans utilisation, et sur tes autres appareils quand tu changes ton mot de passe.`
+  String get privacy_retention {
+    return Intl.message(
+      'Compte et contenu : jusqu\'à la suppression de ton compte.\nJournaux du serveur : 30 jours.\nCodes de vérification et de récupération : 15 minutes, effacés au plus tard après une heure.\nSauvegardes : les 15 dernières, les plus anciennes sont effacées.\nSession : déconnexion après 90 jours sans utilisation, et sur tes autres appareils quand tu changes ton mot de passe.',
+      name: 'privacy_retention',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tes droits`
+  String get privacy_rights_title {
+    return Intl.message(
+      'Tes droits',
+      name: 'privacy_rights_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu peux à tout moment :\n• consulter et télécharger tes données (Compte → Télécharger mes données) ;\n• corriger ton nom (Compte) ;\n• supprimer ton compte et tes données (Compte → Supprimer mon compte). Les livres, listes et menus partagés que tu possèdes sont transmis à un autre membre ; ceux que personne d'autre n'utilise sont supprimés. Tes commentaires sont anonymisés.\nPour toute autre demande (rectification de l'email, opposition, limitation, question), écris au contact ci-dessus. Tu peux aussi adresser une réclamation à la CNIL (www.cnil.fr).`
+  String get privacy_rights {
+    return Intl.message(
+      'Tu peux à tout moment :\n• consulter et télécharger tes données (Compte → Télécharger mes données) ;\n• corriger ton nom (Compte) ;\n• supprimer ton compte et tes données (Compte → Supprimer mon compte). Les livres, listes et menus partagés que tu possèdes sont transmis à un autre membre ; ceux que personne d\'autre n\'utilise sont supprimés. Tes commentaires sont anonymisés.\nPour toute autre demande (rectification de l\'email, opposition, limitation, question), écris au contact ci-dessus. Tu peux aussi adresser une réclamation à la CNIL (www.cnil.fr).',
+      name: 'privacy_rights',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sécurité`
+  String get privacy_security_title {
+    return Intl.message(
+      'Sécurité',
+      name: 'privacy_security_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connexion chiffrée (HTTPS), email et mot de passe chiffrés en plus lors de la connexion, mots de passe hachés (bcrypt). Sur ton appareil, les données sont effacées à la déconnexion.`
+  String get privacy_security {
+    return Intl.message(
+      'Connexion chiffrée (HTTPS), email et mot de passe chiffrés en plus lors de la connexion, mots de passe hachés (bcrypt). Sur ton appareil, les données sont effacées à la déconnexion.',
+      name: 'privacy_security',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dernière mise à jour : 29 novembre 2026`
+  String get privacy_updated {
+    return Intl.message(
+      'Dernière mise à jour : 29 novembre 2026',
+      name: 'privacy_updated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `En créant un compte, tu acceptes que tes données soient traitées comme décrit dans la politique de confidentialité.`
+  String get privacy_registration_notice {
+    return Intl.message(
+      'En créant un compte, tu acceptes que tes données soient traitées comme décrit dans la politique de confidentialité.',
+      name: 'privacy_registration_notice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lire la politique de confidentialité`
+  String get privacy_read_policy {
+    return Intl.message(
+      'Lire la politique de confidentialité',
+      name: 'privacy_read_policy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Télécharger mes données`
+  String get account_export {
+    return Intl.message(
+      'Télécharger mes données',
+      name: 'account_export',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Données exportées`
+  String get account_export_done {
+    return Intl.message(
+      'Données exportées',
+      name: 'account_export_done',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `L'export a échoué, réessaie une fois connecté.`
+  String get account_export_failed {
+    return Intl.message(
+      'L\'export a échoué, réessaie une fois connecté.',
+      name: 'account_export_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vérifie ton email`
+  String get registration_code_title {
+    return Intl.message(
+      'Vérifie ton email',
+      name: 'registration_code_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code reçu par email`
+  String get registration_code_label {
+    return Intl.message(
+      'Code reçu par email',
+      name: 'registration_code_label',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Valider`
+  String get registration_code_button {
+    return Intl.message(
+      'Valider',
+      name: 'registration_code_button',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Un code de vérification a été envoyé à {email}`
+  String registration_code_sent(Object email) {
+    return Intl.message(
+      'Un code de vérification a été envoyé à $email',
+      name: 'registration_code_sent',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `Trop de codes demandés : attends une minute avant de réessayer.`
+  String get registration_code_too_many {
+    return Intl.message(
+      'Trop de codes demandés : attends une minute avant de réessayer.',
+      name: 'registration_code_too_many',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code invalide ou expiré.`
+  String get registration_code_invalid {
+    return Intl.message(
+      'Code invalide ou expiré.',
+      name: 'registration_code_invalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recettes`
+  String get nav_recipes {
+    return Intl.message(
+      'Recettes',
+      name: 'nav_recipes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Découvrir`
+  String get nav_discover {
+    return Intl.message(
+      'Découvrir',
+      name: 'nav_discover',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Menus`
+  String get nav_menus {
+    return Intl.message(
+      'Menus',
+      name: 'nav_menus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Courses`
+  String get nav_shopping {
+    return Intl.message(
+      'Courses',
+      name: 'nav_shopping',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Au hasard`
+  String get discover_random {
+    return Intl.message(
+      'Au hasard',
+      name: 'discover_random',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Une autre`
+  String get discover_random_another {
+    return Intl.message(
+      'Une autre',
+      name: 'discover_random_another',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De saison uniquement`
+  String get discover_random_seasonal_only {
+    return Intl.message(
+      'De saison uniquement',
+      name: 'discover_random_seasonal_only',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette dans tes livres.`
+  String get discover_no_recipe {
+    return Intl.message(
+      'Aucune recette dans tes livres.',
+      name: 'discover_no_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette de saison dans tes livres ce mois-ci.`
+  String get discover_no_seasonal_recipe {
+    return Intl.message(
+      'Aucune recette de saison dans tes livres ce mois-ci.',
+      name: 'discover_no_seasonal_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De saison en {month}`
+  String discover_in_season(Object month) {
+    return Intl.message(
+      'De saison en $month',
+      name: 'discover_in_season',
+      desc: '',
+      args: [month],
+    );
+  }
+
+  /// `Recettes de saison`
+  String get discover_seasonal_recipes {
+    return Intl.message(
+      'Recettes de saison',
+      name: 'discover_seasonal_recipes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Avec : {produces}`
+  String discover_seasonal_with(Object produces) {
+    return Intl.message(
+      'Avec : $produces',
+      name: 'discover_seasonal_with',
+      desc: '',
+      args: [produces],
+    );
+  }
+
+  /// `Calendrier des fruits et légumes`
+  String get calendar_title {
+    return Intl.message(
+      'Calendrier des fruits et légumes',
+      name: 'calendar_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Voir le calendrier`
+  String get calendar_open {
+    return Intl.message(
+      'Voir le calendrier',
+      name: 'calendar_open',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fruits`
+  String get calendar_fruits {
+    return Intl.message(
+      'Fruits',
+      name: 'calendar_fruits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Légumes`
+  String get calendar_vegetables {
+    return Intl.message(
+      'Légumes',
+      name: 'calendar_vegetables',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chercher un fruit ou un légume`
+  String get calendar_search {
+    return Intl.message(
+      'Chercher un fruit ou un légume',
+      name: 'calendar_search',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Toute l'année`
+  String get calendar_all_year {
+    return Intl.message(
+      'Toute l\'année',
+      name: 'calendar_all_year',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucun fruit ni légume trouvé.`
+  String get calendar_no_result {
+    return Intl.message(
+      'Aucun fruit ni légume trouvé.',
+      name: 'calendar_no_result',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saisons indicatives pour la France métropolitaine.`
+  String get calendar_source {
+    return Intl.message(
+      'Saisons indicatives pour la France métropolitaine.',
+      name: 'calendar_source',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce livre`
+  String get search_this_book {
+    return Intl.message(
+      'Ce livre',
+      name: 'search_this_book',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tous les livres`
+  String get search_all_books {
+    return Intl.message(
+      'Tous les livres',
+      name: 'search_all_books',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `En ligne`
+  String get profile_online {
+    return Intl.message(
+      'En ligne',
+      name: 'profile_online',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hors ligne`
+  String get profile_offline {
+    return Intl.message(
+      'Hors ligne',
+      name: 'profile_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mes livres`
+  String get drawer_my_books {
+    return Intl.message(
+      'Mes livres',
+      name: 'drawer_my_books',
       desc: '',
       args: [],
     );
