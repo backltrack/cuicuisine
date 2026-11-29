@@ -8,6 +8,7 @@ import '../../themes/theme_mgr.dart';
 import '../../utilities/time_functions.dart';
 import '../../models/data_model.dart';
 import '../../themes/colors.dart';
+import 'recipe_avatar.dart';
 
 class RecipeListTile extends StatefulWidget {
   final Recipe recipe;
@@ -27,7 +28,6 @@ class RecipeListTile extends StatefulWidget {
 }
 
 class _RecipeListTileState extends State<RecipeListTile> {
-  Future<Image>? _imageFuture;
   bool _isFav = false;
 
   @override
@@ -38,27 +38,16 @@ class _RecipeListTileState extends State<RecipeListTile> {
           widget.recipe.id,
         ) ??
         false;
-    _updateImageFuture();
   }
 
   @override
   void didUpdateWidget(RecipeListTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.recipe.id != widget.recipe.id ||
-        oldWidget.recipe.pictures.length != widget.recipe.pictures.length) {
-      _updateImageFuture();
-    }
     _isFav =
         DatabaseMgr().localMgr.getUser()?.favoriteRecipes.contains(
           widget.recipe.id,
         ) ??
         false;
-  }
-
-  void _updateImageFuture() {
-    _imageFuture = widget.recipe.pictures.isNotEmpty
-        ? DatabaseMgr().localMgr.getFirstRecipeImage(widget.recipe.id)
-        : null;
   }
 
   @override
@@ -209,45 +198,7 @@ class _RecipeListTileState extends State<RecipeListTile> {
               ),
             ),
             // CircleAvatar — sits in the notch, no shadow
-            Container(
-              child: () {
-                if (widget.recipe.pictures.isEmpty) {
-                  return CircleAvatar(
-                    maxRadius: cardHeight / 2,
-                    backgroundImage: const AssetImage(
-                      "assets/images/default_circle_image.png",
-                    ),
-                    backgroundColor: ThemeMgr.getTheme(context)!.cardColor,
-                  );
-                } else {
-                  return FutureBuilder(
-                    future: _imageFuture,
-                    builder:
-                        (BuildContext context, AsyncSnapshot<Image> snapshot) {
-                          if (snapshot.hasData) {
-                            return CircleAvatar(
-                              maxRadius: cardHeight / 2,
-                              foregroundImage: snapshot.data!.image,
-                              backgroundColor: ThemeMgr.getTheme(
-                                context,
-                              )!.primaryColorDark,
-                            );
-                          } else {
-                            return CircleAvatar(
-                              maxRadius: cardHeight / 2,
-                              backgroundImage: const AssetImage(
-                                "assets/images/default_circle_image.png",
-                              ),
-                              backgroundColor: ThemeMgr.getTheme(
-                                context,
-                              )!.primaryColorDark,
-                            );
-                          }
-                        },
-                  );
-                }
-              }(),
-            ),
+            RecipeAvatar(recipe: widget.recipe, radius: cardHeight / 2),
           ],
         ),
       ),

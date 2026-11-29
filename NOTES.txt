@@ -5,41 +5,16 @@ TODO:
 Backlog:
 - RGPD complient
 - research all book
+- random
 - speach to text
 - text to speach
-- import from Marmiton
-- rework filter widget
-- 
-
-Order:
-1. import depuis Marmiton ou similaire
-2. Nouvel outil "Liste des courses"
-    - fonction ajouter à la liste des courses depuis une recette (menu appuie long ou menu depuis la page recette)
-    - bouton ouvrir la liste des courses dans le drawer au dessus des settings
-    - liste d'ingredients avec une checkbox, le nombre et l'unité. additioner en fonction de l'unité si possible, et sinon ajouter plusieurs lignes du même ingredient par unité
-    - possibilité de trier par ordre alphabetic et de grouper par catégorie (légumes, viande, boulangerie, épicerie sèche, ...)
-    - bouton vider la liste
-    - exporter csv
-3. Création de menu
-    - choose period in calendar, default = 1 week from now
-    - pour chaque jour on peut ajouter un repas (petit déjeuner, déjeuner, gôuter, diner, autre (custom))
-    - on choisit le nombre de convives
-    - on choisit un ou plusieurs repas parmis les recettes (car un repas est composé de plusieurs plats). Il faut tagger le plat (entrée, plat, dessert, autre (custom))
-    - Fonction export PDF qui crée un menu type restaurant. (le but à terme est de proposer plusieurs visuel, pourquoi pas générés par IA si clé d'api disponible)
-    - Ajouter à la liste des courses (proposer de vider la liste avant)
-4. 
 
 
-Filters:
-- favorite
-- time min - max
-- ingredients list -> et/ou
-- tags list -> et/ou
+AI backlog:
+- consolidation des recettes: analyse d'un book par IA à la recherche d'incohérences sur les tags, les quantités d'ingrédients et les unités. Propose des fixes à dérouler et valider ou refuser.
+- pdf templates custom
 
-Sorts:
-- alphabetic
-- creation date
-- last modification
-- recipe duration
+
+
 
 

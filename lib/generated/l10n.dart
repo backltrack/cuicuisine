@@ -3722,6 +3722,127 @@ class S {
       args: [],
     );
   }
+
+  /// `Recette verrouillée`
+  String get menu_locked_title {
+    return Intl.message(
+      'Recette verrouillée',
+      name: 'menu_locked_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce plat vient d'un livre auquel tu n'as pas accès. Tu peux demander à son propriétaire l'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.`
+  String get menu_locked_description {
+    return Intl.message(
+      'Ce plat vient d\'un livre auquel tu n\'as pas accès. Tu peux demander à son propriétaire l\'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.',
+      name: 'menu_locked_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demander l'accès au livre`
+  String get menu_request_access {
+    return Intl.message(
+      'Demander l\'accès au livre',
+      name: 'menu_request_access',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demande d'accès au livre envoyée à son propriétaire`
+  String get menu_access_requested {
+    return Intl.message(
+      'Demande d\'accès au livre envoyée à son propriétaire',
+      name: 'menu_access_requested',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as déjà accès à ce livre : synchronise pour voir la recette.`
+  String get menu_access_already {
+    return Intl.message(
+      'Tu as déjà accès à ce livre : synchronise pour voir la recette.',
+      name: 'menu_access_already',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demandes d'accès`
+  String get book_access_requests {
+    return Intl.message(
+      'Demandes d\'accès',
+      name: 'book_access_requests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Demande l'accès au livre (pour la recette « {recipe} »)`
+  String book_access_request_item(Object recipe) {
+    return Intl.message(
+      'Demande l\'accès au livre (pour la recette « $recipe »)',
+      name: 'book_access_request_item',
+      desc: '',
+      args: [recipe],
+    );
+  }
+
+  /// `Donner l'accès au livre`
+  String get book_access_accept {
+    return Intl.message(
+      'Donner l\'accès au livre',
+      name: 'book_access_accept',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Refuser`
+  String get book_access_decline {
+    return Intl.message(
+      'Refuser',
+      name: 'book_access_decline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} a maintenant accès au livre en lecture`
+  String book_access_accepted(Object name) {
+    return Intl.message(
+      '$name a maintenant accès au livre en lecture',
+      name: 'book_access_accepted',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Demande refusée`
+  String get book_access_declined {
+    return Intl.message(
+      'Demande refusée',
+      name: 'book_access_declined',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Donner à {name} l'accès en lecture à tout le livre « {book} » ? {name} verra ses {count} recettes, pas seulement « {recipe} ».`
+  String book_access_accept_confirm(
+      Object name, Object book, Object count, Object recipe) {
+    return Intl.message(
+      'Donner à $name l\'accès en lecture à tout le livre « $book » ? $name verra ses $count recettes, pas seulement « $recipe ».',
+      name: 'book_access_accept_confirm',
+      desc: '',
+      args: [name, book, count, recipe],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

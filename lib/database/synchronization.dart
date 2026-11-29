@@ -171,6 +171,9 @@ class Synchronization {
     await _remoteMgr.syncShoppingLists();
     await _remoteMgr.syncMealPlans();
 
+    final counts = await _remoteMgr.getAccessRequestCounts();
+    if (counts != null) DatabaseMgr().accessRequestCounts = counts;
+
     return true;
   }
 

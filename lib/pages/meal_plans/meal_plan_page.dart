@@ -29,6 +29,7 @@ import 'recipe_picker_page.dart';
 import '../../widgets/core_widgets/icon_menu_item.dart';
 import '../common/name_entry_page.dart';
 import '../../widgets/recipe_widgets/quantity_selector_widget.dart';
+import '../../widgets/recipe_widgets/recipe_avatar.dart';
 
 class MealPlanPage extends StatefulWidget {
   final String planId;
@@ -420,23 +421,7 @@ class _MealPlanPageState extends State<MealPlanPage> {
               padding: const EdgeInsets.only(left: 8, top: 2),
               child: Text(course, style: theme.textTheme.bodySmall),
             ),
-            for (final dish in dishes)
-              ListTile(
-                dense: true,
-                visualDensity: VisualDensity.compact,
-                contentPadding: const EdgeInsets.only(left: 16),
-                title: Text(dish.recipeName, style: textStyle),
-                onTap: () => _openRecipe(dish),
-                trailing: canWrite
-                    ? PopupMenuButton<String>(
-                        onSelected: (a) => a == 'course' ? _changeCourse(plan, meal, dish) : _removeDish(plan, meal, dish),
-                        itemBuilder: (_) => [
-                          iconMenuItem(context, value: 'course', label: s.menu_course_custom, icon: FontAwesomeIcons.tag),
-                          iconMenuItem(context, value: 'remove', label: s.menu_remove_dish, icon: FontAwesomeIcons.xmark),
-                        ],
-                      )
-                    : null,
-              ),
+            for (final dish in dishes) _dishTile(context, plan, meal, dish, canWrite),
           ],
           if (canWrite)
             Padding(
@@ -451,6 +436,77 @@ class _MealPlanPageState extends State<MealPlanPage> {
         ],
       ),
     );
+  }
+  /// True when the recipe's book is on this device (the user has access to it).
+  bool _canAccess(PlannedDish dish) {
+    final Recipe? recipe = _localMgr.getRecipe(dish.recipeId);
+    return recipe != null && _localMgr.findBookForRecipe(recipe.id) != null;
+  }
+
+  /// A dish whose recipe is not accessible is shown disabled, with a lock;
+  /// it can only be removed from the menu.
+  Widget _dishTile(BuildContext context, MealPlan plan, PlannedMeal meal, PlannedDish dish, bool canWrite) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final bool accessible = _canAccess(dish);
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+    final Color color = accessible ? textStyle.color! : theme.disabledColor;
+
+    return ListTile(
+      contentPadding: const EdgeInsets.only(left: 8),
+      // first image, as in the recipe list (the PDF export stays without images)
+      leading: Opacity(
+        opacity: accessible ? 1 : .4,
+        child: RecipeAvatar(recipe: _localMgr.getRecipe(dish.recipeId), radius: 22),
+      ),
+      title: Text(dish.recipeName, style: textStyle.copyWith(color: color)),
+      onTap: () => accessible ? _openRecipe(dish) : _onLockedDish(plan, dish),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!accessible) FaIcon(FontAwesomeIcons.lock, size: 14, color: color),
+          if (canWrite)
+            PopupMenuButton<String>(
+              onSelected: (a) => a == 'course' ? _changeCourse(plan, meal, dish) : _removeDish(plan, meal, dish),
+              itemBuilder: (_) => [
+                if (accessible)
+                  iconMenuItem(context, value: 'course', label: s.menu_course_custom, icon: FontAwesomeIcons.tag),
+                iconMenuItem(context, value: 'remove', label: s.menu_remove_dish, icon: FontAwesomeIcons.xmark),
+              ],
+            )
+          else if (!accessible)
+            const SizedBox(width: 16),
+        ],
+      ),
+    );
+  }
+
+  /// Tap on a dish whose recipe is not accessible: offer to ask the book owner.
+  /// The requester learns neither the book nor its owner.
+  Future<void> _onLockedDish(MealPlan plan, PlannedDish dish) async {
+    final s = S.of(context);
+    final bool? ok = await showAlertDialog(
+      context: context,
+      title: s.menu_locked_title,
+      action: s.menu_request_access,
+      description: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(dish.recipeName, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(s.menu_locked_description, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final String? status = await DatabaseMgr().remoteMgr.requestRecipeAccess(dish.recipeId, plan.id);
+    if (status == 'sent') {
+      ToastNotifier().showSuccess(s.menu_access_requested);
+    } else if (status == 'already_member') {
+      ToastNotifier().showInfo(s.menu_access_already);
+    } else {
+      ToastNotifier().showError(s.connexion_needed2);
+    }
   }
 }
 

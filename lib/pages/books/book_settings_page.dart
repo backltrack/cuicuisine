@@ -25,6 +25,8 @@ class BookSettingsPage extends StatefulWidget {
 
 class _BookSettingsPageState extends State<BookSettingsPage> {
   Map<String, String> userNames = {};
+  /// pending access requests (owner only), asked from shared menus
+  List<Map<String, dynamic>> _accessRequests = [];
   Book? _book;
   bool isReady = false;
   bool bookSharingUnderstood = false;
@@ -33,6 +35,9 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
     if (_book != null) {
       if (await DatabaseMgr().remoteMgr.testConnexion()) {
         userNames = await DatabaseMgr().remoteMgr.getBookUserNames(_book!.id);
+        if (_isOwner) {
+          _accessRequests = await DatabaseMgr().remoteMgr.getBookAccessRequests(_book!.id);
+        }
       }
       // build is ready to render
       isReady = true;
@@ -40,6 +45,84 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
       _log.fine("ready: userNames=$userNames mounted=$mounted");
       if (mounted) setState(() {});
     }
+  }
+
+  bool get _isOwner =>
+      _book?.access[DatabaseMgr().localMgr.getUserId()] == AccessLevel.own;
+
+  Future<void> _answerRequest(Map<String, dynamic> request, bool accept) async {
+    final s = S.of(context);
+    if (accept) {
+      // access is given to the whole book, not only to the recipe: say it
+      final bool? ok = await showAlertDialog(
+        context: context,
+        title: s.book_access_accept,
+        action: s.book_access_accept,
+        description: Text(
+          s.book_access_accept_confirm(
+            request['requesterName'] as String,
+            _book!.name,
+            _book!.recipeIds.length,
+            request['recipeName'] as String,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    if (!await DatabaseMgr().remoteMgr.answerAccessRequest(request['id'] as String, accept)) {
+      ToastNotifier().showError(s.connexion_needed2);
+      return;
+    }
+    ToastNotifier().showSuccess(
+      accept ? s.book_access_accepted(request['requesterName'] as String) : s.book_access_declined,
+    );
+    setState(() => _accessRequests.remove(request));
+    final counts = {...DatabaseMgr().accessRequestCounts};
+    if (_accessRequests.isEmpty) {
+      counts.remove(_book!.id);
+    } else {
+      counts[_book!.id] = _accessRequests.length;
+    }
+    DatabaseMgr().accessRequestCounts = counts;
+    // the new member appears in the users list
+    if (accept) await DatabaseMgr().synchronization.sync();
+    if (accept) getNames();
+  }
+
+  Widget _accessRequestsSection(BuildContext context) {
+    final s = S.of(context);
+    final theme = ThemeMgr.getTheme(context)!;
+    final TextStyle textStyle = theme.textTheme.bodyLarge!;
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        Text(s.book_access_requests, style: theme.textTheme.displayMedium),
+        const SizedBox(height: 4),
+        for (final request in _accessRequests)
+          ListTile(
+            leading: FaIcon(FontAwesomeIcons.userClock, color: textStyle.color),
+            title: Text(request['requesterName'] as String, style: textStyle),
+            subtitle: Text(s.book_access_request_item(request['recipeName'] as String)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: s.book_access_decline,
+                  icon: FaIcon(FontAwesomeIcons.xmark, color: textStyle.color),
+                  onPressed: () => _answerRequest(request, false),
+                ),
+                IconButton(
+                  tooltip: s.book_access_accept,
+                  icon: FaIcon(FontAwesomeIcons.check, color: textStyle.color),
+                  onPressed: () => _answerRequest(request, true),
+                ),
+              ],
+            ),
+          ),
+        const Divider(),
+      ],
+    );
   }
 
   @override
@@ -258,6 +341,9 @@ class _BookSettingsPageState extends State<BookSettingsPage> {
                     ),
 
                   const Divider(),
+
+                  if (_isOwner && _accessRequests.isNotEmpty)
+                    _accessRequestsSection(context),
 
                   const SizedBox(height: 12),
                   Text(

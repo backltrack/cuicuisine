@@ -19,6 +19,14 @@ class DatabaseMgr with ChangeNotifier {
   String? pendingDeepLinkShoppingListId;
   String? pendingDeepLinkMealPlanId;
 
+  /// Pending access requests per owned book (refreshed at each sync).
+  Map<String, int> _accessRequestCounts = {};
+  Map<String, int> get accessRequestCounts => _accessRequestCounts;
+  set accessRequestCounts(Map<String, int> value) {
+    _accessRequestCounts = value;
+    notifyListeners();
+  }
+
   bool get isOnline => _isOnline;
   bool get isCompatible => _isCompatible;
   double? get syncProgress => _syncProgress;

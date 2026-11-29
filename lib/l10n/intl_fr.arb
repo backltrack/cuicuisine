@@ -412,5 +412,18 @@
   "back_online": "De nouveau en ligne",
   "registration_email_exists": "Un compte existe déjà avec cette adresse email.",
   "registration_password_invalid": "Le mot de passe ne respecte pas les règles de sécurité.",
-  "registration_failed": "L'inscription a échoué, réessaie plus tard."
+  "registration_failed": "L'inscription a échoué, réessaie plus tard.",
+
+  "menu_locked_title": "Recette verrouillée",
+  "menu_locked_description": "Ce plat vient d'un livre auquel tu n'as pas accès. Tu peux demander à son propriétaire l'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.",
+  "menu_request_access": "Demander l'accès au livre",
+  "menu_access_requested": "Demande d'accès au livre envoyée à son propriétaire",
+  "menu_access_already": "Tu as déjà accès à ce livre : synchronise pour voir la recette.",
+  "book_access_requests": "Demandes d'accès",
+  "book_access_request_item": "Demande l'accès au livre (pour la recette « {recipe} »)",
+  "book_access_accept": "Donner l'accès au livre",
+  "book_access_decline": "Refuser",
+  "book_access_accepted": "{name} a maintenant accès au livre en lecture",
+  "book_access_declined": "Demande refusée",
+  "book_access_accept_confirm": "Donner à {name} l'accès en lecture à tout le livre « {book} » ? {name} verra ses {count} recettes, pas seulement « {recipe} »."
 }

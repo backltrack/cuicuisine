@@ -963,11 +963,16 @@ class _HomePageState extends State<HomePage> {
                                 selectedBook != null &&
                                     selectedBook!.id == sortedBooks[index].id
                                 ? CircularIconButton(
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.gear,
-                                      color: ThemeMgr.getTheme(
-                                        context,
-                                      )!.textTheme.bodyLarge!.color,
+                                    // pending access requests (owner)
+                                    icon: Badge(
+                                      isLabelVisible: (DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0) > 0,
+                                      label: Text('${DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0}'),
+                                      child: FaIcon(
+                                        FontAwesomeIcons.gear,
+                                        color: ThemeMgr.getTheme(
+                                          context,
+                                        )!.textTheme.bodyLarge!.color,
+                                      ),
                                     ),
                                     color: ThemeMgr.getTheme(
                                       context,
@@ -997,6 +1002,8 @@ class _HomePageState extends State<HomePage> {
                                           });
                                     },
                                   )
+                                : (DatabaseMgr().accessRequestCounts[sortedBooks[index].id] ?? 0) > 0
+                                ? Badge(label: Text('${DatabaseMgr().accessRequestCounts[sortedBooks[index].id]}'))
                                 : null,
                             onTap: () async {
                               setBookAsDefaultAndRefresh(sortedBooks[index]);

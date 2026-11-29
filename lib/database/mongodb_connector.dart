@@ -670,6 +670,36 @@ class MongoConnector {
     return {};
   }
 
+  // ── Book access requests (from a shared menu) ───────────────────
+
+  /// 'sent', 'already_member', or null when it failed (offline...).
+  Future<String?> requestRecipeAccess(String recipeId, String mealPlanId) async {
+    final response = await _securePostJsonRequest('/books/request_access', {'recipeId': recipeId, 'mealPlanId': mealPlanId});
+    if (response == null || response.statusCode != 200) return null;
+    return jsonDecode(utf8.decode(response.bodyBytes))['status'] as String?;
+  }
+
+  /// Pending requests per owned book.
+  Future<Map<String, int>?> getAccessRequestCounts() async {
+    final response = await _secureGetRequest('/books/access_requests_count');
+    if (response == null || response.statusCode != 200) return null;
+    return Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)))
+        .map((k, v) => MapEntry(k, (v as num).toInt()));
+  }
+
+  /// Owner only: [{id, requesterName, recipeName, creationDate}].
+  Future<List<Map<String, dynamic>>> getBookAccessRequests(String bookId) async {
+    final response = await _secureGetRequest('/books/access_requests/$bookId');
+    if (response == null || response.statusCode != 200) return [];
+    return List<Map<String, dynamic>>.from(jsonDecode(utf8.decode(response.bodyBytes)));
+  }
+
+  /// Accept (read access) or decline a request.
+  Future<bool> answerAccessRequest(String requestId, bool accept) async {
+    final response = await _securePostJsonRequest('/books/access_requests/answer', {'requestId': requestId, 'accept': accept});
+    return response != null && response.statusCode == 200 && bool.parse(response.body);
+  }
+
   /// Asks the server to fetch a recipe page and extract its schema.org Recipe.
   /// Error codes: 'offline', 'invalid_url', 'fetch_failed', 'no_recipe', 'server'.
   Future<(ImportedRecipe?, String?)> importRecipeFromUrl(String url) async {

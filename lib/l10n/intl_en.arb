@@ -412,5 +412,18 @@
   "back_online": "Back online",
   "registration_email_exists": "An account using this email address already exists.",
   "registration_password_invalid": "The password doesn't meet the security rules.",
-  "registration_failed": "Registration failed, please try again later."
+  "registration_failed": "Registration failed, please try again later.",
+
+  "menu_locked_title": "Locked recipe",
+  "menu_locked_description": "This dish comes from a book you cannot access. You can ask its owner for read access to this book: you will then see all its recipes, including this one.",
+  "menu_request_access": "Request access to the book",
+  "menu_access_requested": "Book access request sent to its owner",
+  "menu_access_already": "You already have access to this book: sync to see the recipe.",
+  "book_access_requests": "Access requests",
+  "book_access_request_item": "Asks for access to the book (for the recipe “{recipe}”)",
+  "book_access_accept": "Give access to the book",
+  "book_access_decline": "Decline",
+  "book_access_accepted": "{name} can now read the book",
+  "book_access_declined": "Request declined",
+  "book_access_accept_confirm": "Give {name} read access to the whole book “{book}”? {name} will see its {count} recipes, not only “{recipe}”."
 }
