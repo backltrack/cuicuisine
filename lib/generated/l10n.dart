@@ -3843,6 +3843,296 @@ class S {
       args: [name, book, count, recipe],
     );
   }
+
+  /// `Confidentialité`
+  String get privacy_title {
+    return Intl.message(
+      'Confidentialité',
+      name: 'privacy_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cuicuisine est une application de livres de recettes hébergée sur un serveur personnel. Cette page explique quelles données sont traitées, pourquoi, et comment exercer tes droits.`
+  String get privacy_intro {
+    return Intl.message(
+      'Cuicuisine est une application de livres de recettes hébergée sur un serveur personnel. Cette page explique quelles données sont traitées, pourquoi, et comment exercer tes droits.',
+      name: 'privacy_intro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Responsable du traitement`
+  String get privacy_controller_title {
+    return Intl.message(
+      'Responsable du traitement',
+      name: 'privacy_controller_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Le responsable du traitement est l'administrateur de ce serveur Cuicuisine. Contact : {email}`
+  String privacy_controller(Object email) {
+    return Intl.message(
+      'Le responsable du traitement est l\'administrateur de ce serveur Cuicuisine. Contact : $email',
+      name: 'privacy_controller',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `(adresse affichée une fois connecté au serveur)`
+  String get privacy_contact_unavailable {
+    return Intl.message(
+      '(adresse affichée une fois connecté au serveur)',
+      name: 'privacy_contact_unavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Données traitées`
+  String get privacy_data_title {
+    return Intl.message(
+      'Données traitées',
+      name: 'privacy_data_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).`
+  String get privacy_data {
+    return Intl.message(
+      'Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d\'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).',
+      name: 'privacy_data',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finalités et base légale`
+  String get privacy_purpose_title {
+    return Intl.message(
+      'Finalités et base légale',
+      name: 'privacy_purpose_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ces données servent uniquement à faire fonctionner le service : synchroniser tes recettes entre tes appareils, les partager avec les personnes que tu invites, vérifier ton email et récupérer ton mot de passe. Base légale : l'exécution du service que tu demandes en créant un compte (article 6.1.b du RGPD). Aucune publicité, aucun traceur, aucune revente.`
+  String get privacy_purpose {
+    return Intl.message(
+      'Ces données servent uniquement à faire fonctionner le service : synchroniser tes recettes entre tes appareils, les partager avec les personnes que tu invites, vérifier ton email et récupérer ton mot de passe. Base légale : l\'exécution du service que tu demandes en créant un compte (article 6.1.b du RGPD). Aucune publicité, aucun traceur, aucune revente.',
+      name: 'privacy_purpose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Destinataires`
+  String get privacy_recipients_title {
+    return Intl.message(
+      'Destinataires',
+      name: 'privacy_recipients_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Les personnes avec qui tu partages un livre, une liste ou un menu voient ce contenu. Les emails (code de vérification, mot de passe oublié) sont envoyés via Gmail (Google), qui agit comme sous-traitant et peut les traiter aux États-Unis, dans le cadre du Data Privacy Framework UE–États-Unis. Le serveur et ses sauvegardes sont hébergés en France.`
+  String get privacy_recipients {
+    return Intl.message(
+      'Les personnes avec qui tu partages un livre, une liste ou un menu voient ce contenu. Les emails (code de vérification, mot de passe oublié) sont envoyés via Gmail (Google), qui agit comme sous-traitant et peut les traiter aux États-Unis, dans le cadre du Data Privacy Framework UE–États-Unis. Le serveur et ses sauvegardes sont hébergés en France.',
+      name: 'privacy_recipients',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Durées de conservation`
+  String get privacy_retention_title {
+    return Intl.message(
+      'Durées de conservation',
+      name: 'privacy_retention_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compte et contenu : jusqu'à la suppression de ton compte.\nJournaux du serveur : 30 jours.\nCodes de vérification et de récupération : 15 minutes, effacés au plus tard après une heure.\nSauvegardes : les 15 dernières, les plus anciennes sont effacées.\nSession : déconnexion après 90 jours sans utilisation, et sur tes autres appareils quand tu changes ton mot de passe.`
+  String get privacy_retention {
+    return Intl.message(
+      'Compte et contenu : jusqu\'à la suppression de ton compte.\nJournaux du serveur : 30 jours.\nCodes de vérification et de récupération : 15 minutes, effacés au plus tard après une heure.\nSauvegardes : les 15 dernières, les plus anciennes sont effacées.\nSession : déconnexion après 90 jours sans utilisation, et sur tes autres appareils quand tu changes ton mot de passe.',
+      name: 'privacy_retention',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tes droits`
+  String get privacy_rights_title {
+    return Intl.message(
+      'Tes droits',
+      name: 'privacy_rights_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu peux à tout moment :\n• consulter et télécharger tes données (Compte → Télécharger mes données) ;\n• corriger ton nom (Compte) ;\n• supprimer ton compte et tes données (Compte → Supprimer mon compte). Les livres, listes et menus partagés que tu possèdes sont transmis à un autre membre ; ceux que personne d'autre n'utilise sont supprimés. Tes commentaires sont anonymisés.\nPour toute autre demande (rectification de l'email, opposition, limitation, question), écris au contact ci-dessus. Tu peux aussi adresser une réclamation à la CNIL (www.cnil.fr).`
+  String get privacy_rights {
+    return Intl.message(
+      'Tu peux à tout moment :\n• consulter et télécharger tes données (Compte → Télécharger mes données) ;\n• corriger ton nom (Compte) ;\n• supprimer ton compte et tes données (Compte → Supprimer mon compte). Les livres, listes et menus partagés que tu possèdes sont transmis à un autre membre ; ceux que personne d\'autre n\'utilise sont supprimés. Tes commentaires sont anonymisés.\nPour toute autre demande (rectification de l\'email, opposition, limitation, question), écris au contact ci-dessus. Tu peux aussi adresser une réclamation à la CNIL (www.cnil.fr).',
+      name: 'privacy_rights',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sécurité`
+  String get privacy_security_title {
+    return Intl.message(
+      'Sécurité',
+      name: 'privacy_security_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connexion chiffrée (HTTPS), email et mot de passe chiffrés en plus lors de la connexion, mots de passe hachés (bcrypt). Sur ton appareil, les données sont effacées à la déconnexion.`
+  String get privacy_security {
+    return Intl.message(
+      'Connexion chiffrée (HTTPS), email et mot de passe chiffrés en plus lors de la connexion, mots de passe hachés (bcrypt). Sur ton appareil, les données sont effacées à la déconnexion.',
+      name: 'privacy_security',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dernière mise à jour : 29 novembre 2026`
+  String get privacy_updated {
+    return Intl.message(
+      'Dernière mise à jour : 29 novembre 2026',
+      name: 'privacy_updated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `En créant un compte, tu acceptes que tes données soient traitées comme décrit dans la politique de confidentialité.`
+  String get privacy_registration_notice {
+    return Intl.message(
+      'En créant un compte, tu acceptes que tes données soient traitées comme décrit dans la politique de confidentialité.',
+      name: 'privacy_registration_notice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lire la politique de confidentialité`
+  String get privacy_read_policy {
+    return Intl.message(
+      'Lire la politique de confidentialité',
+      name: 'privacy_read_policy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Télécharger mes données`
+  String get account_export {
+    return Intl.message(
+      'Télécharger mes données',
+      name: 'account_export',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Données exportées`
+  String get account_export_done {
+    return Intl.message(
+      'Données exportées',
+      name: 'account_export_done',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `L'export a échoué, réessaie une fois connecté.`
+  String get account_export_failed {
+    return Intl.message(
+      'L\'export a échoué, réessaie une fois connecté.',
+      name: 'account_export_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vérifie ton email`
+  String get registration_code_title {
+    return Intl.message(
+      'Vérifie ton email',
+      name: 'registration_code_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code reçu par email`
+  String get registration_code_label {
+    return Intl.message(
+      'Code reçu par email',
+      name: 'registration_code_label',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Valider`
+  String get registration_code_button {
+    return Intl.message(
+      'Valider',
+      name: 'registration_code_button',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Un code de vérification a été envoyé à {email}`
+  String registration_code_sent(Object email) {
+    return Intl.message(
+      'Un code de vérification a été envoyé à $email',
+      name: 'registration_code_sent',
+      desc: '',
+      args: [email],
+    );
+  }
+
+  /// `Trop de codes demandés : attends une minute avant de réessayer.`
+  String get registration_code_too_many {
+    return Intl.message(
+      'Trop de codes demandés : attends une minute avant de réessayer.',
+      name: 'registration_code_too_many',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code invalide ou expiré.`
+  String get registration_code_invalid {
+    return Intl.message(
+      'Code invalide ou expiré.',
+      name: 'registration_code_invalid',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

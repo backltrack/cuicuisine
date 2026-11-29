@@ -11,6 +11,7 @@ import '../../widgets/core_widgets/alert_dialog.dart';
 import '../account/account_page.dart';
 import '../authentication/authentication_page.dart';
 import 'credits_page.dart';
+import 'privacy_page.dart';
 
 class GeneralSettingsPage extends StatefulWidget {
   static const String route = "/settings";
@@ -127,15 +128,6 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           ),
 
           // const Divider(),
-          // // Export
-          // ListTile(
-          //   title: Text(S.of(context).general_settings_export, style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
-          //   trailing: const FaIcon(FontAwesomeIcons.fileExport),
-          //   onTap: () async {
-          //     await exportAllAsJson();
-          //   }
-          // ),
-          // const Divider(),
           // // Synchronization
           // ListTile(
           //   title: Text(S.of(context).general_settings_synchronization, style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
@@ -146,6 +138,12 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           // ),
           const Spacer(),
           const Divider(),
+          // Privacy (GDPR information)
+          ListTile(
+            title: Text(S.of(context).privacy_title),
+            leading: const FaIcon(FontAwesomeIcons.shieldHalved),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage())),
+          ),
           // Credits
           ListTile(
             title: Text(S.of(context).general_settings_credits),

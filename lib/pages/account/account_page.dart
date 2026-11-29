@@ -11,6 +11,9 @@ import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/core_widgets/my_text_field.dart';
 import 'remove_account.dart';
+import '../settings/privacy_page.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 
 class AccountPage extends StatefulWidget {
   static const String route = '/account';
@@ -52,6 +55,23 @@ class _AccountPageState extends State<AccountPage> {
     setState(() {
       user = DatabaseMgr().localMgr.getUser();
     });
+  }
+
+  /// Zip with donnees.json and the recipe pictures, saved where the user chooses.
+  Future<void> _exportData() async {
+    final s = S.of(context);
+    final List<int>? bytes = await DatabaseMgr().remoteMgr.exportMyData();
+    if (bytes == null) {
+      ToastNotifier().showError(s.account_export_failed);
+      return;
+    }
+    final String date = DateTime.now().toIso8601String().substring(0, 10);
+    final String? path = await FilePicker.platform.saveFile(
+      dialogTitle: s.account_export,
+      fileName: 'cuicuisine-$date.zip',
+      bytes: Uint8List.fromList(bytes),
+    );
+    if (path != null || kIsWeb) ToastNotifier().showSuccess(s.account_export_done);
   }
 
   @override
@@ -103,6 +123,18 @@ class _AccountPageState extends State<AccountPage> {
           
 
           const Spacer(),
+          const Divider(),
+          // GDPR: access / portability
+          ListTile(
+            title: Text(S.of(context).account_export),
+            leading: const FaIcon(FontAwesomeIcons.fileExport),
+            onTap: _exportData,
+          ),
+          ListTile(
+            title: Text(S.of(context).privacy_title),
+            leading: const FaIcon(FontAwesomeIcons.shieldHalved),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPage())),
+          ),
           const Divider(),
           // remove account
           ListTile(

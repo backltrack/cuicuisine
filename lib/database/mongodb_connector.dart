@@ -380,12 +380,48 @@ class MongoConnector {
     return null;
   }
 
-  Future<AppUser?> registerWithEmail(String email, String password, String name, {Function(AppUser)? onSuccess, Function(String)? onFailure}) async {
+  /// Step 1 of the registration: sends a verification code to [email].
+  /// 'sent' | 'exists' | 'too_many', null when the server cannot be reached.
+  Future<String?> sendRegistrationCode(String email) async {
+    try {
+      final response = await http.post(Uri.parse("$server/register/send_code"),
+        headers: {'accept': 'application/json', 'Content-type': 'application/json'},
+        body: jsonEncode({'email': await RSAEncrypter.encryptData(email)}),
+      );
+      if (response.statusCode == 200) return jsonDecode(response.body)['status'] as String?;
+    } catch (e) {
+      _log.warning('sendRegistrationCode', e);
+    }
+    return null;
+  }
+
+  /// Contact of the data controller (privacy policy), null when unreachable.
+  Future<String?> getPrivacyContact() async {
+    try {
+      final response = await http.get(Uri.parse("$server/privacy"), headers: {'accept': 'application/json'})
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        final String email = jsonDecode(response.body)['contactEmail'] as String? ?? '';
+        return email.isEmpty ? null : email;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// GDPR export: zip with donnees.json and the recipe pictures.
+  Future<List<int>?> exportMyData() async {
+    final response = await _secureGetRequest('/users/me/export');
+    if (response != null && response.statusCode == 200) return response.bodyBytes;
+    return null;
+  }
+
+  /// Step 2: creates the account with the code received by email.
+  Future<AppUser?> registerWithEmail(String email, String password, String name, String code, {Function(AppUser)? onSuccess, Function(String)? onFailure}) async {
     String encPwd = await RSAEncrypter.encryptData(password);
     String encEmail = await RSAEncrypter.encryptData(email);
     
     try {
-      oauth2.Client? client = await OAuth2Connexion.createClientFromPassword(serverUri: server, email: encEmail, password: encPwd);
+      oauth2.Client? client = await OAuth2Connexion.createClientFromPassword(serverUri: server, email: encEmail, password: encPwd, code: code);
       if (client != null) {
         this.client = client;
 
@@ -399,17 +435,23 @@ class MongoConnector {
         }
         return user;
       }
+      onFailure?.call("error");
     }
     on IncorrectPasswordException catch(e) {
       _log.warning('error', e);
-      onFailure??("Incorrect password");
+      onFailure?.call("Incorrect password");
     }
     on EmailAlreadyExistsException catch(e) {
       _log.warning('error', e);
-      onFailure??("Email already exists");
+      onFailure?.call("Email already exists");
+    }
+    on InvalidVerificationCodeException catch(e) {
+      _log.warning('error', e);
+      onFailure?.call("Invalid verification code");
     }
     catch (e) {
       _log.warning('error', e);
+      onFailure?.call("error");
     }
     
     return null;
@@ -423,7 +465,12 @@ class MongoConnector {
     });
 
     if (response != null && response.statusCode == 200) {
-      return jsonDecode(utf8.decode(response.bodyBytes));
+      final bool changed = jsonDecode(utf8.decode(response.bodyBytes));
+      // the server refuses the tokens issued before a password change (other
+      // sessions are closed): log in again here with the new password
+      final String? email = DatabaseMgr().localMgr.getUser()?.email;
+      if (changed && email != null) await connectWithEmail(email, newPwd);
+      return changed;
     }
     return false;
   }

@@ -1,11 +1,9 @@
-TODO:
-- pop up issue in ingredient edition
-
-
 Backlog:
 - RGPD complient
 - research all book
 - random
+- calendrier des fruits et légumes: infographie par mois + recherche
+
 - speach to text
 - text to speach
 
@@ -13,7 +11,7 @@ Backlog:
 AI backlog:
 - consolidation des recettes: analyse d'un book par IA à la recherche d'incohérences sur les tags, les quantités d'ingrédients et les unités. Propose des fixes à dérouler et valider ou refuser.
 - pdf templates custom
-
+- connecteur PLOC et choix du meilleur vin (correspond au type de plat et le plus proche de son apogée, puis le plus ancien pour départager)
 
 
 

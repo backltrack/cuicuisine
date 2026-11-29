@@ -11,16 +11,6 @@ import '../generated/l10n.dart';
 import '../models/data_model.dart';
 import '../utilities/time_functions.dart';
 
-Future<void> exportAllAsJson() async {
-  final String? selectedDirectory = await FilePicker.platform
-      .getDirectoryPath();
-  if (selectedDirectory != null) {
-    // ignore: unused_local_variable
-    final File saveFile = File('$selectedDirectory/export.txt');
-    // await saveFile.writeAsString(data);
-  }
-}
-
 Future<void> exportRecipeToPdf({
   required Recipe recipe,
   required String bookName,
