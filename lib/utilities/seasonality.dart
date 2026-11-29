@@ -21,7 +21,8 @@ class Seasonality {
     for (final p in seasonalProduce) {
       // English plurals in -ies ("strawberries") become "strawberrie" once normalized
       final String? iesPlural = p.en.endsWith('y') ? '${p.en.substring(0, p.en.length - 1)}ies' : null;
-      for (final name in {p.fr, p.en, ?iesPlural}) {
+      // (no null-aware collection element: build_runner's analyzer is older than Flutter's)
+      for (final name in {p.fr, p.en, if (iesPlural != null) iesPlural}) {
         final n = RecipeImportParser.normalizeName(name);
         if (n.isNotEmpty) list.add((n.split(' '), p));
       }
