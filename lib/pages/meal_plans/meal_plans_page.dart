@@ -12,6 +12,8 @@ import '../../models/meal_plan_model.dart';
 import 'meal_plan_page.dart';
 import 'meal_plan_share_page.dart';
 import '../../widgets/core_widgets/empty_state.dart';
+import '../../widgets/core_widgets/profile_avatar.dart';
+import '../../widgets/core_widgets/action_sheet.dart';
 
 /// Name + period of a menu (full page, like the other name pages).
 /// Returns null when cancelled.
@@ -132,6 +134,21 @@ class _MealPlansPageState extends State<MealPlansPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => DatabaseMgr().synchronization.sync());
   }
 
+  /// "+": create a menu or join a shared one.
+  Future<void> _onAdd() async {
+    final s = S.of(context);
+    final String? choice = await showActionSheet<String>(context, actions: [
+      SheetAction('new', FontAwesomeIcons.plus, s.menu_new),
+      SheetAction('join', FontAwesomeIcons.link, s.menu_join),
+    ]);
+    if (!mounted) return;
+    if (choice == 'new') {
+      await _create();
+    } else if (choice == 'join') {
+      await showJoinMealPlanDialog(context);
+    }
+  }
+
   Future<void> _create() async {
     final navigator = Navigator.of(context);
     final result = await showMealPlanEditor(context);
@@ -149,18 +166,14 @@ class _MealPlansPageState extends State<MealPlansPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ProfileAvatarButton(),
         title: Text(s.menu_title),
-        actions: [
-          IconButton(
-            tooltip: s.menu_join,
-            icon: const FaIcon(FontAwesomeIcons.rightToBracket),
-            onPressed: () => showJoinMealPlanDialog(context),
-          ),
-        ],
       ),
       floatingActionButton: FloatingActionButton(
+        // unique tag: the tabs live in the same route (Hero tags must differ)
+        heroTag: 'fab_meal_plans',
         tooltip: s.menu_new,
-        onPressed: _create,
+        onPressed: _onAdd,
         child: const FaIcon(FontAwesomeIcons.plus),
       ),
       body: RefreshIndicator(

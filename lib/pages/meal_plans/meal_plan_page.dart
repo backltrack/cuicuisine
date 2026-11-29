@@ -22,7 +22,6 @@ import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/meal_plan_widgets/meal_plan_labels.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
-import '../recipes/recipe_page.dart';
 import 'meal_plan_share_page.dart';
 import 'meal_plans_page.dart';
 import 'recipe_picker_page.dart';
@@ -30,6 +29,7 @@ import '../../widgets/core_widgets/icon_menu_item.dart';
 import '../common/name_entry_page.dart';
 import '../../widgets/recipe_widgets/quantity_selector_widget.dart';
 import '../../widgets/recipe_widgets/recipe_avatar.dart';
+import '../../utilities/open_recipe.dart';
 
 class MealPlanPage extends StatefulWidget {
   final String planId;
@@ -124,21 +124,7 @@ class _MealPlanPageState extends State<MealPlanPage> {
     await _localMgr.upsertMeals(plan.id, [meal.copy()..dishes.removeWhere((d) => d.id == dish.id)]);
   }
 
-  /// The recipe page works on the "current book": switch to the recipe's book
-  /// while it is open, then come back.
-  Future<void> _openRecipe(PlannedDish dish) async {
-    final Recipe? recipe = _localMgr.getRecipe(dish.recipeId);
-    final Book? book = recipe != null ? _localMgr.findBookForRecipe(recipe.id) : null;
-    if (recipe == null || book == null) {
-      ToastNotifier().showWarning(S.of(context).deeplink_recipe_not_found);
-      return;
-    }
-    final String? previous = _localMgr.getCurrentBookId();
-    await _localMgr.saveCurrentBookId(book.id);
-    if (!mounted) return;
-    await Navigator.of(context).pushNamed("${RecipePage.route}/${recipe.id}", arguments: {'recipe': recipe});
-    if (previous != null) await _localMgr.saveCurrentBookId(previous);
-  }
+  Future<void> _openRecipe(PlannedDish dish) => openRecipeFromAnyBook(context, dish.recipeId);
 
   // ── Menu actions ───────────────────────────────────────────────────
 

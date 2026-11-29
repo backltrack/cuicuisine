@@ -47,6 +47,7 @@ import 'pages/recipes/recipe_time_edition_page.dart';
 import 'pages/settings/credits_page.dart';
 import 'pages/settings/synchronization_status_page.dart';
 import 'themes/themes.dart';
+import 'pages/main_shell.dart';
 
 void main() async {
   setupLogging();
@@ -202,7 +203,8 @@ class _CuicuisineState extends State<Cuicuisine> {
               OnboardingPage.route: (ctx) => const OnboardingPage(),
               ForgottenPasswordPage.route: (ctx) =>
                   const ForgottenPasswordPage(),
-              HomePage.route: (ctx) => HomePage(),
+              // the home route opens the main navigation (Recipes tab = HomePage)
+              HomePage.route: (ctx) => const MainShell(),
               GeneralSettingsPage.route: (ctx) => const GeneralSettingsPage(),
               SynchronizationStatusPage.route: (ctx) =>
                   const SynchronizationStatusPage(),

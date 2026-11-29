@@ -13,6 +13,8 @@ import 'shopping_list_share_page.dart';
 import '../../widgets/core_widgets/icon_menu_item.dart';
 import '../../widgets/core_widgets/empty_state.dart';
 import '../common/name_entry_page.dart';
+import '../../widgets/core_widgets/profile_avatar.dart';
+import '../../widgets/core_widgets/action_sheet.dart';
 
 /// "My lists" (personal list first) and "Shared with me".
 class ShoppingListsPage extends StatefulWidget {
@@ -44,6 +46,21 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
       icon: FontAwesomeIcons.listUl,
       initialName: initial,
     );
+  }
+
+  /// "+": create a list or join a shared one.
+  Future<void> _onAdd() async {
+    final s = S.of(context);
+    final String? choice = await showActionSheet<String>(context, actions: [
+      SheetAction('new', FontAwesomeIcons.plus, s.shopping_new_list),
+      SheetAction('join', FontAwesomeIcons.link, s.shopping_join),
+    ]);
+    if (!mounted) return;
+    if (choice == 'new') {
+      await _create();
+    } else if (choice == 'join') {
+      await showJoinShoppingListDialog(context);
+    }
   }
 
   Future<void> _create() async {
@@ -94,18 +111,14 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ProfileAvatarButton(),
         title: Text(s.shopping_title),
-        actions: [
-          IconButton(
-            tooltip: s.shopping_join,
-            icon: const FaIcon(FontAwesomeIcons.rightToBracket),
-            onPressed: () => showJoinShoppingListDialog(context),
-          ),
-        ],
       ),
       floatingActionButton: FloatingActionButton(
+        // unique tag: the tabs live in the same route (Hero tags must differ)
+        heroTag: 'fab_shopping_lists',
         tooltip: s.shopping_new_list,
-        onPressed: _create,
+        onPressed: _onAdd,
         child: const FaIcon(FontAwesomeIcons.plus),
       ),
       body: RefreshIndicator(

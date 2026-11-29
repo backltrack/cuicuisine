@@ -4133,6 +4133,256 @@ class S {
       args: [],
     );
   }
+
+  /// `Recettes`
+  String get nav_recipes {
+    return Intl.message(
+      'Recettes',
+      name: 'nav_recipes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Découvrir`
+  String get nav_discover {
+    return Intl.message(
+      'Découvrir',
+      name: 'nav_discover',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Menus`
+  String get nav_menus {
+    return Intl.message(
+      'Menus',
+      name: 'nav_menus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Courses`
+  String get nav_shopping {
+    return Intl.message(
+      'Courses',
+      name: 'nav_shopping',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Au hasard`
+  String get discover_random {
+    return Intl.message(
+      'Au hasard',
+      name: 'discover_random',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Une autre`
+  String get discover_random_another {
+    return Intl.message(
+      'Une autre',
+      name: 'discover_random_another',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De saison uniquement`
+  String get discover_random_seasonal_only {
+    return Intl.message(
+      'De saison uniquement',
+      name: 'discover_random_seasonal_only',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette dans tes livres.`
+  String get discover_no_recipe {
+    return Intl.message(
+      'Aucune recette dans tes livres.',
+      name: 'discover_no_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune recette de saison dans tes livres ce mois-ci.`
+  String get discover_no_seasonal_recipe {
+    return Intl.message(
+      'Aucune recette de saison dans tes livres ce mois-ci.',
+      name: 'discover_no_seasonal_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `De saison en {month}`
+  String discover_in_season(Object month) {
+    return Intl.message(
+      'De saison en $month',
+      name: 'discover_in_season',
+      desc: '',
+      args: [month],
+    );
+  }
+
+  /// `Recettes de saison`
+  String get discover_seasonal_recipes {
+    return Intl.message(
+      'Recettes de saison',
+      name: 'discover_seasonal_recipes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Avec : {produces}`
+  String discover_seasonal_with(Object produces) {
+    return Intl.message(
+      'Avec : $produces',
+      name: 'discover_seasonal_with',
+      desc: '',
+      args: [produces],
+    );
+  }
+
+  /// `Calendrier des fruits et légumes`
+  String get calendar_title {
+    return Intl.message(
+      'Calendrier des fruits et légumes',
+      name: 'calendar_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Voir le calendrier`
+  String get calendar_open {
+    return Intl.message(
+      'Voir le calendrier',
+      name: 'calendar_open',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fruits`
+  String get calendar_fruits {
+    return Intl.message(
+      'Fruits',
+      name: 'calendar_fruits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Légumes`
+  String get calendar_vegetables {
+    return Intl.message(
+      'Légumes',
+      name: 'calendar_vegetables',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chercher un fruit ou un légume`
+  String get calendar_search {
+    return Intl.message(
+      'Chercher un fruit ou un légume',
+      name: 'calendar_search',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Toute l'année`
+  String get calendar_all_year {
+    return Intl.message(
+      'Toute l\'année',
+      name: 'calendar_all_year',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucun fruit ni légume trouvé.`
+  String get calendar_no_result {
+    return Intl.message(
+      'Aucun fruit ni légume trouvé.',
+      name: 'calendar_no_result',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saisons indicatives pour la France métropolitaine.`
+  String get calendar_source {
+    return Intl.message(
+      'Saisons indicatives pour la France métropolitaine.',
+      name: 'calendar_source',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ce livre`
+  String get search_this_book {
+    return Intl.message(
+      'Ce livre',
+      name: 'search_this_book',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tous les livres`
+  String get search_all_books {
+    return Intl.message(
+      'Tous les livres',
+      name: 'search_all_books',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `En ligne`
+  String get profile_online {
+    return Intl.message(
+      'En ligne',
+      name: 'profile_online',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hors ligne`
+  String get profile_offline {
+    return Intl.message(
+      'Hors ligne',
+      name: 'profile_offline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mes livres`
+  String get drawer_my_books {
+    return Intl.message(
+      'Mes livres',
+      name: 'drawer_my_books',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

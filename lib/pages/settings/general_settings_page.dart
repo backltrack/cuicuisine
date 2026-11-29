@@ -12,6 +12,7 @@ import '../account/account_page.dart';
 import '../authentication/authentication_page.dart';
 import 'credits_page.dart';
 import 'privacy_page.dart';
+import '../../widgets/core_widgets/profile_avatar.dart';
 
 class GeneralSettingsPage extends StatefulWidget {
   static const String route = "/settings";
@@ -39,6 +40,23 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
       appBar: AppBar(title: Text(S.of(context).settings)),
       body: Column(
         children: [
+          // Profile and connection state (moved from the drawer header)
+          ListenableBuilder(
+            listenable: DatabaseMgr(),
+            builder: (context, _) {
+              final user = DatabaseMgr().localMgr.getUser();
+              return ListTile(
+                leading: const ProfileAvatar(radius: 22),
+                title: Text(user?.name ?? '', style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
+                subtitle: Text(
+                  '${user?.email ?? ''}\n${DatabaseMgr().isOnline ? S.of(context).profile_online : S.of(context).profile_offline}',
+                ),
+                isThreeLine: true,
+                onTap: () => Navigator.pushNamed(context, AccountPage.route),
+              );
+            },
+          ),
+          const Divider(),
           // Theme
           Container(
             padding: const EdgeInsets.all(12),

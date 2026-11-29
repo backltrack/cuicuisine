@@ -11,7 +11,6 @@ import 'package:diacritic/diacritic.dart';
 import '../models/data_model.dart';
 import '../models/recipe_filter.dart';
 import '../database/database_mgr.dart';
-import '../utilities/string_functions.dart';
 import '../utilities/toast_notifier.dart';
 import '../fonts/custom_icons.dart';
 import '../generated/l10n.dart';
@@ -19,13 +18,10 @@ import '../generated/l10n.dart';
 import 'books/book_join_page.dart';
 import 'books/book_name_page.dart';
 import 'books/book_settings_page.dart';
-import 'settings/general_settings_page.dart';
 import 'recipes/recipe_page.dart';
 import 'recipes/filter_page.dart';
 import 'recipes/recipe_import_page.dart';
-import 'shopping/shopping_lists_page.dart';
 import 'shopping/shopping_list_share_page.dart';
-import 'meal_plans/meal_plans_page.dart';
 import 'meal_plans/meal_plan_share_page.dart';
 import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
@@ -42,8 +38,9 @@ import '../widgets/recipe_widgets/book_picker_popup.dart';
 import '../widgets/recipe_widgets/recipe_panel_widget.dart';
 import '../utilities/breakpoints.dart';
 import '../utilities/logger.dart';
-import '../themes/colors.dart';
 import '../widgets/core_widgets/empty_state.dart';
+import '../widgets/core_widgets/neutral_style.dart';
+import '../widgets/core_widgets/profile_avatar.dart';
 
 final _log = Logger('HomePage');
 
@@ -76,6 +73,8 @@ class _HomePageState extends State<HomePage> {
 
   // research variable
   String _research = "";
+  // search scope: current book (default) or all the user's books
+  bool _searchAllBooks = false;
 
   // popup menu position and selection
   Offset _tapPosition = const Offset(0, 0);
@@ -108,6 +107,34 @@ class _HomePageState extends State<HomePage> {
 
   void _onFilterChanged() {
     if (mounted) setState(() {});
+  }
+
+  /// Search in all the user's books, grouped by book. Only the text search
+  /// applies here (tags and filters belong to one book). Opening a recipe of
+  /// another book switches to that book, as a shared recipe link does.
+  Widget _allBooksResults(BuildContext context) {
+    final localMgr = DatabaseMgr().localMgr;
+    final List<Book> userBooks = localMgr.getUserBooks()
+      ..sort((a, b) => removeDiacritics(a.name.toLowerCase()).compareTo(removeDiacritics(b.name.toLowerCase())));
+    final List<Widget> rows = [];
+    for (final book in userBooks) {
+      final matches = localMgr.getRecipesFromBook(book.id).where(_matchesSearch).toList();
+      if (matches.isEmpty) continue;
+      _sortMethod.sort(matches);
+      rows.add(Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text('${book.name} (${matches.length})', style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
+      ));
+      rows.addAll(matches.map((recipe) => RecipeListTile(
+            key: ValueKey('all_${recipe.id}'),
+            recipe: recipe,
+            onTap: () => _openRecipeFromDeepLink(recipe.id),
+          )));
+    }
+    if (rows.isEmpty) {
+      return EmptyState(message: S.of(context).no_recipe, icon: FontAwesomeIcons.magnifyingGlass);
+    }
+    return ListView(padding: const EdgeInsets.only(bottom: 80), children: rows);
   }
 
   bool _matchesSearch(Recipe recipe) =>
@@ -478,9 +505,10 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: SearchAppBar(
-        myTitle: selectedBook != null
-            ? selectedBook!.name
-            : S.of(context).title,
+        // profile (settings) on the left, as on every tab
+        leading: const ProfileAvatarButton(),
+        // on phones the book name opens the book list (drawer)
+        titleWidget: _bookTitle(context, isWide),
         onSearchChanged: (String val) {
           setState(() {
             _research = val;
@@ -614,6 +642,8 @@ class _HomePageState extends State<HomePage> {
               !DatabaseMgr().isCompatible)
           ? null
           : FloatingActionButton(
+              // unique tag: the tabs live in the same route (Hero tags must differ)
+              heroTag: 'fab_home_add',
               onPressed: _addRecipe,
               child: const FaIcon(FontAwesomeIcons.plus),
             ),
@@ -666,9 +696,30 @@ class _HomePageState extends State<HomePage> {
             onSortChanged: (m) => setState(() => _sortMethod = m),
             onOpenFilters: _openFilters,
           ),
+        if (selectedBook != null && _research.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+            child: Row(
+              children: [
+                NeutralChoiceChip(
+                  label: S.of(context).search_this_book,
+                  selected: !_searchAllBooks,
+                  onSelected: (_) => setState(() => _searchAllBooks = false),
+                ),
+                const SizedBox(width: 6),
+                NeutralChoiceChip(
+                  label: S.of(context).search_all_books,
+                  selected: _searchAllBooks,
+                  onSelected: (_) => setState(() => _searchAllBooks = true),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: selectedBook == null
               ? EmptyState(message: S.of(context).book_choice, icon: FontAwesomeIcons.book)
+              : _searchAllBooks && _research.isNotEmpty
+              ? _allBooksResults(context)
               : RefreshIndicator(
                   onRefresh: refreshData,
                   child: Builder(
@@ -842,6 +893,30 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// "Mon livre ▾": opens the book list. Plain title on wide screens (books are
+  /// always shown in the side panel).
+  Widget _bookTitle(BuildContext context, bool isWide) {
+    final String title = selectedBook?.name ?? S.of(context).title;
+    if (isWide) return Text(title);
+    final Color? color = ThemeMgr.getTheme(context)!.appBarTheme.titleTextStyle?.color;
+    return Builder(
+      builder: (context) => InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => Scaffold.of(context).openDrawer(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+              Icon(Icons.arrow_drop_down, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Drawer homepageDrawer(AppUser? appUser) {
     if (appUser == null) return const Drawer();
     return Drawer(child: _sidebarContent(appUser, isWide: false));
@@ -860,39 +935,17 @@ class _HomePageState extends State<HomePage> {
         Stack(
           fit: StackFit.loose,
           children: [
-            UserAccountsDrawerHeader(
-              decoration: BoxDecoration(
-                color: ThemeMgr.getTheme(context)!.appBarTheme.backgroundColor,
-              ),
-              accountName: Text(
-                appUser.name,
-                style: ThemeMgr.getTheme(context)!.appBarTheme.titleTextStyle,
-              ),
-              accountEmail: Text(
-                appUser.email,
-                style: ThemeMgr.getTheme(
-                  context,
-                )!.appBarTheme.titleTextStyle!.copyWith(fontSize: 13),
-              ),
-              currentAccountPicture: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CircleAvatar(child: Text(getInitials(appUser.name))),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      width: 12.0,
-                      height: 12.0,
-                      decoration: BoxDecoration(
-                        color: DatabaseMgr().isOnline
-                            ? StatusColors.success
-                            : StatusColors.error,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
+            // the drawer is the book list: profile and settings are in the
+            // app bar avatar of every tab
+            SafeArea(
+              bottom: false,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 20, 56, 12),
+                child: Text(
+                  S.of(context).drawer_my_books,
+                  style: ThemeMgr.getTheme(context)!.textTheme.displayLarge,
+                ),
               ),
             ),
             if (defaultTargetPlatform == TargetPlatform.linux ||
@@ -1024,34 +1077,6 @@ class _HomePageState extends State<HomePage> {
           const Spacer(),
         ],
 
-        const Divider(),
-        ListTile(
-          title: Text(S.of(context).shopping_title),
-          leading: const FaIcon(FontAwesomeIcons.cartShopping),
-          onTap: () {
-            if (!isWide) Navigator.pop(context);
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ShoppingListsPage()),
-            );
-          },
-        ),
-        ListTile(
-          title: Text(S.of(context).menu_title),
-          leading: const FaIcon(FontAwesomeIcons.utensils),
-          onTap: () {
-            if (!isWide) Navigator.pop(context);
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MealPlansPage()),
-            );
-          },
-        ),
-        ListTile(
-          title: Text(S.of(context).settings),
-          leading: const FaIcon(FontAwesomeIcons.gear),
-          onTap: () {
-            Navigator.of(context).pushNamed(GeneralSettingsPage.route);
-          },
-        ),
       ],
     );
   }
