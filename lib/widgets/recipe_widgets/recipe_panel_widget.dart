@@ -11,6 +11,8 @@ import 'recipe_ingredients_widget.dart';
 import 'recipe_steps_widget.dart';
 import 'recipe_tags_widget.dart';
 import 'recipe_time_widget.dart';
+import '../cellar_widgets/wine_tile.dart';
+import '../../utilities/wine_pairing.dart';
 
 // Inline read-only recipe view for the ultra-wide (≥ 1200px) third column.
 // Shows recipe content without navigation or edit controls.
@@ -75,6 +77,9 @@ class RecipePanelWidget extends StatelessWidget {
 
             // Steps
             RecipeStepsWidget(steps: recipe!.steps),
+
+            // Wines of the user's cellar
+            WineSuggestions(wines: WinePairing.forRecipe(recipe!)),
 
             const SizedBox(height: 96),
           ],

@@ -30,6 +30,8 @@ import '../common/name_entry_page.dart';
 import '../../widgets/recipe_widgets/quantity_selector_widget.dart';
 import '../../widgets/recipe_widgets/recipe_avatar.dart';
 import '../../utilities/open_recipe.dart';
+import '../../widgets/cellar_widgets/wine_tile.dart';
+import '../../utilities/wine_pairing.dart';
 
 class MealPlanPage extends StatefulWidget {
   final String planId;
@@ -409,6 +411,11 @@ class _MealPlanPageState extends State<MealPlanPage> {
             ),
             for (final dish in dishes) _dishTile(context, plan, meal, dish, canWrite),
           ],
+          // wines of the user's cellar for the main dishes (nothing when none matches)
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: WineSuggestions(wines: WinePairing.forMeal(meal), dense: true),
+          ),
           if (canWrite)
             Padding(
               padding: const EdgeInsets.only(left: 8),

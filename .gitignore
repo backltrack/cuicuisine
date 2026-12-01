@@ -84,3 +84,9 @@ app.*.map.json
 */generated/
 *.g.dart
 
+
+# personal PLOC cellar exports (personal data, never commit)
+ploc/
+
+# downloaded datasets (X-Wines...): rebuilt into assets by tools/, never committed
+tools/data/

@@ -134,3 +134,21 @@ class StatusColors {
   static const Color link = Color(0xff42a5f5); // links in recipe steps
 }
 
+/// Color of a wine (PLOC color names), for the bottle icon.
+class WineColors {
+  WineColors._();
+
+  static const Map<String, Color> _colors = {
+    'rouge': Color(0xff8e1b2c),
+    'blanc': Color(0xffd9c77a),
+    'rose': Color(0xffe88fa3),
+    'effervescent': Color(0xffe6d9a3),
+    'liquoreux': Color(0xffd59a2c),
+    'mute': Color(0xff7b3f1d),
+    'orange': Color(0xffe08a3c),
+  };
+
+  /// [normalizedColor]: lowercase, without accents ("rose", "mute").
+  static Color of(String normalizedColor) => _colors[normalizedColor] ?? const Color(0xff9e9e9e);
+}
+

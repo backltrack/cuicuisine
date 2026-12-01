@@ -16,6 +16,7 @@ import '../models/update_model.dart';
 import '../models/sync_model.dart';
 import '../models/shopping_model.dart';
 import '../models/meal_plan_model.dart';
+import '../models/cellar_model.dart';
 import '../utilities/logger.dart';
 import './database_mgr.dart';
 import 'file_storage.dart';
@@ -36,6 +37,7 @@ class HiveConnector {
   late Box<dynamic> _webImagesBox;
   late Box<ShoppingList> _shoppingListBox;
   late Box<MealPlan> _mealPlanBox;
+  late Box<Cellar> _cellarBox;
   FileStorage fileStorage = FileStorage();
 
   HiveConnector();
@@ -80,7 +82,9 @@ class HiveConnector {
       ..registerAdapter(MealPlanAdapter())
       ..registerAdapter(MealPlanUpdateAdapter())
       ..registerAdapter(PlannedMealsUpsertAdapter())
-      ..registerAdapter(PlannedMealsDeleteAdapter());
+      ..registerAdapter(PlannedMealsDeleteAdapter())
+      ..registerAdapter(CellarWineAdapter())
+      ..registerAdapter(CellarAdapter());
 
     _settingBox = await Hive.openBox('settings');
     _serverBox = await Hive.openBox('server');
@@ -94,6 +98,7 @@ class HiveConnector {
     _webImagesBox = await Hive.openBox('webImages');
     _shoppingListBox = await Hive.openBox('shoppingLists');
     _mealPlanBox = await Hive.openBox('mealPlans');
+    _cellarBox = await Hive.openBox('cellar');
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -113,6 +118,7 @@ class HiveConnector {
     await _webImagesBox.clear();
     await _shoppingListBox.clear();
     await _mealPlanBox.clear();
+    await _cellarBox.clear();
 
     if (_queueBox.isEmpty) {
       await _queueBox.add(OperationQueue());
@@ -1580,6 +1586,16 @@ class HiveConnector {
       object: PlannedMealsDelete(planId: planId, mealIds: [...mealIds]),
     );
   }
+
+  // WINE CELLAR (read-only copy of the PLOC cellar) //
+
+  ValueListenable<Box<Cellar>> cellarListenable() => _cellarBox.listenable();
+
+  Cellar? getCellar() => _cellarBox.get('cellar');
+
+  Future<void> saveCellar(Cellar cellar) => _cellarBox.put('cellar', cellar);
+
+  Future<void> clearCellar() => _cellarBox.clear();
 
   // QUEUE //
 

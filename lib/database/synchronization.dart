@@ -170,6 +170,7 @@ class Synchronization {
     // after the push: the server already has our pending shopping operations
     await _remoteMgr.syncShoppingLists();
     await _remoteMgr.syncMealPlans();
+    await _remoteMgr.syncCellar();
 
     final counts = await _remoteMgr.getAccessRequestCounts();
     if (counts != null) DatabaseMgr().accessRequestCounts = counts;

@@ -18,6 +18,7 @@ import 'oauth2.dart';
 import '../models/data_model.dart';
 import '../models/shopping_model.dart';
 import '../models/meal_plan_model.dart';
+import '../models/cellar_model.dart';
 import '../generated/l10n.dart';
 import '../utilities/recipe_import_parser.dart';
 
@@ -745,6 +746,48 @@ class MongoConnector {
   Future<bool> answerAccessRequest(String requestId, bool accept) async {
     final response = await _securePostJsonRequest('/books/access_requests/answer', {'requestId': requestId, 'accept': accept});
     return response != null && response.statusCode == 200 && bool.parse(response.body);
+  }
+
+  // ── Wine cellar (private, read-only copy of the PLOC cellar) ────
+
+  /// Replaces the cellar on the server, then locally. Online only.
+  Future<bool> importCellar(List<CellarWine> wines) async {
+    final response = await _securePostJsonRequest('/cellar/import', {'wines': wines.map((w) => w.toJson()).toList()});
+    if (response == null || response.statusCode != 200) return false;
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    await DatabaseMgr().localMgr.saveCellar(Cellar(
+      importDate: DateTime.parse(data['importDate']),
+      wines: wines.where((w) => w.stock > 0).toList(),
+    ));
+    return true;
+  }
+
+  Future<bool> deleteCellar() async {
+    final response = await _secureDeleteRequest('/cellar', {});
+    if (response == null || response.statusCode != 200) return false;
+    await DatabaseMgr().localMgr.clearCellar();
+    return true;
+  }
+
+  /// Fetches the cellar when it was imported from another device.
+  Future<void> syncCellar() async {
+    final info = await _secureGetRequest('/cellar/info');
+    if (info == null || info.statusCode != 200) return;
+    final String? serverDate = jsonDecode(utf8.decode(info.bodyBytes))['importDate'] as String?;
+    final localMgr = DatabaseMgr().localMgr;
+    if (serverDate == null) {
+      if (localMgr.getCellar() != null) await localMgr.clearCellar(); // deleted elsewhere
+      return;
+    }
+    final DateTime? localDate = localMgr.getCellar()?.importDate;
+    if (localDate != null && !DateTime.parse(serverDate).isAfter(_asUtc(localDate))) return;
+    final response = await _secureGetRequest('/cellar');
+    if (response == null || response.statusCode != 200) return;
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    await localMgr.saveCellar(Cellar(
+      importDate: DateTime.parse(data['importDate']),
+      wines: (data['wines'] as List).map((w) => CellarWine.fromJson(w)).toList(),
+    ));
   }
 
   /// Asks the server to fetch a recipe page and extract its schema.org Recipe.

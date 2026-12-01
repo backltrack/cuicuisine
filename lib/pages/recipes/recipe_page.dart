@@ -27,6 +27,8 @@ import '../../widgets/recipe_widgets/recipe_time_widget.dart';
 import 'recipe_name_page.dart';
 import '../../utilities/logger.dart';
 import '../../themes/colors.dart';
+import '../../widgets/cellar_widgets/wine_tile.dart';
+import '../../utilities/wine_pairing.dart';
 
 final _log = Logger('RecipePage');
 
@@ -503,6 +505,8 @@ class _RecipePageState extends State<RecipePage> {
                       });
                     },
                   ),
+                  // wines of the user's PLOC cellar (nothing when none matches)
+                  if (!isEditMode) WineSuggestions(wines: WinePairing.forRecipe(recipe)),
                   Transform(
                     transform: Matrix4.translationValues(0, -12, 0),
                     child: RecipeCommentsWidget(

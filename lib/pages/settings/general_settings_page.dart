@@ -13,6 +13,7 @@ import '../authentication/authentication_page.dart';
 import 'credits_page.dart';
 import 'privacy_page.dart';
 import '../../widgets/core_widgets/profile_avatar.dart';
+import 'cellar_page.dart';
 
 class GeneralSettingsPage extends StatefulWidget {
   static const String route = "/settings";
@@ -156,6 +157,12 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           // ),
           const Spacer(),
           const Divider(),
+          // Wine cellar (read-only copy of PLOC)
+          ListTile(
+            title: Text(S.of(context).cellar_title),
+            leading: const FaIcon(FontAwesomeIcons.wineBottle),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CellarPage())),
+          ),
           // Privacy (GDPR information)
           ListTile(
             title: Text(S.of(context).privacy_title),

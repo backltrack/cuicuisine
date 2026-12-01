@@ -48,6 +48,7 @@ import 'pages/settings/credits_page.dart';
 import 'pages/settings/synchronization_status_page.dart';
 import 'themes/themes.dart';
 import 'pages/main_shell.dart';
+import 'utilities/wine_pairing_model.dart';
 
 void main() async {
   setupLogging();
@@ -67,6 +68,8 @@ void main() async {
   }
 
   await DatabaseMgr().initialize();
+  // wine pairing data (small assets): suggestions are off until loaded
+  await WinePairingModel.load();
 
   runApp(const Cuicuisine());
 }
