@@ -1,3 +1,4 @@
+import '../../widgets/core_widgets/section_card.dart';
 import 'package:cuicuisine/models/update_model.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -103,10 +104,13 @@ class _RecipeTimeEditionPageState extends State<RecipeTimeEditionPage> {
         appBar: AppBar(title: Text(S.of(context).recipe_edition_time_title)),
         body: Column(
           children: [
-            RecipeTimeWidget(
-              preparationTime: _preparationTime,
-              waitingTime: _waitingTime,
-              cookingTime: _cookingTime,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(SectionCard.spacing, SectionCard.spacing, SectionCard.spacing, 0),
+              child: RecipeTimeWidget(
+                preparationTime: _preparationTime,
+                waitingTime: _waitingTime,
+                cookingTime: _cookingTime,
+              ),
             ),
 
             const SizedBox(height: 12),

@@ -1,3 +1,4 @@
+import '../../widgets/core_widgets/section_card.dart';
 import 'package:cuicuisine/models/update_model.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
@@ -202,14 +203,17 @@ class _RecipeTagEditionPageState extends State<RecipeTagEditionPage> {
       ),
       body: Column(
         children: [
-          RecipeTagsWidget(
-            tags: _selectedTags,
-            isEditable: true,
-            onRemove: (Tag val) {
-              setState(() {
-                _selectedTags.remove(val);
-              });
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(SectionCard.spacing, SectionCard.spacing, SectionCard.spacing, 0),
+            child: RecipeTagsWidget(
+              tags: _selectedTags,
+              isEditable: true,
+              onRemove: (Tag val) {
+                setState(() {
+                  _selectedTags.remove(val);
+                });
+              },
+            ),
           ),
 
           const SizedBox(height: 12),

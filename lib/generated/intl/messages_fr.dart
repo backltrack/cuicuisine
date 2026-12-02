@@ -140,6 +140,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Données exportées"),
         "account_export_failed": MessageLookupByLibrary.simpleMessage(
             "L\'export a échoué, réessaie une fois connecté."),
+        "account_export_in_progress": MessageLookupByLibrary.simpleMessage(
+            "Préparation de l\'archive avec toutes les photos, ça peut prendre une minute…"),
         "account_name_label": MessageLookupByLibrary.simpleMessage("Nom"),
         "add_book": MessageLookupByLibrary.simpleMessage("Ajoute un livre !"),
         "add_button": MessageLookupByLibrary.simpleMessage("Ajouter"),
@@ -337,6 +339,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Recettes de saison"),
         "discover_seasonal_with": m10,
         "drawer_my_books": MessageLookupByLibrary.simpleMessage("Mes livres"),
+        "edit": MessageLookupByLibrary.simpleMessage("Modifier"),
         "error_name_empty":
             MessageLookupByLibrary.simpleMessage("Le nom est vide"),
         "existing_user":
@@ -848,6 +851,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "time_widget_preparation":
             MessageLookupByLibrary.simpleMessage("Préparation"),
         "time_widget_text": MessageLookupByLibrary.simpleMessage("Temps"),
+        "time_widget_total": MessageLookupByLibrary.simpleMessage("Total"),
         "time_widget_waiting": MessageLookupByLibrary.simpleMessage("Attente"),
         "title": MessageLookupByLibrary.simpleMessage("Cuicuisine"),
         "understood": MessageLookupByLibrary.simpleMessage("J\'ai compris"),

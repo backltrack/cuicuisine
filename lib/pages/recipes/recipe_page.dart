@@ -19,18 +19,15 @@ import '../../widgets/recipe_widgets/recipe_popup_menu.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import '../../widgets/recipe_widgets/book_picker_popup.dart';
 import '../../widgets/recipe_widgets/recipe_comments_widget.dart';
-import '../../widgets/recipe_widgets/widget_selection_overlay_widget.dart';
+import '../../widgets/core_widgets/section_card.dart';
 import '../../widgets/recipe_widgets/recipe_ingredients_widget.dart';
 import '../../widgets/recipe_widgets/recipe_steps_widget.dart';
 import '../../widgets/recipe_widgets/recipe_tags_widget.dart';
 import '../../widgets/recipe_widgets/recipe_time_widget.dart';
 import 'recipe_name_page.dart';
-import '../../utilities/logger.dart';
 import '../../themes/colors.dart';
 import '../../widgets/cellar_widgets/wine_tile.dart';
 import '../../utilities/wine_pairing.dart';
-
-final _log = Logger('RecipePage');
 
 class RecipePage extends StatefulWidget {
   static const route = "/home/recipe";
@@ -280,286 +277,176 @@ class _RecipePageState extends State<RecipePage> {
                 },
               )
             : null,
-        body: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: Column(
-                children: [
-                  Stack(
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool wide = constraints.maxWidth >= _twoColumnsWidth;
+            final ingredients = RecipeIngredientsWidget(
+              ingredients: recipe.recipeIngredients,
+              defaultQuantity: recipe.quantity,
+              quantityType: recipe.quantityType,
+              onEdit: isEditMode
+                  ? () => _openEdition("ingredients", {
+                        "id": recipe.id,
+                        "ingredients": recipe.recipeIngredients,
+                        "quantity": recipe.quantity,
+                        "quantityType": recipe.quantityType,
+                      })
+                  : null,
+            );
+            final steps = RecipeStepsWidget(
+              steps: recipe.steps,
+              onEdit: isEditMode
+                  ? () => _openEdition("steps", {"recipeId": recipe.id, "steps": recipe.steps})
+                  : null,
+            );
+            // wines of the user's PLOC cellar (nothing when none matches)
+            final Widget wines = isEditMode
+                ? const SizedBox.shrink()
+                : WineSuggestions(wines: WinePairing.forRecipe(recipe));
+
+            return SingleChildScrollView(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: wide ? 1200 : 900),
+                  child: Column(
                     children: [
-                      WidgetSelectionOverlay(
-                        widget: MyImageSlideshow(
-                          recipeId: recipe.id,
-                          onTap: canOpenImagePopup
-                              ? (image) {
-                                  showImagePopup(
-                                    context: context,
-                                    image: image,
-                                  );
-                                }
-                              : null,
-                        ),
-                        editModeController: isEditMode,
-                        opacity: ThemeMgr.isDarkTheme(context) ? 0.7 : 0.6,
-                        borderRadius: 0,
-                        margin: 0,
-                        onTap: () {
-                          Navigator.pushNamed(
-                            context,
-                            "${RecipePage.route}/${recipe.id}/edition/images",
-                            arguments: {"recipe": recipe},
-                          ).then((value) async {
-                            // reload local recipe
-                            Recipe? tmp = DatabaseMgr().localMgr.getRecipe(
-                              recipe.id,
-                            );
-                            if (tmp != null) {
-                              setState(() {
-                                recipe = tmp;
-                              });
-                            }
-                          });
-                        },
-                      ),
-                      Visibility(
-                        visible: !isEditMode,
-                        child: Positioned(
-                          top: 4,
-                          right: 4,
-                          child: IconButton(
-                            onPressed: () async {
-                              //set favorite in database
-                              DatabaseMgr().localMgr.toggleFavorite(recipe.id);
-                              AppUser? newAppUser = DatabaseMgr().localMgr
-                                  .getUser();
-
-                              if (newAppUser != null &&
-                                  newAppUser.favoriteRecipes.contains(
-                                    recipe.id,
-                                  )) {
-                                setState(() {
-                                  isFav = true;
-                                });
-                              } else {
-                                setState(() {
-                                  isFav = false;
-                                });
-                              }
-
-                              // make refresh recipes
-                              updateRecipes = "reloadRecipes";
-                            },
-                            // same star as the recipe list: outline when not favorite
-                            icon: FaIcon(
-                              isFav
-                                  ? FontAwesomeIcons.solidStar
-                                  : FontAwesomeIcons.star,
-                              size: 21,
-                              color: isFav
-                                  ? StatusColors.favorite
-                                  : ThemeMgr.getTheme(context)!.iconTheme.color,
+                      _header(context, isFav: isFav),
+                      const SizedBox(height: SectionCard.spacing),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: SectionCard.spacing),
+                        child: Column(
+                          children: [
+                            RecipeTimeWidget(
+                              preparationTime: recipe.preparationTime,
+                              waitingTime: recipe.waitingTime,
+                              cookingTime: recipe.cookingTime,
+                              onEdit: isEditMode
+                                  ? () => _openEdition("time", {
+                                        "id": recipe.id,
+                                        "preparation": recipe.preparationTime,
+                                        "waiting": recipe.waitingTime,
+                                        "cooking": recipe.cookingTime,
+                                      })
+                                  : null,
                             ),
-                          ),
+                            RecipeTagsWidget(
+                              key: ValueKey('tags_${recipe.id}'),
+                              tags: DatabaseMgr().localMgr.getRecipeTags(recipe.id),
+                              onEdit: isEditMode
+                                  ? () => _openEdition("tags", {
+                                        "currentTags": DatabaseMgr().localMgr.getRecipeTags(recipe.id),
+                                        "id": recipe.id,
+                                      })
+                                  : null,
+                            ),
+                            // wide screen: ingredients (and wines) beside the steps
+                            if (wide)
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(flex: 2, child: Column(children: [ingredients, wines])),
+                                  const SizedBox(width: SectionCard.spacing),
+                                  Expanded(flex: 3, child: steps),
+                                ],
+                              )
+                            else ...[
+                              ingredients,
+                              steps,
+                              wines,
+                            ],
+                            RecipeCommentsWidget(
+                              recipeId: recipe.id,
+                              comments: recipe.comments,
+                              userAccess: userAccess,
+                              onUpdate: () async {
+                                updateRecipes = "reloadRecipes";
+                                _reloadRecipe();
+                              },
+                              onRemove: (int index) async {
+                                DatabaseMgr().localMgr.updateRecipe(
+                                  recipe.id,
+                                  RecipeUpdate(
+                                    id: recipe.id,
+                                    comments: List.from(recipe.comments)..removeAt(index),
+                                  ),
+                                );
+                                updateRecipes = "reloadRecipes";
+                                _reloadRecipe();
+                              },
+                            ),
+                          ],
                         ),
                       ),
+                      const SizedBox(height: 96),
                     ],
                   ),
-                  WidgetSelectionOverlay(
-                    widget: RecipeTimeWidget(
-                      preparationTime: recipe.preparationTime,
-                      waitingTime: recipe.waitingTime,
-                      cookingTime: recipe.cookingTime,
-                    ),
-                    editModeController: isEditMode,
-                    opacity: ThemeMgr.isDarkTheme(context) ? 0.7 : 0.6,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        "${RecipePage.route}/${recipe.id}/edition/time",
-                        arguments: {
-                          "id": recipe.id,
-                          "preparation": recipe.preparationTime,
-                          "waiting": recipe.waitingTime,
-                          "cooking": recipe.cookingTime,
-                        },
-                      ).then((value) async {
-                        if (value != null && value == 'update') {
-                          // make refresh recipes
-                          updateRecipes = "reloadRecipes";
-
-                          // reload local recipe
-                          Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                            recipe.id,
-                          );
-                          if (tmpRecipe != null) {
-                            setState(() {
-                              recipe = tmpRecipe;
-                            });
-                          }
-                        }
-                      });
-                    },
-                  ),
-                  WidgetSelectionOverlay(
-                    widget: RecipeTagsWidget(
-                      key: UniqueKey(),
-                      tags: DatabaseMgr().localMgr.getRecipeTags(recipe.id),
-                    ),
-                    editModeController: isEditMode,
-                    opacity: ThemeMgr.isDarkTheme(context) ? 0.7 : 0.6,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        "${RecipePage.route}/${recipe.id}/edition/tags",
-                        arguments: {
-                          "currentTags": DatabaseMgr().localMgr.getRecipeTags(
-                            recipe.id,
-                          ),
-                          "id": recipe.id,
-                        },
-                      ).then((value) async {
-                        if (value != null && value == 'update') {
-                          // make refresh recipes
-                          updateRecipes = "reloadRecipes";
-
-                          // reload local recipe
-                          Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                            recipe.id,
-                          );
-                          if (tmpRecipe != null) {
-                            setState(() {
-                              recipe = tmpRecipe;
-                            });
-                          }
-                        }
-                      });
-                    },
-                  ),
-                  WidgetSelectionOverlay(
-                    widget: RecipeIngredientsWidget(
-                      ingredients: recipe.recipeIngredients,
-                      defaultQuantity: recipe.quantity,
-                      quantityType: recipe.quantityType,
-                    ),
-                    editModeController: isEditMode,
-                    opacity: ThemeMgr.isDarkTheme(context) ? 0.7 : 0.6,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        "${RecipePage.route}/${recipe.id}/edition/ingredients",
-                        arguments: {
-                          "id": recipe.id,
-                          "ingredients": recipe.recipeIngredients,
-                          "quantity": recipe.quantity,
-                          "quantityType": recipe.quantityType,
-                        },
-                      ).then((value) async {
-                        if (value != null && value == 'update') {
-                          // make refresh recipes
-                          updateRecipes = "reloadRecipes";
-
-                          // reload local recipe
-                          Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                            recipe.id,
-                          );
-                          if (tmpRecipe != null) {
-                            setState(() {
-                              recipe = tmpRecipe;
-                              _log.fine(
-                                "recipe updated: qty=${recipe.quantity} type=${recipe.quantityType}",
-                              );
-                            });
-                          }
-                        }
-                      });
-                    },
-                  ),
-                  WidgetSelectionOverlay(
-                    widget: RecipeStepsWidget(steps: recipe.steps),
-                    editModeController: isEditMode,
-                    opacity: ThemeMgr.isDarkTheme(context) ? 0.7 : 0.6,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        "${RecipePage.route}/${recipe.id}/edition/steps",
-                        arguments: {
-                          "recipeId": recipe.id,
-                          "steps": recipe.steps,
-                        },
-                      ).then((value) async {
-                        if (value != null && value == 'update') {
-                          // make refresh recipes
-                          updateRecipes = "reloadRecipes";
-
-                          // reload local recipe
-                          Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                            recipe.id,
-                          );
-                          if (tmpRecipe != null) {
-                            setState(() {
-                              recipe = tmpRecipe;
-                            });
-                          }
-                        }
-                      });
-                    },
-                  ),
-                  // wines of the user's PLOC cellar (nothing when none matches)
-                  if (!isEditMode) WineSuggestions(wines: WinePairing.forRecipe(recipe)),
-                  Transform(
-                    transform: Matrix4.translationValues(0, -12, 0),
-                    child: RecipeCommentsWidget(
-                      recipeId: recipe.id,
-                      comments: recipe.comments,
-                      userAccess: userAccess,
-                      onUpdate: () async {
-                        // make refresh recipes
-                        updateRecipes = "reloadRecipes";
-
-                        // reload local recipe
-                        Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                          recipe.id,
-                        );
-                        if (tmpRecipe != null) {
-                          setState(() {
-                            recipe = tmpRecipe;
-                          });
-                        }
-                      },
-                      onRemove: (int index) async {
-                        DatabaseMgr().localMgr.updateRecipe(
-                          recipe.id,
-                          RecipeUpdate(
-                            id: recipe.id,
-                            comments: List.from(recipe.comments)
-                              ..removeAt(index),
-                          ),
-                        );
-
-                        // make refresh recipes
-                        updateRecipes = "reloadRecipes";
-
-                        // reload local recipe
-                        Recipe? tmpRecipe = DatabaseMgr().localMgr.getRecipe(
-                          recipe.id,
-                        );
-                        if (tmpRecipe != null) {
-                          setState(() {
-                            recipe = tmpRecipe;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 96),
-                ],
+                ),
               ),
-            ),
-          ), // closes ConstrainedBox
-        ), // closes Center
+            );
+          },
+        ),
       ),
+    );
+  }
+
+  /// Two columns (ingredients | steps) from this width.
+  static const double _twoColumnsWidth = 840;
+
+  void _reloadRecipe() {
+    final Recipe? tmp = DatabaseMgr().localMgr.getRecipe(recipe.id);
+    if (tmp != null && mounted) setState(() => recipe = tmp);
+  }
+
+  /// Opens an edition page of the recipe ("time", "tags", "ingredients"...)
+  /// and reloads the recipe when it was updated.
+  void _openEdition(String part, Map<String, dynamic> arguments) {
+    Navigator.pushNamed(context, "${RecipePage.route}/${recipe.id}/edition/$part", arguments: arguments).then((value) {
+      if (value == 'update') {
+        updateRecipes = "reloadRecipes";
+        _reloadRecipe();
+      }
+    });
+  }
+
+  /// Pictures, with the favorite star (view) or an edit button (edit mode).
+  Widget _header(BuildContext context, {required bool isFav}) {
+    return Stack(
+      children: [
+        MyImageSlideshow(
+          recipeId: recipe.id,
+          onTap: canOpenImagePopup && !isEditMode ? (image) => showImagePopup(context: context, image: image) : null,
+        ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: isEditMode
+              ? IconButton.filledTonal(
+                  tooltip: S.of(context).edit,
+                  icon: const FaIcon(FontAwesomeIcons.images, size: 18),
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      "${RecipePage.route}/${recipe.id}/edition/images",
+                      arguments: {"recipe": recipe},
+                    ).then((_) => _reloadRecipe());
+                  },
+                )
+              : IconButton(
+                  onPressed: () {
+                    DatabaseMgr().localMgr.toggleFavorite(recipe.id);
+                    setState(() {});
+                    // make refresh recipes
+                    updateRecipes = "reloadRecipes";
+                  },
+                  // same star as the recipe list: outline when not favorite
+                  icon: FaIcon(
+                    isFav ? FontAwesomeIcons.solidStar : FontAwesomeIcons.star,
+                    size: 21,
+                    color: isFav ? StatusColors.favorite : ThemeMgr.getTheme(context)!.iconTheme.color,
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }

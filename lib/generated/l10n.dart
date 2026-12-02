@@ -433,6 +433,16 @@ class S {
     );
   }
 
+  /// `Total`
+  String get time_widget_total {
+    return Intl.message(
+      'Total',
+      name: 'time_widget_total',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Préparation`
   String get time_widget_preparation {
     return Intl.message(
@@ -808,6 +818,16 @@ class S {
     return Intl.message(
       'Accords mets-vins',
       name: 'credits_wine_pairing_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier`
+  String get edit {
+    return Intl.message(
+      'Modifier',
+      name: 'edit',
       desc: '',
       args: [],
     );
@@ -4059,6 +4079,16 @@ class S {
     return Intl.message(
       'Télécharger mes données',
       name: 'account_export',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Préparation de l'archive avec toutes les photos, ça peut prendre une minute…`
+  String get account_export_in_progress {
+    return Intl.message(
+      'Préparation de l\'archive avec toutes les photos, ça peut prendre une minute…',
+      name: 'account_export_in_progress',
       desc: '',
       args: [],
     );

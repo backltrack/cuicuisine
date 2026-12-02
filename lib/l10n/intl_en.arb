@@ -47,6 +47,7 @@
   "account_name_label": "Name",
 
   "time_widget_text": "Time",
+  "time_widget_total": "Total",
   "time_widget_preparation": "Preparation",
   "time_widget_waiting": "Waiting",
   "time_widget_cooking": "Cooking",
@@ -92,6 +93,7 @@
   "credits_developed_by": "Developed by",
   "credits_plugins_title": "Open-source packages used",
   "credits_wine_pairing_title": "Food and wine pairing",
+  "edit": "Edit",
 
   "synchronization_status_title": "Synchronization status",
   "synchronization_status_up_to_date": "Up to date",
@@ -449,6 +451,7 @@
   "privacy_registration_notice": "By creating an account, you agree that your data is processed as described in the privacy policy.",
   "privacy_read_policy": "Read the privacy policy",
   "account_export": "Download my data",
+  "account_export_in_progress": "Preparing the archive with all the pictures, it may take a minute…",
   "account_export_done": "Data exported",
   "account_export_failed": "The export failed, try again once connected.",
   "registration_code_title": "Check your email",

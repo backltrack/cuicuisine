@@ -139,6 +139,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Data exported"),
         "account_export_failed": MessageLookupByLibrary.simpleMessage(
             "The export failed, try again once connected."),
+        "account_export_in_progress": MessageLookupByLibrary.simpleMessage(
+            "Preparing the archive with all the pictures, it may take a minute…"),
         "account_name_label": MessageLookupByLibrary.simpleMessage("Name"),
         "add_book": MessageLookupByLibrary.simpleMessage("Add a book!"),
         "add_button": MessageLookupByLibrary.simpleMessage("Add"),
@@ -327,6 +329,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Seasonal recipes"),
         "discover_seasonal_with": m10,
         "drawer_my_books": MessageLookupByLibrary.simpleMessage("My books"),
+        "edit": MessageLookupByLibrary.simpleMessage("Edit"),
         "error_name_empty":
             MessageLookupByLibrary.simpleMessage("The name is empty"),
         "existing_user":
@@ -812,6 +815,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "time_widget_preparation":
             MessageLookupByLibrary.simpleMessage("Preparation"),
         "time_widget_text": MessageLookupByLibrary.simpleMessage("Time"),
+        "time_widget_total": MessageLookupByLibrary.simpleMessage("Total"),
         "time_widget_waiting": MessageLookupByLibrary.simpleMessage("Waiting"),
         "title": MessageLookupByLibrary.simpleMessage("Cookcorico"),
         "understood": MessageLookupByLibrary.simpleMessage("Understood"),

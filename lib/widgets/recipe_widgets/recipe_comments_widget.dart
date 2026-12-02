@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../database/database_mgr.dart';
 import '../../generated/l10n.dart';
-import '../../themes/theme_mgr.dart';
+import '../../widgets/core_widgets/section_card.dart';
 import '../../widgets/core_widgets/alert_dialog.dart';
 import '../../widgets/core_widgets/my_text_field.dart';
 import '../../widgets/recipe_widgets/comment_bubble_widget.dart';
@@ -41,19 +41,16 @@ class _RecipeCommentsWidgetState extends State<RecipeCommentsWidget> {
         ? widget.comments.length
         : 1;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: ThemeMgr.getTheme(context)!.cardColor.withValues(alpha: 0.5),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(12),
-          bottomRight: Radius.circular(12),
-        ),
-      ),
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+    // nothing to read and no right to write: no empty block
+    if (widget.comments.isEmpty && widget.userAccess.index <= AccessLevel.read.index) return const SizedBox.shrink();
+
+    return SectionCard(
+      title: widget.comments.isEmpty
+          ? S.of(context).comment_widget_title
+          : '${S.of(context).comment_widget_title} · ${widget.comments.length}',
+      icon: FontAwesomeIcons.comments,
       child: Column(
         children: [
-          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: Column(
