@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import '../../models/data_model.dart';
-import '../../themes/theme_mgr.dart';
+import '../../widgets/core_widgets/section_card.dart';
 import '../../utilities/string_functions.dart';
 import '../../widgets/core_widgets/tag_item.dart';
 import 'package:reorderables/reorderables.dart';
@@ -12,7 +11,8 @@ class RecipeTagsWidget extends StatefulWidget {
   final List<Tag> tags;
   final bool isEditable;
   final Function(Tag)? onRemove;
-  const RecipeTagsWidget({super.key, required this.tags, this.isEditable=false, this.onRemove});
+  final VoidCallback? onEdit;
+  const RecipeTagsWidget({super.key, required this.tags, this.isEditable=false, this.onRemove, this.onEdit});
 
   @override
   State<RecipeTagsWidget> createState() => _RecipeTagsWidgetState();
@@ -26,14 +26,20 @@ class _RecipeTagsWidgetState extends State<RecipeTagsWidget> {
     super.initState();
 
     _currentTags = widget.tags;
-    setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(covariant RecipeTagsWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // tags changed outside (edition page, another recipe)
+    if (oldWidget.tags != widget.tags) _currentTags = widget.tags;
   }
 
   @override
   Widget build(BuildContext context) {
 
     List<Widget> tagWidgetsList = List<Widget>.generate(_currentTags.length, (int index) => Container(
-        key: UniqueKey(),
+        key: ValueKey(_currentTags[index].id),
         margin: EdgeInsets.only(right: 4),
         child:TagItem(
           title: "#${_currentTags[index].name}",
@@ -43,14 +49,8 @@ class _RecipeTagsWidgetState extends State<RecipeTagsWidget> {
         )
     ));
 
-    return Container(
-      decoration: BoxDecoration(
-          color: ThemeMgr.getTheme(context)!.cardColor,
-          borderRadius: BorderRadius.circular(12)
-      ),
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12),
-      margin: EdgeInsets.only(left: 8, top: 8, right: 8),
+    return SectionCard(
+      onEdit: widget.onEdit,
       child: widget.isEditable && _currentTags.isNotEmpty ?
         ReorderableRow(
           children: tagWidgetsList,

@@ -1,5 +1,6 @@
 import '../models/data_model.dart';
 import '../models/seasonal_produce.dart';
+import 'keyword_matcher.dart';
 import 'recipe_import_parser.dart';
 
 /// Links recipe ingredients to the seasonal fruits and vegetables calendar.
@@ -12,42 +13,20 @@ class Seasonality {
     'confit', 'confite', 'muscade', 'coco', 'poudre', 'sirop', 'confiture',
   };
 
-  static List<(List<String>, Produce)>? _keywords;
-
-  /// Normalized names (FR + EN) as word lists, longest first.
-  static List<(List<String>, Produce)> get _sortedKeywords {
-    if (_keywords != null) return _keywords!;
-    final list = <(List<String>, Produce)>[];
-    for (final p in seasonalProduce) {
+  static final KeywordMatcher<Produce> _matcher = KeywordMatcher([
+    for (final p in seasonalProduce) ...[
+      (p.fr, p),
+      (p.en, p),
       // English plurals in -ies ("strawberries") become "strawberrie" once normalized
-      final String? iesPlural = p.en.endsWith('y') ? '${p.en.substring(0, p.en.length - 1)}ies' : null;
-      // (no null-aware collection element: build_runner's analyzer is older than Flutter's)
-      for (final name in {p.fr, p.en, if (iesPlural != null) iesPlural}) {
-        final n = RecipeImportParser.normalizeName(name);
-        if (n.isNotEmpty) list.add((n.split(' '), p));
-      }
-    }
-    list.sort((a, b) => b.$1.length.compareTo(a.$1.length));
-    return _keywords = list;
-  }
+      if (p.en.endsWith('y')) ('${p.en.substring(0, p.en.length - 1)}ies', p),
+    ],
+  ]);
 
   /// The fruit or vegetable an ingredient is made of, if any.
   static Produce? produceOf(String ingredientName) {
-    final List<String> words = RecipeImportParser.normalizeName(ingredientName).split(' ');
-    if (words.any(_excludedWords.contains)) return null;
-    for (final (keyword, produce) in _sortedKeywords) {
-      for (int i = 0; i + keyword.length <= words.length; i++) {
-        bool match = true;
-        for (int j = 0; j < keyword.length; j++) {
-          if (words[i + j] != keyword[j]) {
-            match = false;
-            break;
-          }
-        }
-        if (match) return produce;
-      }
-    }
-    return null;
+    final String normalized = RecipeImportParser.normalizeName(ingredientName);
+    if (normalized.split(' ').any(_excludedWords.contains)) return null;
+    return _matcher.matchNormalized(normalized);
   }
 
   /// Seasonal fruits and vegetables of a recipe (year-round ones are ignored).

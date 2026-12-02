@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cuicuisine/models/data_model.dart';
 import 'package:cuicuisine/pages/account/update_password.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +28,7 @@ class AccountPage extends StatefulWidget {
 
 class _AccountPageState extends State<AccountPage> {
   AppUser? user = DatabaseMgr().localMgr.getUser();
+  bool _exporting = false;
 
   Future<void> _editName(BuildContext context) async {
     final TextEditingController nameEditingController = TextEditingController(text: user!.name);
@@ -58,20 +61,38 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   /// Zip with donnees.json and the recipe pictures, saved where the user chooses.
+  /// Desktop: the "save as" dialog first (where to save), then the download
+  /// and the file is written. Mobile / web: the download first, the system
+  /// then saves the bytes (it needs them to open its dialog).
   Future<void> _exportData() async {
     final s = S.of(context);
-    final List<int>? bytes = await DatabaseMgr().remoteMgr.exportMyData();
-    if (bytes == null) {
+    if (_exporting) return;
+    final bool desktop = !kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS);
+    final String fileName = 'cuicuisine-${DateTime.now().toIso8601String().substring(0, 10)}.zip';
+    try {
+      String? path;
+      if (desktop) {
+        path = await FilePicker.platform.saveFile(dialogTitle: s.account_export, fileName: fileName);
+        if (path == null) return; // cancelled
+      }
+      setState(() => _exporting = true);
+      final List<int>? bytes = await DatabaseMgr().remoteMgr.exportMyData();
+      if (bytes == null) {
+        ToastNotifier().showError(s.account_export_failed);
+        return;
+      }
+      if (desktop) {
+        await File(path!).writeAsBytes(bytes, flush: true);
+      } else {
+        path = await FilePicker.platform.saveFile(dialogTitle: s.account_export, fileName: fileName, bytes: Uint8List.fromList(bytes));
+        if (path == null && !kIsWeb) return; // cancelled
+      }
+      ToastNotifier().showSuccess(path == null ? s.account_export_done : '${s.account_export_done} : $path');
+    } catch (e) {
       ToastNotifier().showError(s.account_export_failed);
-      return;
+    } finally {
+      if (mounted) setState(() => _exporting = false);
     }
-    final String date = DateTime.now().toIso8601String().substring(0, 10);
-    final String? path = await FilePicker.platform.saveFile(
-      dialogTitle: s.account_export,
-      fileName: 'cuicuisine-$date.zip',
-      bytes: Uint8List.fromList(bytes),
-    );
-    if (path != null || kIsWeb) ToastNotifier().showSuccess(s.account_export_done);
   }
 
   @override
@@ -128,7 +149,10 @@ class _AccountPageState extends State<AccountPage> {
           ListTile(
             title: Text(S.of(context).account_export),
             leading: const FaIcon(FontAwesomeIcons.fileExport),
-            onTap: _exportData,
+            // the zip of all the pictures can take a while
+            subtitle: _exporting ? Text(S.of(context).account_export_in_progress) : null,
+            trailing: _exporting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+            onTap: _exporting ? null : _exportData,
           ),
           ListTile(
             title: Text(S.of(context).privacy_title),

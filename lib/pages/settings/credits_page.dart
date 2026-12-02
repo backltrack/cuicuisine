@@ -11,6 +11,8 @@ class CreditsPage extends StatelessWidget {
   static const String _licenseUrl = 'https://www.gnu.org/licenses/gpl-3.0.html';
   static const String _githubUrl = 'https://github.com/backltrack';
   static const String _fontAwesomeUrl = 'https://fontawesome.com/license/free';
+  static const String _xWinesUrl = 'https://github.com/rogerioxavier/X-Wines';
+  static const String _openFoodFactsUrl = 'https://world.openfoodfacts.org/data';
 
   static const List<String> _plugins = [
     "app_links",
@@ -143,6 +145,30 @@ class CreditsPage extends StatelessWidget {
               icon: FontAwesomeIcons.fontAwesome,
               title: "Icons by Font Awesome (CC BY 4.0)",
               url: _fontAwesomeUrl,
+            ),
+
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Row(
+                children: [
+                  Text(S.of(context).credits_wine_pairing_title, style: ThemeMgr.getTheme(context)!.textTheme.displayMedium),
+                  const SizedBox(width: 8),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+            ),
+            _linkTile(
+              context,
+              icon: FontAwesomeIcons.wineGlass,
+              title: "X-Wines dataset, de Azambuja et al. 2023 (CC0)",
+              url: _xWinesUrl,
+            ),
+            _linkTile(
+              context,
+              icon: FontAwesomeIcons.carrot,
+              title: "Open Food Facts ingredients taxonomy (ODbL)",
+              url: _openFoodFactsUrl,
             ),
             const SizedBox(height: 24),
           ],

@@ -1,6 +1,7 @@
 import '../database/database_mgr.dart';
 import '../models/data_model.dart';
 import '../models/default_aisles.dart';
+import 'keyword_matcher.dart';
 import 'recipe_import_parser.dart';
 
 /// Aisle of an ingredient for the current user: their own choice first,
@@ -47,40 +48,11 @@ class AisleResolver {
 
   // ── Built-in dictionary ─────────────────────────────────────────────
 
-  static List<(List<String>, String)>? _keywords;
-
-  /// Normalized keywords as word lists, longest first.
-  static List<(List<String>, String)> get _sortedKeywords {
-    if (_keywords != null) return _keywords!;
-    final list = <(List<String>, String)>[];
-    defaultAisleKeywords.forEach((key, words) {
-      for (final w in words) {
-        final normalized = RecipeImportParser.normalizeName(w);
-        if (normalized.isNotEmpty) list.add((normalized.split(' '), key));
-      }
-    });
-    list.sort((a, b) {
-      final byWords = b.$1.length.compareTo(a.$1.length);
-      return byWords != 0 ? byWords : b.$1.join(' ').length.compareTo(a.$1.join(' ').length);
-    });
-    return _keywords = list;
-  }
+  static final KeywordMatcher<String> _matcher = KeywordMatcher([
+    for (final entry in defaultAisleKeywords.entries)
+      for (final keyword in entry.value) (keyword, entry.key),
+  ]);
 
   /// Default aisle key of an already normalized ingredient name, or null.
-  static String? defaultAisleKeyFor(String normalizedName) {
-    final List<String> words = normalizedName.split(' ');
-    for (final (keyword, key) in _sortedKeywords) {
-      for (int i = 0; i + keyword.length <= words.length; i++) {
-        bool match = true;
-        for (int j = 0; j < keyword.length; j++) {
-          if (words[i + j] != keyword[j]) {
-            match = false;
-            break;
-          }
-        }
-        if (match) return key;
-      }
-    }
-    return null;
-  }
+  static String? defaultAisleKeyFor(String normalizedName) => _matcher.matchNormalized(normalizedName);
 }

@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -9,16 +12,20 @@ import 'package:flutter_alarm_clock/flutter_alarm_clock.dart';
 
 import '../../models/data_model.dart';
 import '../../themes/colors.dart';
+import '../core_widgets/section_card.dart';
 
 class RecipeStepsWidget extends StatefulWidget {
   final List<RecipeStep> steps;
-  const RecipeStepsWidget({super.key, required this.steps});
+  final VoidCallback? onEdit;
+  const RecipeStepsWidget({super.key, required this.steps, this.onEdit});
 
   @override
   _RecipeStepsWidgetState createState() => _RecipeStepsWidgetState();
 }
 
 class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
+  static final bool _timerAvailable = !kIsWeb && Platform.isAndroid;
+
   double _textSize = 16;
 
   final List<QuillController> controllers = [];
@@ -46,56 +53,24 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
       ));
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: ThemeMgr.getTheme(context)!.cardColor,
-        borderRadius: BorderRadius.circular(12)
-      ),
-      // width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(left: 8, top: 8, right: 8),
+    return SectionCard(
+      title: S.of(context).steps_widget_title,
+      icon: FontAwesomeIcons.listOl,
+      onEdit: widget.onEdit,
+      actions: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: const FaIcon(FontAwesomeIcons.magnifyingGlassMinus, size: 18),
+          onPressed: () => setState(() => _textSize = _textSize > 12 ? _textSize - 2.0 : _textSize),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: const FaIcon(FontAwesomeIcons.magnifyingGlassPlus, size: 18),
+          onPressed: () => setState(() => _textSize = _textSize < 24 ? _textSize + 2.0 : _textSize),
+        ),
+      ],
       child: Column(
         children: [
-          // title and zoom buttons
-          Stack(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: Center(
-                  child:Text(
-                    S.of(context).steps_widget_title,
-                    style: ThemeMgr.getTheme(context)!.textTheme.displayMedium,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: -12,
-                right: 0,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const FaIcon(FontAwesomeIcons.magnifyingGlassMinus),
-                      onPressed: () {
-                        setState(() {
-                          _textSize = _textSize > 12 ? _textSize - 2.0 : _textSize;
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: const FaIcon(FontAwesomeIcons.magnifyingGlassPlus),
-                      onPressed: () {
-                        setState(() {
-                          _textSize = _textSize < 24 ? _textSize + 2.0 : _textSize;
-                        });
-                      },
-                    )
-                  ],
-                )
-              )
-            ],
-          ),
-
-          const SizedBox(height: 12),
           // generate steps
           SizedBox(
             width: double.infinity,
@@ -111,7 +86,8 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                             "${S.of(context).steps_widget_step} ${index+1}",
                             style: ThemeMgr.getTheme(context)!.textTheme.displaySmall
                         ),
-                        if (widget.steps[index].time > 0)
+                        // the timer opens the Android clock app: the plugin only exists there
+                        if (widget.steps[index].time > 0 && _timerAvailable)
                           IconButton(
                             onPressed: () {
                               FlutterAlarmClock.createTimer(length: widget.steps[index].time * 60);
@@ -158,7 +134,7 @@ class _RecipeStepsWidgetState extends State<RecipeStepsWidget> {
                       ),
                     ),
 
-                    const SizedBox(height: 24)
+                    if (index < widget.steps.length - 1) const SizedBox(height: 20)
                   ],
                 );
               })

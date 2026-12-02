@@ -11,6 +11,9 @@ import 'recipe_ingredients_widget.dart';
 import 'recipe_steps_widget.dart';
 import 'recipe_tags_widget.dart';
 import 'recipe_time_widget.dart';
+import '../cellar_widgets/wine_tile.dart';
+import '../core_widgets/section_card.dart';
+import '../../utilities/wine_pairing.dart';
 
 // Inline read-only recipe view for the ultra-wide (≥ 1200px) third column.
 // Shows recipe content without navigation or edit controls.
@@ -43,38 +46,50 @@ class RecipePanelWidget extends StatelessWidget {
               recipeId: recipe!.id,
               onTap: (image) {
                 showImagePopup(context: context, image: image);
-              }
+              },
             ),
 
             // Recipe name
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Text(recipe!.name, style: theme.textTheme.displayLarge),
             ),
 
-            // Time
-            RecipeTimeWidget(
-              preparationTime: recipe!.preparationTime,
-              waitingTime: recipe!.waitingTime,
-              cookingTime: recipe!.cookingTime,
-            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SectionCard.spacing,
+              ),
+              child: Column(
+                children: [
+                  // Time
+                  RecipeTimeWidget(
+                    preparationTime: recipe!.preparationTime,
+                    waitingTime: recipe!.waitingTime,
+                    cookingTime: recipe!.cookingTime,
+                  ),
 
-            // Tags
-            RecipeTagsWidget(
-              key: ValueKey('tags_${recipe!.id}'),
-              tags: DatabaseMgr().localMgr.getRecipeTags(recipe!.id),
-            ),
+                  // Tags
+                  RecipeTagsWidget(
+                    key: ValueKey('tags_${recipe!.id}'),
+                    tags: DatabaseMgr().localMgr.getRecipeTags(recipe!.id),
+                  ),
 
-            // Ingredients
-            RecipeIngredientsWidget(
-              key: ValueKey('ingredients_${recipe!.id}'),
-              ingredients: recipe!.recipeIngredients,
-              defaultQuantity: recipe!.quantity,
-              quantityType: recipe!.quantityType,
-            ),
+                  // Ingredients
+                  RecipeIngredientsWidget(
+                    key: ValueKey('ingredients_${recipe!.id}'),
+                    ingredients: recipe!.recipeIngredients,
+                    defaultQuantity: recipe!.quantity,
+                    quantityType: recipe!.quantityType,
+                  ),
 
-            // Steps
-            RecipeStepsWidget(steps: recipe!.steps),
+                  // Steps
+                  RecipeStepsWidget(steps: recipe!.steps),
+
+                  // Wines of the user's cellar
+                  WineSuggestions(wines: WinePairing.forRecipe(recipe!)),
+                ],
+              ),
+            ),
 
             const SizedBox(height: 96),
           ],

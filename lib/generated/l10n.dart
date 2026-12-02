@@ -433,6 +433,16 @@ class S {
     );
   }
 
+  /// `Total`
+  String get time_widget_total {
+    return Intl.message(
+      'Total',
+      name: 'time_widget_total',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Préparation`
   String get time_widget_preparation {
     return Intl.message(
@@ -798,6 +808,26 @@ class S {
     return Intl.message(
       'Bibliothèques open-source utilisées',
       name: 'credits_plugins_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accords mets-vins`
+  String get credits_wine_pairing_title {
+    return Intl.message(
+      'Accords mets-vins',
+      name: 'credits_wine_pairing_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Modifier`
+  String get edit {
+    return Intl.message(
+      'Modifier',
+      name: 'edit',
       desc: '',
       args: [],
     );
@@ -3904,10 +3934,10 @@ class S {
     );
   }
 
-  /// `Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).`
+  /// `Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d'accès.\nCave à vin (si tu l'importes) : copie en lecture seule des vins en stock de ta cave PLOC (nom, millésime, couleur, appellation, apogée, emplacement). Ni producteurs, ni achats, ni dégustations.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).`
   String get privacy_data {
     return Intl.message(
-      'Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d\'accès.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).',
+      'Compte : nom, adresse email, mot de passe (stocké haché, jamais en clair).\nContenu : livres, recettes, photos, commentaires, tags et ingrédients, favoris, listes de courses, menus, rayons et demandes d\'accès.\nCave à vin (si tu l\'importes) : copie en lecture seule des vins en stock de ta cave PLOC (nom, millésime, couleur, appellation, apogée, emplacement). Ni producteurs, ni achats, ni dégustations.\nTechnique : journaux du serveur (dont adresse IP et date des requêtes).',
       name: 'privacy_data',
       desc: '',
       args: [],
@@ -4014,10 +4044,10 @@ class S {
     );
   }
 
-  /// `Dernière mise à jour : 29 novembre 2026`
+  /// `Dernière mise à jour : 1er décembre 2026`
   String get privacy_updated {
     return Intl.message(
-      'Dernière mise à jour : 29 novembre 2026',
+      'Dernière mise à jour : 1er décembre 2026',
       name: 'privacy_updated',
       desc: '',
       args: [],
@@ -4049,6 +4079,16 @@ class S {
     return Intl.message(
       'Télécharger mes données',
       name: 'account_export',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Préparation de l'archive avec toutes les photos, ça peut prendre une minute…`
+  String get account_export_in_progress {
+    return Intl.message(
+      'Préparation de l\'archive avec toutes les photos, ça peut prendre une minute…',
+      name: 'account_export_in_progress',
       desc: '',
       args: [],
     );
@@ -4379,6 +4419,171 @@ class S {
     return Intl.message(
       'Mes livres',
       name: 'drawer_my_books',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ma cave à vin`
+  String get cellar_title {
+    return Intl.message(
+      'Ma cave à vin',
+      name: 'cellar_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copie de ta cave PLOC, en lecture seule : PLOC reste la référence. Seuls les vins en stock et leurs emplacements sont importés.`
+  String get cellar_description {
+    return Intl.message(
+      'Copie de ta cave PLOC, en lecture seule : PLOC reste la référence. Seuls les vins en stock et leurs emplacements sont importés.',
+      name: 'cellar_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exporte ta cave depuis PLOC au format CSV, puis choisis Vins.csv et, pour les emplacements, Caves.csv.`
+  String get cellar_how_to {
+    return Intl.message(
+      'Exporte ta cave depuis PLOC au format CSV, puis choisis Vins.csv et, pour les emplacements, Caves.csv.',
+      name: 'cellar_how_to',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importer depuis PLOC`
+  String get cellar_import {
+    return Intl.message(
+      'Importer depuis PLOC',
+      name: 'cellar_import',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importée le {date}`
+  String cellar_imported_on(Object date) {
+    return Intl.message(
+      'Importée le $date',
+      name: 'cellar_imported_on',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `{count, plural, =0{Aucun vin en stock} =1{1 vin en stock} other{{count} vins en stock}}`
+  String cellar_wines_count(num count) {
+    return Intl.plural(
+      count,
+      zero: 'Aucun vin en stock',
+      one: '1 vin en stock',
+      other: '$count vins en stock',
+      name: 'cellar_wines_count',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Aucune cave importée.`
+  String get cellar_empty {
+    return Intl.message(
+      'Aucune cave importée.',
+      name: 'cellar_empty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remplacer ta cave par les {count} vins en stock de cet export ?`
+  String cellar_import_confirm(Object count) {
+    return Intl.message(
+      'Remplacer ta cave par les $count vins en stock de cet export ?',
+      name: 'cellar_import_confirm',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Remplacer`
+  String get cellar_import_replace {
+    return Intl.message(
+      'Remplacer',
+      name: 'cellar_import_replace',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 vin importé} other{{count} vins importés}}`
+  String cellar_import_done(num count) {
+    return Intl.plural(
+      count,
+      one: '1 vin importé',
+      other: '$count vins importés',
+      name: 'cellar_import_done',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Choisis le fichier Vins.csv exporté par PLOC.`
+  String get cellar_import_no_wines_file {
+    return Intl.message(
+      'Choisis le fichier Vins.csv exporté par PLOC.',
+      name: 'cellar_import_no_wines_file',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `L'import a échoué, réessaie une fois connecté.`
+  String get cellar_import_failed {
+    return Intl.message(
+      'L\'import a échoué, réessaie une fois connecté.',
+      name: 'cellar_import_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer ma cave`
+  String get cellar_delete {
+    return Intl.message(
+      'Supprimer ma cave',
+      name: 'cellar_delete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Supprimer la copie de ta cave dans Cuicuisine ? Ta cave PLOC n'est pas touchée.`
+  String get cellar_delete_confirm {
+    return Intl.message(
+      'Supprimer la copie de ta cave dans Cuicuisine ? Ta cave PLOC n\'est pas touchée.',
+      name: 'cellar_delete_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apogée {range}`
+  String cellar_apogee(Object range) {
+    return Intl.message(
+      'Apogée $range',
+      name: 'cellar_apogee',
+      desc: '',
+      args: [range],
+    );
+  }
+
+  /// `Vins de ta cave`
+  String get cellar_suggestions {
+    return Intl.message(
+      'Vins de ta cave',
+      name: 'cellar_suggestions',
       desc: '',
       args: [],
     );

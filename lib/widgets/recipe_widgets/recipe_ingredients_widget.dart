@@ -4,7 +4,8 @@ import 'package:cuicuisine/l10n/locale_mgr.dart';
 import 'package:flutter/material.dart';
 import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
-import '../../themes/theme_mgr.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../../widgets/core_widgets/section_card.dart';
 import '../../widgets/recipe_widgets/ingredient_tile_widget.dart';
 import '../../widgets/recipe_widgets/quantity_widget.dart';
 import '../../utilities/logger.dart';
@@ -16,8 +17,9 @@ class RecipeIngredientsWidget extends StatefulWidget {
   final List<Ingredient> ingredients;
   final int defaultQuantity;
   final String quantityType;
+  final VoidCallback? onEdit;
 
-  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity});
+  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity, this.onEdit});
 
   @override
   _RecipeIngredientsWidgetState createState() => _RecipeIngredientsWidgetState();
@@ -69,21 +71,12 @@ class _RecipeIngredientsWidgetState extends State<RecipeIngredientsWidget> {
     _log.fine("build: qty=$_quantity type=${widget.quantityType}");
 
     return locale == null ? const Center(child: CircularProgressIndicator()) :
-    Container(
-      decoration: BoxDecoration(
-          color: ThemeMgr.getTheme(context)!.cardColor,
-          borderRadius: BorderRadius.circular(12)
-      ),
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(left: 8, top: 8, right: 8),
+    SectionCard(
+      title: S.of(context).ingredient_widget_title,
+      icon: FontAwesomeIcons.basketShopping,
+      onEdit: widget.onEdit,
       child: Column(
         children: [
-          Text(
-            S.of(context).ingredient_widget_title,
-            style: ThemeMgr.getTheme(context)!.textTheme.displayMedium,
-          ),
-          const SizedBox(height: 12),
           // persons selector
           QuantityEditorWidget(
             quantity: _quantity,

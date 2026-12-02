@@ -80,6 +80,7 @@ flutter:
     - fonts/google_fonts/Comfortaa-VariableFont_wght.ttf
     - fonts/google_fonts/comfortaa/
     - assets/keys/
+    - assets/wine_pairing/
   
   fonts:
     - family: CustomIcons
