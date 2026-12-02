@@ -23,6 +23,7 @@ import 'recipes/filter_page.dart';
 import 'recipes/recipe_import_page.dart';
 import 'shopping/shopping_list_share_page.dart';
 import 'meal_plans/meal_plan_share_page.dart';
+import '../widgets/core_widgets/update_banner.dart';
 import '../widgets/shopping_widgets/shopping_add_flow.dart';
 
 import '../widgets/book_widgets/book_new_join_dialog.dart';
@@ -675,20 +676,13 @@ class _HomePageState extends State<HomePage> {
                   backgroundColor: Colors.white,
                   foregroundColor: Theme.of(context).hintColor,
                 ),
-                onPressed: () async {
-                  final serverUri = DatabaseMgr().localMgr.getServerUri();
-                  if (serverUri == null) return;
-                  final url = "$serverUri/apk/download";
-                  launchUrl(
-                    Uri.parse(url),
-                    mode: LaunchMode.externalApplication,
-                    webOnlyWindowName: '_blank',
-                  );
-                },
+                onPressed: downloadAppUpdate,
                 icon: const FaIcon(FontAwesomeIcons.download, size: 14),
               ),
             ],
           ),
+        // a newer version is published (Android): offer it, can be hidden
+        if (UpdateBanner.visible) const UpdateBanner(),
         if (selectedBook != null)
           RecipeToolbar(
             filter: _filter,

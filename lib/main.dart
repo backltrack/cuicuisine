@@ -15,6 +15,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_size/window_size.dart';
 
 import 'database/database_mgr.dart';
+import 'utilities/app_version.dart';
 import 'utilities/logger.dart';
 import 'generated/l10n.dart';
 import 'package:dynamic_themes/dynamic_themes.dart';
@@ -70,6 +71,7 @@ void main() async {
   await DatabaseMgr().initialize();
   // wine pairing data (small assets): suggestions are off until loaded
   await WinePairingModel.load();
+  await AppVersion.load();
 
   runApp(const Cuicuisine());
 }

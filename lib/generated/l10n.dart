@@ -913,6 +913,86 @@ class S {
     );
   }
 
+  /// `Version {version}`
+  String app_version(Object version) {
+    return Intl.message(
+      'Version $version',
+      name: 'app_version',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Vérifier les mises à jour`
+  String get app_update_check {
+    return Intl.message(
+      'Vérifier les mises à jour',
+      name: 'app_update_check',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vérification…`
+  String get app_update_checking {
+    return Intl.message(
+      'Vérification…',
+      name: 'app_update_checking',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tu as la dernière version`
+  String get app_up_to_date {
+    return Intl.message(
+      'Tu as la dernière version',
+      name: 'app_up_to_date',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nouvelle version disponible : {version}`
+  String app_update_available(Object version) {
+    return Intl.message(
+      'Nouvelle version disponible : $version',
+      name: 'app_update_available',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Une nouvelle version de l'application est disponible ({version}).`
+  String app_update_banner(Object version) {
+    return Intl.message(
+      'Une nouvelle version de l\'application est disponible ($version).',
+      name: 'app_update_banner',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Impossible de joindre le serveur pour vérifier les mises à jour.`
+  String get app_update_check_failed {
+    return Intl.message(
+      'Impossible de joindre le serveur pour vérifier les mises à jour.',
+      name: 'app_update_check_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plus tard`
+  String get app_update_later {
+    return Intl.message(
+      'Plus tard',
+      name: 'app_update_later',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Télécharger l'application Android`
   String get auth_download_apk {
     return Intl.message(

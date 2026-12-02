@@ -11,7 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/http.dart';
 import 'dart:convert';
 import 'package:oauth2/oauth2.dart' as oauth2;
-import 'package:package_info_plus/package_info_plus.dart';
+import '../utilities/app_version.dart';
 
 import '../utilities/logger.dart';
 import 'oauth2.dart';
@@ -252,38 +252,31 @@ class MongoConnector {
     }
   }
 
-  Future<void> checkMinimumVersion() async {
+  /// Asks the server for the minimum compatible version (below: blocked) and
+  /// the latest published app (above us: an update is offered).
+  /// Returns false when the server could not be reached.
+  Future<bool> checkMinimumVersion() async {
     try {
       final response = await http.get(
         Uri.parse("$server/version"),
         headers: {'accept': 'application/json'},
       ).timeout(const Duration(seconds: 10));
 
-      if (response.statusCode != 200) return;
+      if (response.statusCode != 200) return false;
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final String minimum = data['minimum_app_version'] as String;
+      final AppVersion? current = AppVersion.current;
+      if (current != null) DatabaseMgr().isCompatible = AppVersion.semverGte(current.version, minimum);
 
-      final info = await PackageInfo.fromPlatform();
-      final bool compatible = _semverGte(info.version, minimum);
-      DatabaseMgr().isCompatible = compatible;
+      final int? latestBuild = (data['latest_app_build'] as num?)?.toInt();
+      DatabaseMgr().latestApp =
+          latestBuild == null ? null : AppVersion(data['latest_app_version'] as String? ?? '', latestBuild);
+      return true;
     } catch (_) {
       // Don't change compatibility state on network error — keep last known value.
+      return false;
     }
-  }
-
-  /// Returns true if [version] >= [minimum] using simple semver comparison.
-  bool _semverGte(String version, String minimum) {
-    List<int> parse(String v) =>
-        v.split('.').map((s) => int.tryParse(s) ?? 0).toList();
-    final a = parse(version);
-    final b = parse(minimum);
-    for (int i = 0; i < 3; i++) {
-      final av = i < a.length ? a[i] : 0;
-      final bv = i < b.length ? b[i] : 0;
-      if (av != bv) return av > bv;
-    }
-    return true;
   }
 
   Future<AppUser?> refreshToken() async {

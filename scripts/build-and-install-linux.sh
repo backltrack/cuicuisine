@@ -4,7 +4,9 @@
 flutter pub get || exit 1
 dart run build_runner build --delete-conflicting-outputs || exit 1
 
-flutter build linux --release
+# same version / build number scheme as scripts/build.sh
+version=$(grep '^version:' pubspec.yaml | sed 's/^version: *//; s/+.*//')
+flutter build linux --release --build-name="$version" --build-number="$(date '+%y%m%d%H')"
 if [ -f "build/linux/x64/release/bundle/cuicuisine" ]; then
     tar -czf scripts/linux/bundle.tar.gz -C build/linux/x64/release bundle
     cd scripts/linux
