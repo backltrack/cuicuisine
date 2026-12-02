@@ -1,6 +1,7 @@
 import 'package:cuicuisine/database/synchronization.dart';
 import 'package:flutter/foundation.dart';
 
+import '../utilities/app_version.dart';
 import 'hive_db.dart';
 import 'mongodb_connector.dart';
 
@@ -26,6 +27,18 @@ class DatabaseMgr with ChangeNotifier {
     _accessRequestCounts = value;
     notifyListeners();
   }
+
+  /// Latest app published on the server (null: unknown).
+  AppVersion? _latestApp;
+  AppVersion? get latestApp => _latestApp;
+  set latestApp(AppVersion? value) {
+    _latestApp = value;
+    notifyListeners();
+  }
+
+  /// A newer app than this one is published on the server.
+  bool get updateAvailable =>
+      _latestApp != null && AppVersion.current != null && _latestApp!.isNewerThan(AppVersion.current!);
 
   bool get isOnline => _isOnline;
   bool get isCompatible => _isCompatible;

@@ -14,6 +14,9 @@ import 'credits_page.dart';
 import 'privacy_page.dart';
 import '../../widgets/core_widgets/profile_avatar.dart';
 import 'cellar_page.dart';
+import '../../utilities/app_version.dart';
+import '../../utilities/toast_notifier.dart';
+import '../../widgets/core_widgets/update_banner.dart';
 
 class GeneralSettingsPage extends StatefulWidget {
   static const String route = "/settings";
@@ -26,6 +29,57 @@ class GeneralSettingsPage extends StatefulWidget {
 
 class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   bool wakelockState = false;
+  bool _checkingUpdate = false;
+
+  Future<void> _checkUpdate() async {
+    final s = S.of(context);
+    setState(() => _checkingUpdate = true);
+    final bool reached = await DatabaseMgr().remoteMgr.checkMinimumVersion();
+    if (!mounted) return;
+    setState(() => _checkingUpdate = false);
+    if (!reached) {
+      ToastNotifier().showError(s.app_update_check_failed);
+    } else if (!DatabaseMgr().updateAvailable) {
+      ToastNotifier().showSuccess(s.app_up_to_date);
+    }
+  }
+
+  /// "Version 1.1.0 (26120221)" + update status; tap to check now.
+  Widget _versionTile(BuildContext context) {
+    final s = S.of(context);
+    return ListenableBuilder(
+      listenable: DatabaseMgr(),
+      builder: (context, _) {
+        final bool update = DatabaseMgr().updateAvailable;
+        final String status = _checkingUpdate
+            ? s.app_update_checking
+            : update
+                ? s.app_update_available(DatabaseMgr().latestApp!.label)
+                : DatabaseMgr().latestApp != null
+                    ? s.app_up_to_date
+                    : s.app_update_check;
+        return ListTile(
+          leading: const FaIcon(FontAwesomeIcons.codeBranch),
+          title: Text(s.app_version(AppVersion.current?.label ?? '')),
+          subtitle: Text(status),
+          onTap: _checkingUpdate ? null : _checkUpdate,
+          trailing: _checkingUpdate
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : update && AppVersion.canDownloadUpdate
+                  ? IconButton(
+                      tooltip: s.outdated_version_download,
+                      icon: const FaIcon(FontAwesomeIcons.download),
+                      onPressed: downloadAppUpdate,
+                    )
+                  : IconButton(
+                      tooltip: s.app_update_check,
+                      icon: const FaIcon(FontAwesomeIcons.arrowsRotate),
+                      onPressed: _checkUpdate,
+                    ),
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -39,7 +93,13 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(S.of(context).settings)),
-      body: Column(
+      // scrolls on small screens; on tall ones the Spacer keeps the links at the bottom
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(
+              child: Column(
         children: [
           // Profile and connection state (moved from the drawer header)
           ListenableBuilder(
@@ -177,6 +237,8 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
               Navigator.pushNamed(context, CreditsPage.route);
             },
           ),
+          // app version, update check
+          _versionTile(context),
           const Divider(),
           // remove account
           ListTile(
@@ -211,6 +273,10 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
             },
           ),
         ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
