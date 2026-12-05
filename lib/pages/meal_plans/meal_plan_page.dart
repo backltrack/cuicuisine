@@ -492,11 +492,13 @@ class _MealPlanPageState extends State<MealPlanPage> {
       ),
     );
     if (ok != true) return;
-    final String? status = await DatabaseMgr().remoteMgr.requestRecipeAccess(dish.recipeId, plan.id);
+    final String? status = await DatabaseMgr().remoteMgr.requestRecipeAccess(dish.recipeId, mealPlanId: plan.id);
     if (status == 'sent') {
       ToastNotifier().showSuccess(s.menu_access_requested);
     } else if (status == 'already_member') {
       ToastNotifier().showInfo(s.menu_access_already);
+    } else if (status == 'not_found') {
+      ToastNotifier().showWarning(s.deeplink_recipe_not_found);
     } else {
       ToastNotifier().showError(s.connexion_needed2);
     }

@@ -1933,6 +1933,96 @@ class S {
     );
   }
 
+  /// `Recette liée`
+  String get ingredient_linked_recipe {
+    return Intl.message(
+      'Recette liée',
+      name: 'ingredient_linked_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aucune : touche pour lier une recette (ex. ta pâte brisée)`
+  String get ingredient_linked_recipe_none {
+    return Intl.message(
+      'Aucune : touche pour lier une recette (ex. ta pâte brisée)',
+      name: 'ingredient_linked_recipe_none',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recette d'un livre auquel tu n'as pas accès`
+  String get ingredient_linked_recipe_locked {
+    return Intl.message(
+      'Recette d\'un livre auquel tu n\'as pas accès',
+      name: 'ingredient_linked_recipe_locked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lier à « {name} » ?`
+  String ingredient_link_suggestion(Object name) {
+    return Intl.message(
+      'Lier à « $name » ?',
+      name: 'ingredient_link_suggestion',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Retirer le lien`
+  String get ingredient_unlink_recipe {
+    return Intl.message(
+      'Retirer le lien',
+      name: 'ingredient_unlink_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Voir la recette`
+  String get ingredient_open_recipe {
+    return Intl.message(
+      'Voir la recette',
+      name: 'ingredient_open_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recette à lier`
+  String get ingredient_pick_recipe {
+    return Intl.message(
+      'Recette à lier',
+      name: 'ingredient_pick_recipe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Suggestions`
+  String get ingredient_recipe_suggestions {
+    return Intl.message(
+      'Suggestions',
+      name: 'ingredient_recipe_suggestions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cet ingrédient renvoie à une recette d'un livre auquel tu n'as pas accès. Tu peux demander à son propriétaire l'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.`
+  String get ingredient_locked_description {
+    return Intl.message(
+      'Cet ingrédient renvoie à une recette d\'un livre auquel tu n\'as pas accès. Tu peux demander à son propriétaire l\'accès en lecture à ce livre : tu verras alors toutes ses recettes, dont celle-ci.',
+      name: 'ingredient_locked_description',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Sélectionne un ingrédient existant ou crée-en un nouveau`
   String get ingredient_select_or_create {
     return Intl.message(

@@ -3,18 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../models/data_model.dart';
 import '../../models/local_model.dart';
+import '../../generated/l10n.dart';
+import '../../utilities/recipe_links.dart';
 import '../../themes/theme_mgr.dart';
 
 class IngredientTile extends StatefulWidget {
   final Ingredient ingredient;
   final String locale;
   final double quantityRatio;
+  /// Recipe showing this ingredient (to ask access to a linked recipe).
+  final String? recipeId;
 
   const IngredientTile({
     super.key,
     required this.ingredient,
     required this.locale,
     this.quantityRatio = 1.0,
+    this.recipeId,
   });
 
   @override
@@ -22,7 +27,7 @@ class IngredientTile extends StatefulWidget {
 }
 
 class _IngredientTileState extends State<IngredientTile> {
-  late Ingredient ingredient;
+  Ingredient get ingredient => widget.ingredient;
   late Unit unitMgr;
   late String baseUnit;
   late String currentUnit;
@@ -30,10 +35,20 @@ class _IngredientTileState extends State<IngredientTile> {
   @override
   void initState() {
     super.initState();
-    ingredient = widget.ingredient;
     baseUnit = ingredient.getUnit();
     currentUnit = baseUnit;
     unitMgr = Unit(widget.locale);
+  }
+
+  @override
+  void didUpdateWidget(covariant IngredientTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // the recipe was edited: this tile may now show another ingredient
+    final String unit = ingredient.getUnit();
+    if (oldWidget.ingredient != widget.ingredient || unit != baseUnit) {
+      baseUnit = unit;
+      currentUnit = unit;
+    }
   }
 
   String parseQuantity(double quantity) {
@@ -98,6 +113,20 @@ class _IngredientTileState extends State<IngredientTile> {
               ),
             ),
           ),
+          // linked recipe ("pâte brisée" → its recipe): one tap to open it
+          if (ingredient.recipeId != null && widget.recipeId != null)
+            IconButton(
+              tooltip: S.of(context).ingredient_open_recipe,
+              icon: FaIcon(
+                RecipeLinks.linkedRecipe(ingredient) != null ? FontAwesomeIcons.bookOpen : FontAwesomeIcons.lock,
+                size: 18,
+              ),
+              onPressed: () => RecipeLinks.open(context, ingredient, fromRecipeId: widget.recipeId!),
+            ),
+          // keeps the link buttons aligned with those of rows that have a unit button
+          if (ingredient.recipeId != null && widget.recipeId != null && compatibleUnits.length <= 1)
+            const SizedBox(width: 48),
+          // unit button last: aligned from one row to the next
           if (compatibleUnits.length > 1)
             PopupMenuButton(
               icon: const FaIcon(FontAwesomeIcons.scaleBalanced, size: 20),

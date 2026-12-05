@@ -133,7 +133,9 @@ class _RecipeIngredientsEditionPageState
                   arguments: {
                     'isNew': false,
                     'locale': locale,
-                    'ingredient': ingredients[index],
+                    // a copy: "back" must not keep a half-edited ingredient
+                    'ingredient': ingredients[index].copy(),
+                    'recipeId': recipeId,
                   },
                 );
                 if (result != null && result is Ingredient) {
@@ -141,6 +143,7 @@ class _RecipeIngredientsEditionPageState
                   ingredients[index].unitOverride = result.unitOverride;
                   ingredients[index].quantity = result.quantity;
                   ingredients[index].densityOverride = result.densityOverride;
+                  ingredients[index].recipeId = result.recipeId;
                   setState(() {});
                 }
               },
@@ -148,7 +151,7 @@ class _RecipeIngredientsEditionPageState
                 var result = await Navigator.pushNamed(
                   context,
                   '${ModalRoute.of(context)!.settings.name!}/edition',
-                  arguments: {'isNew': true, 'locale': locale},
+                  arguments: {'isNew': true, 'locale': locale, 'recipeId': recipeId},
                 );
                 if (result != null && result is Ingredient) {
                   ingredients.add(result);

@@ -743,6 +743,7 @@ class HiveConnector {
             quantity: ing.quantity,
             unitOverride: ing.unitOverride,
             densityOverride: ing.densityOverride,
+            recipeId: ing.recipeId,
           );
         }
         return ing;

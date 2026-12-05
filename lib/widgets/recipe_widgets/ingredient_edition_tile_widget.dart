@@ -84,6 +84,16 @@ class _IngredientEditionTileState extends State<IngredientEditionTile> {
               ),
             ),
           ),
+          // linked to a recipe
+          if (ingredient.recipeId != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: FaIcon(
+                FontAwesomeIcons.bookOpen,
+                size: 14,
+                color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color!.withValues(alpha: .6),
+              ),
+            ),
           IconButton(
             icon: FaIcon(
               FontAwesomeIcons.pen,

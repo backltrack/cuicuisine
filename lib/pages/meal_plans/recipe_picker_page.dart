@@ -11,7 +11,16 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Picks a recipe among all the user's books. Pops with (recipe, book).
 class RecipePickerPage extends StatefulWidget {
-  const RecipePickerPage({super.key});
+  /// Default: "pick a recipe" of a menu.
+  final String? title;
+  /// Not proposed (the recipe being edited).
+  final String? excludeRecipeId;
+  /// Shown first, under "Suggestions" (e.g. recipes named like an ingredient).
+  final List<(Recipe, Book)> suggestions;
+  /// Start on all the books instead of the current one.
+  final bool allBooks;
+
+  const RecipePickerPage({super.key, this.title, this.excludeRecipeId, this.suggestions = const [], this.allBooks = false});
 
   @override
   State<RecipePickerPage> createState() => _RecipePickerPageState();
@@ -19,15 +28,13 @@ class RecipePickerPage extends StatefulWidget {
 
 class _RecipePickerPageState extends State<RecipePickerPage> {
   String _search = '';
-  String? _bookId = DatabaseMgr().localMgr.getCurrentBookId();
+  late String? _bookId = widget.allBooks ? null : DatabaseMgr().localMgr.getCurrentBookId();
 
   static String _norm(String s) => removeDiacritics(s.toLowerCase());
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final theme = Theme.of(context);
-    final TextStyle textStyle = theme.textTheme.bodyLarge!;
     final List<Book> books = DatabaseMgr().localMgr.getUserBooks()
       ..sort((a, b) => _norm(a.name).compareTo(_norm(b.name)));
     if (_bookId != null && !books.any((b) => b.id == _bookId)) _bookId = null;
@@ -37,12 +44,24 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
       for (final book in books)
         if (_bookId == null || book.id == _bookId)
           for (final recipe in DatabaseMgr().localMgr.getRecipesFromBook(book.id))
-            if (query.isEmpty || _norm(recipe.name).contains(query)) (recipe, book),
+            if (recipe.id != widget.excludeRecipeId && (query.isEmpty || _norm(recipe.name).contains(query))) (recipe, book),
     ]..sort((a, b) => _norm(a.$1.name).compareTo(_norm(b.$1.name)));
+    // suggestions: only before searching / filtering
+    final suggestions = query.isEmpty && _bookId == null ? widget.suggestions : const <(Recipe, Book)>[];
+    final Set<String> suggested = {for (final e in suggestions) e.$1.id};
+    final rows = <Widget>[
+      if (suggestions.isNotEmpty) ...[
+        _header(context, s.ingredient_recipe_suggestions),
+        for (final e in suggestions) _tile(context, e, showBook: books.length > 1),
+        const Divider(),
+      ],
+      for (final e in entries)
+        if (!suggested.contains(e.$1.id)) _tile(context, e, showBook: _bookId == null && books.length > 1),
+    ];
 
     return Scaffold(
       appBar: SearchAppBar(
-        myTitle: s.menu_pick_recipe,
+        myTitle: widget.title ?? s.menu_pick_recipe,
         onSearchChanged: (v) => setState(() => _search = v),
       ),
       body: Column(
@@ -66,22 +85,26 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
               ),
             ),
           Expanded(
-            child: entries.isEmpty
+            child: rows.isEmpty
                 ? EmptyState(message: s.no_recipe, icon: FontAwesomeIcons.utensils)
-                : ListView.builder(
-                    itemCount: entries.length,
-                    itemBuilder: (_, i) {
-                      final (recipe, book) = entries[i];
-                      return ListTile(
-                        title: Text(recipe.name, style: textStyle),
-                        subtitle: _bookId == null && books.length > 1 ? Text(book.name) : null,
-                        onTap: () => Navigator.pop(context, (recipe, book)),
-                      );
-                    },
-                  ),
+                : ListView(children: rows),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _header(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+      );
+
+  Widget _tile(BuildContext context, (Recipe, Book) entry, {required bool showBook}) {
+    final (recipe, book) = entry;
+    return ListTile(
+      title: Text(recipe.name, style: Theme.of(context).textTheme.bodyLarge),
+      subtitle: showBook ? Text(book.name) : null,
+      onTap: () => Navigator.pop(context, (recipe, book)),
     );
   }
 }
