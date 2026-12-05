@@ -284,6 +284,7 @@ class _RecipePageState extends State<RecipePage> {
               ingredients: recipe.recipeIngredients,
               defaultQuantity: recipe.quantity,
               quantityType: recipe.quantityType,
+              recipeId: recipe.id,
               onEdit: isEditMode
                   ? () => _openEdition("ingredients", {
                         "id": recipe.id,

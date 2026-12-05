@@ -18,8 +18,10 @@ class RecipeIngredientsWidget extends StatefulWidget {
   final int defaultQuantity;
   final String quantityType;
   final VoidCallback? onEdit;
+  /// Recipe of these ingredients (links to other recipes).
+  final String? recipeId;
 
-  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity, this.onEdit});
+  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity, this.onEdit, this.recipeId});
 
   @override
   _RecipeIngredientsWidgetState createState() => _RecipeIngredientsWidgetState();
@@ -105,6 +107,7 @@ class _RecipeIngredientsWidgetState extends State<RecipeIngredientsWidget> {
                 ingredient: ingredient,
                 locale: locale!,
                 quantityRatio: quantityRatio,
+                recipeId: widget.recipeId,
               );
             })
           ),

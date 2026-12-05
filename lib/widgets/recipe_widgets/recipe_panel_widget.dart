@@ -80,6 +80,7 @@ class RecipePanelWidget extends StatelessWidget {
                     ingredients: recipe!.recipeIngredients,
                     defaultQuantity: recipe!.quantity,
                     quantityType: recipe!.quantityType,
+                  recipeId: recipe!.id,
                   ),
 
                   // Steps

@@ -716,8 +716,16 @@ class MongoConnector {
   // ── Book access requests (from a shared menu) ───────────────────
 
   /// 'sent', 'already_member', or null when it failed (offline...).
-  Future<String?> requestRecipeAccess(String recipeId, String mealPlanId) async {
-    final response = await _securePostJsonRequest('/books/request_access', {'recipeId': recipeId, 'mealPlanId': mealPlanId});
+  /// Read access to the book of [recipeId], seen in the menu [mealPlanId] or
+  /// linked to an ingredient of [fromRecipeId]. 'sent', 'already_member',
+  /// 'not_found' (deleted recipe) or null (offline / error).
+  Future<String?> requestRecipeAccess(String recipeId, {String? mealPlanId, String? fromRecipeId}) async {
+    final response = await _securePostJsonRequest('/books/request_access', {
+      'recipeId': recipeId,
+      if (mealPlanId != null) 'mealPlanId': mealPlanId,
+      if (fromRecipeId != null) 'fromRecipeId': fromRecipeId,
+    });
+    if (response != null && response.statusCode == 404) return 'not_found';
     if (response == null || response.statusCode != 200) return null;
     return jsonDecode(utf8.decode(response.bodyBytes))['status'] as String?;
   }

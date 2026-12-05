@@ -7,7 +7,9 @@ import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
 import '../../models/local_model.dart';
 import '../../themes/theme_mgr.dart';
+import '../../utilities/recipe_links.dart';
 import '../../utilities/string_functions.dart';
+import '../meal_plans/recipe_picker_page.dart';
 import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/my_text_field.dart';
 import '../../widgets/core_widgets/my_type_ahead_text_field.dart';
@@ -35,6 +37,9 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
   bool shouldInit = true;
   bool expansionTileState = false;
 
+  /// Recipe whose ingredient is edited: cannot be linked to itself.
+  String? _recipeId;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +65,59 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
     if (nameTextEditingController.text.isEmpty) {
       densityTextEditingController.text = "0.0";
     }
+    // the recipe suggestion follows the name
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pickLinkedRecipe() async {
+    final picked = await Navigator.of(context).push<(Recipe, Book)>(MaterialPageRoute(
+      builder: (_) => RecipePickerPage(
+        title: S.of(context).ingredient_pick_recipe,
+        excludeRecipeId: _recipeId,
+        allBooks: true,
+        suggestions: RecipeLinks.suggestions(nameTextEditingController.text, excludeRecipeId: _recipeId),
+      ),
+    ));
+    if (picked != null && mounted) setState(() => ingredient.recipeId = picked.$1.id);
+  }
+
+  /// "Linked recipe": pick / remove, and a one-tap suggestion when a recipe is
+  /// named like the ingredient.
+  Widget _linkedRecipeSection(BuildContext context) {
+    final s = S.of(context);
+    final Recipe? linked = RecipeLinks.linkedRecipe(ingredient);
+    final suggestion = ingredient.recipeId == null
+        ? RecipeLinks.suggestions(nameTextEditingController.text, excludeRecipeId: _recipeId).firstOrNull
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          leading: const FaIcon(FontAwesomeIcons.bookOpen, size: 18),
+          title: Text(s.ingredient_linked_recipe),
+          subtitle: Text(ingredient.recipeId == null
+              ? s.ingredient_linked_recipe_none
+              : linked?.name ?? s.ingredient_linked_recipe_locked),
+          onTap: _pickLinkedRecipe,
+          trailing: ingredient.recipeId == null
+              ? null
+              : IconButton(
+                  tooltip: s.ingredient_unlink_recipe,
+                  icon: const FaIcon(FontAwesomeIcons.xmark, size: 18),
+                  onPressed: () => setState(() => ingredient.recipeId = null),
+                ),
+        ),
+        if (suggestion != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: ActionChip(
+              avatar: const FaIcon(FontAwesomeIcons.link, size: 12),
+              label: Text(s.ingredient_link_suggestion(suggestion.$1.name)),
+              onPressed: () => setState(() => ingredient.recipeId = suggestion.$1.id),
+            ),
+          ),
+      ],
+    );
   }
 
   void _linkBookIngredient(BookIngredient bi) {
@@ -109,6 +167,7 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
     final routeArgs = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
     final bool isNew = routeArgs['isNew'];
     final String locale = routeArgs['locale'];
+    _recipeId = routeArgs['recipeId'] as String?;
     if (!isNew) ingredient = routeArgs['ingredient']!;
 
     if (shouldInit) {
@@ -132,7 +191,9 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
       appBar: AppBar(
         title: Text(isNew ? S.of(context).new_ingredient_title : S.of(context).ingredient_edition_title),
       ),
-      body: Container(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 96),
+        child: Container(
         width: MediaQuery.of(context).size.width,
         margin: const EdgeInsets.only(top: 12),
         child: Column(
@@ -258,6 +319,11 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
 
             const Divider(),
 
+            // Recipe this ingredient is made with ("pâte brisée")
+            _linkedRecipeSection(context),
+
+            const Divider(),
+
             // Advanced section (density)
             Theme(
               data: ThemeMgr.getTheme(context)!.copyWith(dividerColor: Colors.transparent),
@@ -284,6 +350,7 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
             ),
           ],
         ),
+      ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         label: Text(S.of(context).recipe_edition_update),

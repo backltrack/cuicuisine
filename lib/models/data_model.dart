@@ -397,32 +397,43 @@ class Ingredient extends HiveObject {
   String? unitOverride;
   @HiveField(3)
   double? densityOverride;
+  /// Recipe this ingredient is made with ("pâte brisée" → the shortcrust
+  /// recipe), from any book; may be in a book the reader cannot access.
+  @HiveField(4)
+  String? recipeId;
 
   Ingredient({
     required this.bookIngredientId,
     required this.quantity,
     this.unitOverride,
-    this.densityOverride
+    this.densityOverride,
+    this.recipeId,
   });
 
   Map<String, dynamic> toJson() => {
     'bookIngredientId': bookIngredientId,
     'quantity': quantity,
     'unit': unitOverride,
-    'density': densityOverride
+    'density': densityOverride,
+    'recipeId': recipeId,
   };
 
   factory Ingredient.fromJson(Map<String, dynamic> data) {
+    // the server answers with its field names (unitOverride, densityOverride)
+    final unit = data['unit'] ?? data['unitOverride'];
+    final density = data['density'] ?? data['densityOverride'];
+    final recipeId = data['recipeId'];
     return Ingredient(
       bookIngredientId: data['bookIngredientId'] as String,
       quantity: data['quantity'] != null ? double.tryParse(data['quantity'].toString()) : null,
-      unitOverride: data['unit'] != null && data['unit'] != '' ? data['unit'] as String : null,
-      densityOverride: data['density'] != null ? double.tryParse(data['density'].toString()) : null,
+      unitOverride: unit != null && unit != '' ? unit as String : null,
+      densityOverride: density != null ? double.tryParse(density.toString()) : null,
+      recipeId: recipeId is String && recipeId.isNotEmpty ? recipeId : null,
     );
   }
 
   Ingredient copy() {
-    return Ingredient(bookIngredientId: bookIngredientId, quantity: quantity, unitOverride: unitOverride, densityOverride: densityOverride);
+    return Ingredient(bookIngredientId: bookIngredientId, quantity: quantity, unitOverride: unitOverride, densityOverride: densityOverride, recipeId: recipeId);
   }
 
   String getName() {
