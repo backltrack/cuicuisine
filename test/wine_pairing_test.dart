@@ -120,6 +120,12 @@ void main() {
         reason: 'model not loaded: no suggestion');
   });
 
+  test('cellars of a wine (for the cellar choice)', () {
+    CellarWine at(List<String> locations) => CellarWine(id: 'x', name: 'x', locations: locations);
+    expect(at(['Cave · 3/5', 'Cave · 1/1', 'Garage · 2/2']).cellars, {'Cave', 'Garage'});
+    expect(at([]).cellars, {CellarWine.noCellar});
+  });
+
   test('PLOC csv', () {
     const vins = 'Nom du vin;Millésime;Couleur;Stock;Stock (en cave);Apogée;Cépages;IdVin\r\n'
         '"Château ""A""; cuvée";2015;Rouge;2;2;2020/2030;Merlot, Cabernet;1\r\n'

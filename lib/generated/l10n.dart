@@ -4657,6 +4657,36 @@ class S {
     );
   }
 
+  /// `Caves utilisées pour les accords`
+  String get cellar_used_for_pairing {
+    return Intl.message(
+      'Caves utilisées pour les accords',
+      name: 'cellar_used_for_pairing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Seuls les vins des caves cochées sont proposés avec les recettes et les menus.`
+  String get cellar_used_for_pairing_help {
+    return Intl.message(
+      'Seuls les vins des caves cochées sont proposés avec les recettes et les menus.',
+      name: 'cellar_used_for_pairing_help',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sans emplacement`
+  String get cellar_no_location {
+    return Intl.message(
+      'Sans emplacement',
+      name: 'cellar_no_location',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Aucune cave importée.`
   String get cellar_empty {
     return Intl.message(

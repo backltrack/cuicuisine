@@ -351,7 +351,13 @@ class WinePairing {
     return quantity; // pinch, drop, cap, glass...: small
   }
 
-  static List<CellarWine> get _cellarWines => DatabaseMgr().localMgr.getCellar()?.wines ?? const [];
+  /// Wines of the cellars chosen for the suggestions (all by default).
+  static List<CellarWine> get _cellarWines {
+    final wines = DatabaseMgr().localMgr.getCellar()?.wines ?? const <CellarWine>[];
+    final Set<String> excluded = DatabaseMgr().localMgr.loadExcludedCellars();
+    if (excluded.isEmpty) return wines;
+    return wines.where((w) => w.cellars.any((c) => !excluded.contains(c))).toList();
+  }
 
   static Iterable<DishIngredient> _ingredientsOf(Recipe recipe) => recipe.recipeIngredients
       .map((i) => DishIngredient(i.getName(), estimateGrams(i.quantity, i.getUnit(), i.getDensity())));

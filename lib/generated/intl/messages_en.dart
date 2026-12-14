@@ -290,9 +290,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "cellar_import_replace":
             MessageLookupByLibrary.simpleMessage("Replace"),
         "cellar_imported_on": m9,
+        "cellar_no_location":
+            MessageLookupByLibrary.simpleMessage("No location"),
         "cellar_suggestions":
             MessageLookupByLibrary.simpleMessage("Wines from your cellar"),
         "cellar_title": MessageLookupByLibrary.simpleMessage("My wine cellar"),
+        "cellar_used_for_pairing":
+            MessageLookupByLibrary.simpleMessage("Cellars used for pairings"),
+        "cellar_used_for_pairing_help": MessageLookupByLibrary.simpleMessage(
+            "Only wines from the checked cellars are suggested with recipes and menus."),
         "cellar_wines_count": m10,
         "change_password":
             MessageLookupByLibrary.simpleMessage("Change password"),

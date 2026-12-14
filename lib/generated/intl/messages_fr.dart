@@ -299,9 +299,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "cellar_import_replace":
             MessageLookupByLibrary.simpleMessage("Remplacer"),
         "cellar_imported_on": m9,
+        "cellar_no_location":
+            MessageLookupByLibrary.simpleMessage("Sans emplacement"),
         "cellar_suggestions":
             MessageLookupByLibrary.simpleMessage("Vins de ta cave"),
         "cellar_title": MessageLookupByLibrary.simpleMessage("Ma cave à vin"),
+        "cellar_used_for_pairing": MessageLookupByLibrary.simpleMessage(
+            "Caves utilisées pour les accords"),
+        "cellar_used_for_pairing_help": MessageLookupByLibrary.simpleMessage(
+            "Seuls les vins des caves cochées sont proposés avec les recettes et les menus."),
         "cellar_wines_count": m10,
         "change_password":
             MessageLookupByLibrary.simpleMessage("Changement mdp"),

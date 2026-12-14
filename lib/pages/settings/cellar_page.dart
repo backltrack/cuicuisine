@@ -17,8 +17,56 @@ import '../../widgets/core_widgets/empty_state.dart';
 import '../../widgets/core_widgets/icon_menu_item.dart';
 
 /// Read-only copy of the PLOC cellar: import (replaces everything), list, delete.
-class CellarPage extends StatelessWidget {
+class CellarPage extends StatefulWidget {
   const CellarPage({super.key});
+
+  @override
+  State<CellarPage> createState() => _CellarPageState();
+}
+
+class _CellarPageState extends State<CellarPage> {
+  /// Cellars left out of the wine suggestions (all used by default).
+  final Set<String> _excluded = DatabaseMgr().localMgr.loadExcludedCellars();
+
+  Future<void> _toggleCellar(String cellar, bool used) async {
+    setState(() => used ? _excluded.remove(cellar) : _excluded.add(cellar));
+    await DatabaseMgr().localMgr.saveExcludedCellars(_excluded);
+  }
+
+  /// "Cellars used for pairings": one checkbox per cellar of the import.
+  List<Widget> _cellarChoice(BuildContext context, List<CellarWine> wines) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final Map<String, int> counts = {};
+    for (final w in wines) {
+      for (final c in w.cellars) {
+        counts[c] = (counts[c] ?? 0) + 1;
+      }
+    }
+    // wines without location last
+    final names = counts.keys.toList()
+      ..sort((a, b) => a == CellarWine.noCellar ? 1 : b == CellarWine.noCellar ? -1 : a.toLowerCase().compareTo(b.toLowerCase()));
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Text(s.cellar_used_for_pairing, style: theme.textTheme.displayMedium),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Text(s.cellar_used_for_pairing_help, style: theme.textTheme.bodyMedium),
+      ),
+      for (final name in names)
+        CheckboxListTile(
+          dense: true,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: !_excluded.contains(name),
+          title: Text(name == CellarWine.noCellar ? s.cellar_no_location : name, style: theme.textTheme.bodyLarge),
+          subtitle: Text(s.cellar_wines_count(counts[name]!)),
+          onChanged: (v) => _toggleCellar(name, v ?? true),
+        ),
+      const Divider(),
+    ];
+  }
 
   static const List<String> _colorOrder = ['rouge', 'blanc', 'rose', 'effervescent', 'liquoreux', 'mute', 'orange'];
 
@@ -134,6 +182,7 @@ class CellarPage extends StatelessWidget {
                     style: theme.textTheme.displayMedium,
                   ),
                 ),
+                ..._cellarChoice(context, wines),
                 ...wines.map((w) => WineTile(wine: w)),
               ],
             ],
