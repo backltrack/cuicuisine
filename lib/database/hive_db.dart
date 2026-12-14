@@ -164,6 +164,15 @@ class HiveConnector {
     await _settingBox.put('wakelock', activated);
   }
 
+  /// Cellars left out of the wine suggestions (device setting). Stored as
+  /// exclusions: a new cellar of a later import is used by default.
+  Set<String> loadExcludedCellars() =>
+      {...(_settingBox.get('excludedCellars') as List? ?? const []).whereType<String>()};
+
+  Future<void> saveExcludedCellars(Set<String> cellars) async {
+    await _settingBox.put('excludedCellars', cellars.toList());
+  }
+
   bool? loadWakelock() {
     var activated = _settingBox.get('wakelock');
     if (activated is bool) {
