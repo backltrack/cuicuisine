@@ -3498,6 +3498,56 @@ class S {
     );
   }
 
+  /// `Choisir un vin`
+  String get menu_wine_choose {
+    return Intl.message(
+      'Choisir un vin',
+      name: 'menu_wine_choose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Changer le vin`
+  String get menu_wine_change {
+    return Intl.message(
+      'Changer le vin',
+      name: 'menu_wine_change',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retirer le vin`
+  String get menu_wine_remove {
+    return Intl.message(
+      'Retirer le vin',
+      name: 'menu_wine_remove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vin pour « {dish} »`
+  String menu_wine_for(Object dish) {
+    return Intl.message(
+      'Vin pour « $dish »',
+      name: 'menu_wine_for',
+      desc: '',
+      args: [dish],
+    );
+  }
+
+  /// `Toute ma cave`
+  String get menu_wine_whole_cellar {
+    return Intl.message(
+      'Toute ma cave',
+      name: 'menu_wine_whole_cellar',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Choisir une recette`
   String get menu_pick_recipe {
     return Intl.message(
@@ -4784,6 +4834,46 @@ class S {
     return Intl.message(
       'Vins de ta cave',
       name: 'cellar_suggestions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proposer des vins avec cette recette`
+  String get recipe_wine_switch {
+    return Intl.message(
+      'Proposer des vins avec cette recette',
+      name: 'recipe_wine_switch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Désactive-le pour les recettes qui ne demandent pas de vin (sauce, pâte, salade de fruits…).`
+  String get recipe_wine_switch_help {
+    return Intl.message(
+      'Désactive-le pour les recettes qui ne demandent pas de vin (sauce, pâte, salade de fruits…).',
+      name: 'recipe_wine_switch_help',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ne pas proposer de vin pour cette recette`
+  String get recipe_no_wine_action {
+    return Intl.message(
+      'Ne pas proposer de vin pour cette recette',
+      name: 'recipe_no_wine_action',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plus de vin proposé pour cette recette. Tu peux le réactiver en mode édition.`
+  String get recipe_no_wine_done {
+    return Intl.message(
+      'Plus de vin proposé pour cette recette. Tu peux le réactiver en mode édition.',
+      name: 'recipe_no_wine_done',
       desc: '',
       args: [],
     );

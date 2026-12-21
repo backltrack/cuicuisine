@@ -35,6 +35,14 @@ class PlannedDish {
   String course;
   @HiveField(4)
   String customCourse;
+  /// Wine chosen for the dish ('' = none), from the cellar of the member who
+  /// chose it: PLOC id, plus a copy of its label and color shown to everyone.
+  @HiveField(5, defaultValue: '')
+  String wineId;
+  @HiveField(6, defaultValue: '')
+  String wineLabel;
+  @HiveField(7, defaultValue: '')
+  String wineColor;
 
   PlannedDish({
     String? id,
@@ -42,7 +50,12 @@ class PlannedDish {
     required this.recipeName,
     this.course = 'main',
     this.customCourse = '',
+    this.wineId = '',
+    this.wineLabel = '',
+    this.wineColor = '',
   }) : id = id ?? ObjectId().hexString;
+
+  bool get hasWine => wineLabel.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -50,6 +63,9 @@ class PlannedDish {
     'recipeName': recipeName,
     'course': course,
     'customCourse': customCourse,
+    'wineId': wineId,
+    'wineLabel': wineLabel,
+    'wineColor': wineColor,
   };
 
   factory PlannedDish.fromJson(Map<String, dynamic> data) => PlannedDish(
@@ -58,10 +74,14 @@ class PlannedDish {
     recipeName: data['recipeName'] as String? ?? '',
     course: data['course'] as String? ?? 'main',
     customCourse: data['customCourse'] as String? ?? '',
+    wineId: data['wineId'] as String? ?? '',
+    wineLabel: data['wineLabel'] as String? ?? '',
+    wineColor: data['wineColor'] as String? ?? '',
   );
 
-  PlannedDish copy() =>
-      PlannedDish(id: id, recipeId: recipeId, recipeName: recipeName, course: course, customCourse: customCourse);
+  PlannedDish copy() => PlannedDish(
+      id: id, recipeId: recipeId, recipeName: recipeName, course: course, customCourse: customCourse,
+      wineId: wineId, wineLabel: wineLabel, wineColor: wineColor);
 }
 
 @HiveType(typeId: 23)

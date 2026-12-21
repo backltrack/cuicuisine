@@ -91,51 +91,53 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m28(count) =>
       "${Intl.plural(count, one: '1 recette absente de cet appareil a été ignorée', other: '${count} recettes absentes de cet appareil ont été ignorées')}";
 
-  static String m29(email) =>
+  static String m29(dish) => "Vin pour « ${dish} »";
+
+  static String m30(email) =>
       "Le responsable du traitement est l\'administrateur de ce serveur Cuicuisine. Contact : ${email}";
 
-  static String m30(email) => "Un code de vérification a été envoyé à ${email}";
+  static String m31(email) => "Un code de vérification a été envoyé à ${email}";
 
-  static String m31(count) =>
+  static String m32(count) =>
       "${Intl.plural(count, zero: 'Aucun ingrédient', one: 'Ajouter 1 ingrédient', other: 'Ajouter ${count} ingrédients')}";
 
-  static String m32(count, list) =>
+  static String m33(count, list) =>
       "${Intl.plural(count, one: '1 article ajouté à ${list}', other: '${count} articles ajoutés à ${list}')}";
 
-  static String m33(name) =>
+  static String m34(name) =>
       "Supprimer le rayon « ${name} » ? Les articles déjà dans tes listes gardent leur rayon.";
 
-  static String m34(name) => "Supprimer « ${name} » et tous ses articles ?";
+  static String m35(name) => "Supprimer « ${name} » et tous ses articles ?";
 
-  static String m35(recipes) => "Pour : ${recipes}";
+  static String m36(recipes) => "Pour : ${recipes}";
 
-  static String m36(count) =>
+  static String m37(count) =>
       "${Intl.plural(count, zero: 'Rien à acheter', one: '1 article à acheter', other: '${count} articles à acheter')}";
 
-  static String m37(name) => "Tu as rejoint « ${name} »";
+  static String m38(name) => "Tu as rejoint « ${name} »";
 
-  static String m38(name) => "Quitter « ${name} » ? Tu n\'y auras plus accès.";
+  static String m39(name) => "Quitter « ${name} » ? Tu n\'y auras plus accès.";
 
-  static String m39(quantity) => "Déjà dans la liste : ${quantity}";
+  static String m40(quantity) => "Déjà dans la liste : ${quantity}";
 
-  static String m40(total) => "Additionner (${total})";
-
-  static String m41(count) =>
-      "${Intl.plural(count, one: '1 modification refusée : conflit', other: '${count} modifications refusées : conflit')}";
+  static String m41(total) => "Additionner (${total})";
 
   static String m42(count) =>
-      "${Intl.plural(count, one: '1 modification refusée : accès non autorisé', other: '${count} modifications refusées : accès non autorisé')}";
+      "${Intl.plural(count, one: '1 modification refusée : conflit', other: '${count} modifications refusées : conflit')}";
 
   static String m43(count) =>
-      "${Intl.plural(count, one: '1 modification refusée : élément introuvable', other: '${count} modifications refusées : éléments introuvables')}";
+      "${Intl.plural(count, one: '1 modification refusée : accès non autorisé', other: '${count} modifications refusées : accès non autorisé')}";
 
   static String m44(count) =>
-      "${Intl.plural(count, one: '1 modification envoyée', other: '${count} modifications envoyées')}";
+      "${Intl.plural(count, one: '1 modification refusée : élément introuvable', other: '${count} modifications refusées : éléments introuvables')}";
 
   static String m45(count) =>
+      "${Intl.plural(count, one: '1 modification envoyée', other: '${count} modifications envoyées')}";
+
+  static String m46(count) =>
       "${Intl.plural(count, one: '1 modification non envoyée, nouvel essai plus tard', other: '${count} modifications non envoyées, nouvel essai plus tard')}";
 
-  static String m46(count, name) =>
+  static String m47(count, name) =>
       "Ce tag est utilisé dans ${count} recette(s) (\"${name}\"). La suppression le retirera de toutes ces recettes.";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -580,6 +582,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "menu_share_description": MessageLookupByLibrary.simpleMessage(
             "Les personnes qui ouvrent ce lien rejoignent le menu et peuvent le modifier."),
         "menu_title": MessageLookupByLibrary.simpleMessage("Menus"),
+        "menu_wine_change":
+            MessageLookupByLibrary.simpleMessage("Changer le vin"),
+        "menu_wine_choose":
+            MessageLookupByLibrary.simpleMessage("Choisir un vin"),
+        "menu_wine_for": m29,
+        "menu_wine_remove":
+            MessageLookupByLibrary.simpleMessage("Retirer le vin"),
+        "menu_wine_whole_cellar":
+            MessageLookupByLibrary.simpleMessage("Toute ma cave"),
         "nav_discover": MessageLookupByLibrary.simpleMessage("Découvrir"),
         "nav_menus": MessageLookupByLibrary.simpleMessage("Menus"),
         "nav_recipes": MessageLookupByLibrary.simpleMessage("Recettes"),
@@ -663,7 +674,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Retirer"),
         "privacy_contact_unavailable": MessageLookupByLibrary.simpleMessage(
             "(adresse affichée une fois connecté au serveur)"),
-        "privacy_controller": m29,
+        "privacy_controller": m30,
         "privacy_controller_title":
             MessageLookupByLibrary.simpleMessage("Responsable du traitement"),
         "privacy_data": MessageLookupByLibrary.simpleMessage(
@@ -721,8 +732,16 @@ class MessageLookup extends MessageLookupByLibrary {
         "recipe_menu_remove": MessageLookupByLibrary.simpleMessage("Supprimer"),
         "recipe_menu_share":
             MessageLookupByLibrary.simpleMessage("Copier le lien"),
+        "recipe_no_wine_action": MessageLookupByLibrary.simpleMessage(
+            "Ne pas proposer de vin pour cette recette"),
+        "recipe_no_wine_done": MessageLookupByLibrary.simpleMessage(
+            "Plus de vin proposé pour cette recette. Tu peux le réactiver en mode édition."),
         "recipe_page_book_picker_title":
             MessageLookupByLibrary.simpleMessage("Quels livres"),
+        "recipe_wine_switch": MessageLookupByLibrary.simpleMessage(
+            "Proposer des vins avec cette recette"),
+        "recipe_wine_switch_help": MessageLookupByLibrary.simpleMessage(
+            "Désactive-le pour les recettes qui ne demandent pas de vin (sauce, pâte, salade de fruits…)."),
         "registration": MessageLookupByLibrary.simpleMessage("Inscription"),
         "registration_code_button":
             MessageLookupByLibrary.simpleMessage("Valider"),
@@ -730,7 +749,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Code invalide ou expiré."),
         "registration_code_label":
             MessageLookupByLibrary.simpleMessage("Code reçu par email"),
-        "registration_code_sent": m30,
+        "registration_code_sent": m31,
         "registration_code_title":
             MessageLookupByLibrary.simpleMessage("Vérifie ton email"),
         "registration_code_too_many": MessageLookupByLibrary.simpleMessage(
@@ -762,8 +781,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "Ajouter un article (ex : 2 kg de pommes)"),
         "shopping_add_to_list": MessageLookupByLibrary.simpleMessage(
             "Ajouter à la liste de courses"),
-        "shopping_add_to_list_button": m31,
-        "shopping_added": m32,
+        "shopping_add_to_list_button": m32,
+        "shopping_added": m33,
         "shopping_aisle": MessageLookupByLibrary.simpleMessage("Rayon"),
         "shopping_aisle_name":
             MessageLookupByLibrary.simpleMessage("Nom du rayon"),
@@ -776,17 +795,17 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Liste exportée"),
         "shopping_csv_header": MessageLookupByLibrary.simpleMessage(
             "Rayon;Article;Quantité;Unité;Coché;Recettes"),
-        "shopping_delete_aisle_confirm": m33,
+        "shopping_delete_aisle_confirm": m34,
         "shopping_delete_list":
             MessageLookupByLibrary.simpleMessage("Supprimer la liste"),
-        "shopping_delete_list_confirm": m34,
+        "shopping_delete_list_confirm": m35,
         "shopping_edit_item":
             MessageLookupByLibrary.simpleMessage("Modifier l\'article"),
         "shopping_empty":
             MessageLookupByLibrary.simpleMessage("La liste est vide."),
         "shopping_export_csv":
             MessageLookupByLibrary.simpleMessage("Exporter en CSV"),
-        "shopping_from_recipes": m35,
+        "shopping_from_recipes": m36,
         "shopping_group_by_aisle":
             MessageLookupByLibrary.simpleMessage("Grouper par rayon"),
         "shopping_in_cart":
@@ -794,7 +813,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "shopping_item_deleted":
             MessageLookupByLibrary.simpleMessage("Article supprimé"),
         "shopping_item_name": MessageLookupByLibrary.simpleMessage("Article"),
-        "shopping_items_count": m36,
+        "shopping_items_count": m37,
         "shopping_join":
             MessageLookupByLibrary.simpleMessage("Rejoindre une liste"),
         "shopping_join_confirm": MessageLookupByLibrary.simpleMessage(
@@ -803,10 +822,10 @@ class MessageLookup extends MessageLookupByLibrary {
             "Impossible de rejoindre la liste. Vérifie le lien et ta connexion."),
         "shopping_join_hint":
             MessageLookupByLibrary.simpleMessage("Lien ou code de la liste"),
-        "shopping_joined": m37,
+        "shopping_joined": m38,
         "shopping_leave":
             MessageLookupByLibrary.simpleMessage("Quitter la liste"),
-        "shopping_leave_confirm": m38,
+        "shopping_leave_confirm": m39,
         "shopping_list":
             MessageLookupByLibrary.simpleMessage("Liste des courses"),
         "shopping_list_name":
@@ -841,8 +860,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "shopping_undo": MessageLookupByLibrary.simpleMessage("Annuler"),
         "shopping_unit_conflict_description": MessageLookupByLibrary.simpleMessage(
             "Ces ingrédients sont déjà dans la liste avec une autre unité. Choisis s\'il faut les convertir et les additionner, ou les garder sur une ligne séparée."),
-        "shopping_unit_conflict_existing": m39,
-        "shopping_unit_conflict_merge": m40,
+        "shopping_unit_conflict_existing": m40,
+        "shopping_unit_conflict_merge": m41,
         "shopping_unit_conflict_separate":
             MessageLookupByLibrary.simpleMessage("Ligne séparée"),
         "shopping_unit_conflict_title":
@@ -867,11 +886,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "steps_edition_title": MessageLookupByLibrary.simpleMessage("Étapes"),
         "steps_widget_step": MessageLookupByLibrary.simpleMessage("Étape"),
         "steps_widget_title": MessageLookupByLibrary.simpleMessage("Étapes"),
-        "sync_failed_conflict": m41,
-        "sync_failed_not_authorized": m42,
-        "sync_failed_not_found": m43,
-        "sync_pushed": m44,
-        "sync_requeued": m45,
+        "sync_failed_conflict": m42,
+        "sync_failed_not_authorized": m43,
+        "sync_failed_not_found": m44,
+        "sync_pushed": m45,
+        "sync_requeued": m46,
         "synchronization_queue":
             MessageLookupByLibrary.simpleMessage("File d\'attente: "),
         "synchronization_status":
@@ -889,7 +908,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "tag_category_other": MessageLookupByLibrary.simpleMessage("Autres"),
         "tag_delete_used_confirm": MessageLookupByLibrary.simpleMessage(
             "Veux-tu quand même le supprimer ?"),
-        "tag_delete_used_warning": m46,
+        "tag_delete_used_warning": m47,
         "time_minutes_abr": MessageLookupByLibrary.simpleMessage("min"),
         "time_widget_cooking": MessageLookupByLibrary.simpleMessage("Cuisson"),
         "time_widget_preparation":

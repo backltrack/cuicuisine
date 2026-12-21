@@ -391,6 +391,11 @@
   "menu_guests_label": "Guests",
   "menu_add_dish": "Add a dish",
   "menu_remove_dish": "Remove the dish",
+  "menu_wine_choose": "Choose a wine",
+  "menu_wine_change": "Change the wine",
+  "menu_wine_remove": "Remove the wine",
+  "menu_wine_for": "Wine for “{dish}”",
+  "menu_wine_whole_cellar": "My whole cellar",
   "menu_pick_recipe": "Pick a recipe",
   "menu_course_starter": "Starter",
   "menu_course_main": "Main course",
@@ -522,5 +527,9 @@
   "cellar_delete": "Delete my cellar",
   "cellar_delete_confirm": "Delete the copy of your cellar in Cuicuisine? Your PLOC cellar is not affected.",
   "cellar_apogee": "Apogee {range}",
-  "cellar_suggestions": "Wines from your cellar"
+  "cellar_suggestions": "Wines from your cellar",
+  "recipe_wine_switch": "Suggest wines with this recipe",
+  "recipe_wine_switch_help": "Turn it off for recipes that need no wine (sauce, pastry, fruit salad…).",
+  "recipe_no_wine_action": "No wine for this recipe",
+  "recipe_no_wine_done": "No more wine suggested for this recipe. You can turn it back on in edit mode."
 }

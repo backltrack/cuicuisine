@@ -30,7 +30,9 @@ import '../common/name_entry_page.dart';
 import '../../widgets/recipe_widgets/quantity_selector_widget.dart';
 import '../../widgets/recipe_widgets/recipe_avatar.dart';
 import '../../utilities/open_recipe.dart';
-import '../../widgets/cellar_widgets/wine_tile.dart';
+import '../../models/cellar_model.dart';
+import '../../themes/colors.dart';
+import '../../widgets/cellar_widgets/wine_picker_sheet.dart';
 import '../../utilities/wine_pairing.dart';
 
 class MealPlanPage extends StatefulWidget {
@@ -120,6 +122,23 @@ class _MealPlanPageState extends State<MealPlanPage> {
     if (recipe != null && mounted) {
       await CourseTags.setRecipeCourse(recipe, book, choice.$1, choice.$2, LocaleMgr.getLocale(context));
     }
+  }
+
+  /// Wine of the user's cellar for a dish (suggestions first); shown with the
+  /// dish to every member of the menu.
+  Future<void> _chooseWine(MealPlan plan, PlannedMeal meal, PlannedDish dish) async {
+    final CellarWine? wine = await showWinePicker(context, dish);
+    if (wine == null) return;
+    await _setWine(plan, meal, dish, wine);
+  }
+
+  Future<void> _setWine(MealPlan plan, PlannedMeal meal, PlannedDish dish, CellarWine? wine) async {
+    final updated = meal.copy();
+    updated.dishes.firstWhere((d) => d.id == dish.id)
+      ..wineId = wine?.id ?? ''
+      ..wineLabel = wine?.label ?? ''
+      ..wineColor = wine?.color ?? '';
+    await _localMgr.upsertMeals(plan.id, [updated]);
   }
 
   Future<void> _removeDish(MealPlan plan, PlannedMeal meal, PlannedDish dish) async {
@@ -411,11 +430,6 @@ class _MealPlanPageState extends State<MealPlanPage> {
             ),
             for (final dish in dishes) _dishTile(context, plan, meal, dish, canWrite),
           ],
-          // wines of the user's cellar for the main dishes (nothing when none matches)
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: WineSuggestions(wines: WinePairing.forMeal(meal), dense: true),
-          ),
           if (canWrite)
             Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -453,6 +467,16 @@ class _MealPlanPageState extends State<MealPlanPage> {
         child: RecipeAvatar(recipe: _localMgr.getRecipe(dish.recipeId), radius: 22),
       ),
       title: Text(dish.recipeName, style: textStyle.copyWith(color: color)),
+      // chosen wine (from the cellar of the member who chose it)
+      subtitle: dish.hasWine
+          ? Row(
+              children: [
+                FaIcon(FontAwesomeIcons.wineBottle, size: 13, color: WineColors.of(WinePairing.normalizeColor(dish.wineColor))),
+                const SizedBox(width: 6),
+                Expanded(child: Text(dish.wineLabel, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ],
+            )
+          : null,
       onTap: () => accessible ? _openRecipe(dish) : _onLockedDish(plan, dish),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -460,10 +484,21 @@ class _MealPlanPageState extends State<MealPlanPage> {
           if (!accessible) FaIcon(FontAwesomeIcons.lock, size: 14, color: color),
           if (canWrite)
             PopupMenuButton<String>(
-              onSelected: (a) => a == 'course' ? _changeCourse(plan, meal, dish) : _removeDish(plan, meal, dish),
+              onSelected: (a) => switch (a) {
+                'course' => _changeCourse(plan, meal, dish),
+                'wine' => _chooseWine(plan, meal, dish),
+                'remove_wine' => _setWine(plan, meal, dish, null),
+                _ => _removeDish(plan, meal, dish),
+              },
               itemBuilder: (_) => [
                 if (accessible)
                   iconMenuItem(context, value: 'course', label: s.menu_course_custom, icon: FontAwesomeIcons.tag),
+                // a wine needs the user's cellar
+                if (accessible && WinePairing.cellarWines.isNotEmpty)
+                  iconMenuItem(context, value: 'wine', label: dish.hasWine ? s.menu_wine_change : s.menu_wine_choose,
+                      icon: FontAwesomeIcons.wineGlass),
+                if (dish.hasWine)
+                  iconMenuItem(context, value: 'remove_wine', label: s.menu_wine_remove, icon: FontAwesomeIcons.wineGlassEmpty),
                 iconMenuItem(context, value: 'remove', label: s.menu_remove_dish, icon: FontAwesomeIcons.xmark),
               ],
             )

@@ -10,3 +10,31 @@ AI backlog:
 
 
 
+Issues:
+
+- no wine option in recipe
+- no wine proposal in menu, should be a choice
+
+- recettes copiées : association ingrédients
+- menu: unitaire ou quantités calculées
+
+- search ingredient accents
+- ingredient name without accent after select
+- move ingredient handle overlaps with remove
+
+- refresh images after update
+- categories ingredients
+
+
+
+ 
+- liste des courses: supprimer un élément de la liste
+
+- season ingredients not displayed if always available
+
+
+
+Dans les menus, il ne faut pas proposer le vin directement. Le vin ne doit apparaitre avec le menu que s'il a été choisi. Il faut donc pouvoir choisir le vin sur un plat.
+
+Lors de la copie d'une recette dans un autre book, les ingrédients ne semblent pas réassociés. Quel est l'impact ? ça devrait passer par le même type d'interface que l'import depuis un site web pour créer fusionner les ingrédients.
+

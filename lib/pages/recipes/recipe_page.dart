@@ -20,6 +20,7 @@ import '../../widgets/shopping_widgets/shopping_add_flow.dart';
 import '../../widgets/recipe_widgets/book_picker_popup.dart';
 import '../../widgets/recipe_widgets/recipe_comments_widget.dart';
 import '../../widgets/core_widgets/section_card.dart';
+import '../../utilities/toast_notifier.dart';
 import '../../widgets/recipe_widgets/recipe_ingredients_widget.dart';
 import '../../widgets/recipe_widgets/recipe_steps_widget.dart';
 import '../../widgets/recipe_widgets/recipe_tags_widget.dart';
@@ -300,10 +301,28 @@ class _RecipePageState extends State<RecipePage> {
                   ? () => _openEdition("steps", {"recipeId": recipe.id, "steps": recipe.steps})
                   : null,
             );
-            // wines of the user's PLOC cellar (nothing when none matches)
+            // wines of the user's PLOC cellar (nothing when none matches);
+            // edit mode: whether wine goes with this recipe at all
+            final bool canEdit = userAccess.index > AccessLevel.read.index && DatabaseMgr().isCompatible;
+            final bool hasCellar = DatabaseMgr().localMgr.getCellar() != null;
             final Widget wines = isEditMode
-                ? const SizedBox.shrink()
-                : WineSuggestions(wines: WinePairing.forRecipe(recipe));
+                ? (hasCellar
+                    ? SectionCard(
+                        title: S.of(context).cellar_suggestions,
+                        icon: FontAwesomeIcons.wineGlass,
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(S.of(context).recipe_wine_switch),
+                          subtitle: Text(S.of(context).recipe_wine_switch_help),
+                          value: !recipe.noWine,
+                          onChanged: (v) => _setNoWine(!v),
+                        ),
+                      )
+                    : const SizedBox.shrink())
+                : WineSuggestions(
+                    wines: WinePairing.forRecipe(recipe),
+                    onDisable: canEdit ? () => _setNoWine(true, fromView: true) : null,
+                  );
 
             return SingleChildScrollView(
               child: Center(
@@ -392,6 +411,15 @@ class _RecipePageState extends State<RecipePage> {
 
   /// Two columns (ingredients | steps) from this width.
   static const double _twoColumnsWidth = 840;
+
+  /// No wine with this recipe (or wine again). From the suggestions: a toast
+  /// says where to turn them back on.
+  void _setNoWine(bool noWine, {bool fromView = false}) {
+    DatabaseMgr().localMgr.updateRecipe(recipe.id, RecipeUpdate(id: recipe.id, noWine: noWine));
+    updateRecipes = "reloadRecipes";
+    _reloadRecipe();
+    if (fromView) ToastNotifier().showInfo(S.of(context).recipe_no_wine_done);
+  }
 
   void _reloadRecipe() {
     final Recipe? tmp = DatabaseMgr().localMgr.getRecipe(recipe.id);

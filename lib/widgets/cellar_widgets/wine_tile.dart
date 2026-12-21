@@ -18,8 +18,9 @@ class WineTile extends StatelessWidget {
 
   /// Inside a [SectionCard]: aligned on the card content, no side padding.
   final bool inCard;
+  final VoidCallback? onTap;
 
-  const WineTile({super.key, required this.wine, this.dense = false, this.compatibility, this.inCard = false});
+  const WineTile({super.key, required this.wine, this.dense = false, this.compatibility, this.inCard = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +37,7 @@ class WineTile extends StatelessWidget {
       visualDensity: dense ? VisualDensity.compact : null,
       contentPadding: inCard ? EdgeInsets.zero : EdgeInsets.only(left: dense ? 8 : 16, right: 16),
       minLeadingWidth: 24,
+      onTap: onTap,
       leading: FaIcon(FontAwesomeIcons.wineBottle, size: dense ? 18 : 22, color: WineColors.of(WinePairing.normalizeColor(wine.color))),
       title: Text(wine.label, style: theme.textTheme.bodyLarge),
       subtitle: details.isEmpty ? null : Text(details, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -72,42 +74,32 @@ class _CompatibilityBadge extends StatelessWidget {
   }
 }
 
-/// "Wines from your cellar" for a dish: nothing at all when no wine matches.
-/// Dense (meal plan): a small title and compact rows, no card.
+/// "Wines from your cellar" for a recipe: nothing at all when no wine matches.
 class WineSuggestions extends StatelessWidget {
   final List<WineSuggestion> wines;
-  final bool dense;
+  /// "No wine for this recipe" button in the header (recipe editors).
+  final VoidCallback? onDisable;
 
-  const WineSuggestions({super.key, required this.wines, this.dense = false});
+  const WineSuggestions({super.key, required this.wines, this.onDisable});
 
   @override
   Widget build(BuildContext context) {
     if (wines.isEmpty) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    if (!dense) {
-      return SectionCard(
-        title: S.of(context).cellar_suggestions,
-        icon: FontAwesomeIcons.wineGlass,
-        child: Column(
-          children: wines.map((s) => WineTile(wine: s.wine, compatibility: s.compatibility, inCard: true)).toList(),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
-          child: Row(
-            children: [
-              FaIcon(FontAwesomeIcons.wineGlass, size: 14, color: theme.textTheme.bodyLarge!.color),
-              const SizedBox(width: 10),
-              Text(S.of(context).cellar_suggestions, style: theme.textTheme.bodyMedium),
-            ],
+    return SectionCard(
+      title: S.of(context).cellar_suggestions,
+      icon: FontAwesomeIcons.wineGlass,
+      actions: [
+        if (onDisable != null)
+          IconButton(
+            tooltip: S.of(context).recipe_no_wine_action,
+            visualDensity: VisualDensity.compact,
+            icon: const FaIcon(FontAwesomeIcons.eyeSlash, size: 18),
+            onPressed: onDisable,
           ),
-        ),
-        ...wines.map((s) => WineTile(wine: s.wine, dense: true, compatibility: s.compatibility)),
       ],
+      child: Column(
+        children: wines.map((s) => WineTile(wine: s.wine, compatibility: s.compatibility, inCard: true)).toList(),
+      ),
     );
   }
 }

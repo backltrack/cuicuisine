@@ -60,4 +60,12 @@ void main() {
     final bytes = await ClassicMenuTemplate().build(plan, s, 'fr');
     expect(bytes.length, greaterThan(1000));
   });
+
+  test('wine chosen for a dish: JSON, copy, old data', () {
+    final dish = PlannedDish(recipeId: 'r', recipeName: 'Baeckeoffe', wineId: '12', wineLabel: 'Riesling 2024', wineColor: 'Blanc');
+    final back = PlannedDish.fromJson(dish.toJson());
+    expect((back.wineId, back.wineLabel, back.wineColor, back.hasWine), ('12', 'Riesling 2024', 'Blanc', true));
+    expect(dish.copy().wineLabel, 'Riesling 2024');
+    expect(PlannedDish.fromJson({'id': 'd', 'recipeId': 'r'}).hasWine, isFalse, reason: 'dishes from before the wine');
+  });
 }

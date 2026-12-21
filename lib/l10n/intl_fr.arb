@@ -391,6 +391,11 @@
   "menu_guests_label": "Convives",
   "menu_add_dish": "Ajouter un plat",
   "menu_remove_dish": "Retirer le plat",
+  "menu_wine_choose": "Choisir un vin",
+  "menu_wine_change": "Changer le vin",
+  "menu_wine_remove": "Retirer le vin",
+  "menu_wine_for": "Vin pour « {dish} »",
+  "menu_wine_whole_cellar": "Toute ma cave",
   "menu_pick_recipe": "Choisir une recette",
   "menu_course_starter": "Entrée",
   "menu_course_main": "Plat",
@@ -522,5 +527,9 @@
   "cellar_delete": "Supprimer ma cave",
   "cellar_delete_confirm": "Supprimer la copie de ta cave dans Cuicuisine ? Ta cave PLOC n'est pas touchée.",
   "cellar_apogee": "Apogée {range}",
-  "cellar_suggestions": "Vins de ta cave"
+  "cellar_suggestions": "Vins de ta cave",
+  "recipe_wine_switch": "Proposer des vins avec cette recette",
+  "recipe_wine_switch_help": "Désactive-le pour les recettes qui ne demandent pas de vin (sauce, pâte, salade de fruits…).",
+  "recipe_no_wine_action": "Ne pas proposer de vin pour cette recette",
+  "recipe_no_wine_done": "Plus de vin proposé pour cette recette. Tu peux le réactiver en mode édition."
 }

@@ -1093,6 +1093,7 @@ class HiveConnector {
         steps: recipe.steps,
         tags: mappedTags,
         comments: recipe.comments,
+        noWine: recipe.noWine,
       ),
     );
   }

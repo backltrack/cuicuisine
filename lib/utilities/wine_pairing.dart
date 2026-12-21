@@ -352,7 +352,7 @@ class WinePairing {
   }
 
   /// Wines of the cellars chosen for the suggestions (all by default).
-  static List<CellarWine> get _cellarWines {
+  static List<CellarWine> get cellarWines {
     final wines = DatabaseMgr().localMgr.getCellar()?.wines ?? const <CellarWine>[];
     final Set<String> excluded = DatabaseMgr().localMgr.loadExcludedCellars();
     if (excluded.isEmpty) return wines;
@@ -363,28 +363,18 @@ class WinePairing {
       .map((i) => DishIngredient(i.getName(), estimateGrams(i.quantity, i.getUnit(), i.getDensity())));
 
   static List<WineSuggestion> forRecipe(Recipe recipe) {
-    if (_cellarWines.isEmpty) return [];
+    if (recipe.noWine || cellarWines.isEmpty) return [];
     final (String, String) course =
         CourseTags.courseOfRecipe(recipe, DatabaseMgr().localMgr.findBookForRecipe(recipe.id)) ?? ('main', '');
     return suggest(
-      _cellarWines,
+      cellarWines,
       profile(_ingredientsOf(recipe), recipeName: recipe.name, course: course.$1, customCourse: course.$2),
     );
   }
 
-  /// For a menu meal: its main dishes decide (else its other dishes).
-  static List<WineSuggestion> forMeal(PlannedMeal meal) {
-    if (_cellarWines.isEmpty || meal.dishes.isEmpty) return [];
-    final mains = meal.dishes.where((d) => d.course == 'main').toList();
-    final dishes = mains.isNotEmpty ? mains : meal.dishes;
-    final PlannedDish first = dishes.first;
-    final ingredients = <DishIngredient>[
-      for (final dish in dishes)
-        if (DatabaseMgr().localMgr.getRecipe(dish.recipeId) case final Recipe recipe) ..._ingredientsOf(recipe),
-    ];
-    return suggest(
-      _cellarWines,
-      profile(ingredients, recipeName: dishes.map((d) => d.recipeName).join(' '), course: first.course, customCourse: first.customCourse),
-    );
+  /// Suggestions for a dish of a menu (its recipe, when on this device).
+  static List<WineSuggestion> forDish(PlannedDish dish) {
+    final Recipe? recipe = DatabaseMgr().localMgr.getRecipe(dish.recipeId);
+    return recipe == null ? [] : forRecipe(recipe);
   }
 }

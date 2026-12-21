@@ -215,6 +215,9 @@ class Recipe extends HiveObject implements DatabaseObject {
   DateTime? lastUpdate;
   @HiveField(14)
   bool isDirty;
+  /// No wine goes with this recipe (fruit salad, sauce...): no suggestion.
+  @HiveField(15, defaultValue: false)
+  bool noWine;
 
   Recipe(
   {
@@ -232,7 +235,8 @@ class Recipe extends HiveObject implements DatabaseObject {
     this.comments=const [],
     required this.creationDate,
     this.lastUpdate,
-    this.isDirty=true
+    this.isDirty=true,
+    this.noWine=false,
   }) {
     lastUpdate ??= DateTime.now().toUtc();
   }
@@ -252,7 +256,8 @@ class Recipe extends HiveObject implements DatabaseObject {
       steps: List.generate(data['steps'].length, (index) => RecipeStep.fromJson(data['steps'][index])),
       comments: List.generate(data['comments'].length, (index) => Comment.fromJson(data['comments'][index])),
       creationDate: DateTime.parse(data['creationDate']),
-      lastUpdate: DateTime.parse(data['lastUpdate'])
+      lastUpdate: DateTime.parse(data['lastUpdate']),
+      noWine: data['noWine'] == true,
     );
   }
 
@@ -271,7 +276,8 @@ class Recipe extends HiveObject implements DatabaseObject {
       steps: [...recipe.steps],
       comments: [...recipe.comments],
       creationDate: recipe.creationDate,
-      lastUpdate: recipe.lastUpdate
+      lastUpdate: recipe.lastUpdate,
+      noWine: recipe.noWine,
     );
   }
 
@@ -303,6 +309,7 @@ class Recipe extends HiveObject implements DatabaseObject {
     steps = List.generate(recipe.steps.length, (index) => recipe.steps[index].copy());
     comments = List.generate(recipe.comments.length, (index) => recipe.comments[index].copy());
     lastUpdate = recipe.lastUpdate;
+    noWine = recipe.noWine;
   }
 
   void copyFromUpdate(RecipeUpdate recipeUpdate) {
@@ -317,6 +324,7 @@ class Recipe extends HiveObject implements DatabaseObject {
     recipeIngredients = recipeUpdate.recipeIngredients != null ? List.generate(recipeUpdate.recipeIngredients!.length, (index) => recipeUpdate.recipeIngredients![index].copy()) : recipeIngredients;
     steps = recipeUpdate.steps != null ? List.generate(recipeUpdate.steps!.length, (index) => recipeUpdate.steps![index].copy()) : steps;
     comments = recipeUpdate.comments != null ? List.generate(recipeUpdate.comments!.length, (index) => recipeUpdate.comments![index].copy()) : comments;
+    noWine = recipeUpdate.noWine ?? noWine;
   }
 
   int getTotalTime() {
