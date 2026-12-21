@@ -500,6 +500,8 @@
   "discover_in_season": "De saison en {month}",
   "discover_seasonal_recipes": "Recettes de saison",
   "discover_seasonal_with": "Avec : {produces}",
+  "discover_all_year": "Toute l'année",
+  "shopping_remove_item": "Retirer de la liste",
   "calendar_title": "Calendrier des fruits et légumes",
   "calendar_open": "Voir le calendrier",
   "calendar_fruits": "Fruits",

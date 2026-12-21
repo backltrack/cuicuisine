@@ -181,25 +181,45 @@ class _DiscoverPageState extends State<DiscoverPage> {
     );
   }
 
+  /// Fruits and vegetables of the month, then those found all year round.
   Widget _seasonChips(BuildContext context, String locale) {
+    final s = S.of(context);
     final theme = Theme.of(context);
     final TextStyle textStyle = theme.textTheme.bodyLarge!;
-    final List<Produce> produces = Seasonality.producesOfMonth(_month).where((p) => !p.allYear).toList()
+    final List<Produce> month = Seasonality.producesOfMonth(_month)
       ..sort((a, b) => a.name(locale).compareTo(b.name(locale)));
+    final seasonal = month.where((p) => !p.allYear).toList();
+    final allYear = month.where((p) => p.allYear).toList();
+
+    Widget chips(List<Produce> produces, Color iconColor) => Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: produces
+              .map((p) => Chip(
+                    avatar: FaIcon(p.kind == ProduceKind.fruit ? FontAwesomeIcons.appleWhole : FontAwesomeIcons.carrot,
+                        size: 12, color: iconColor),
+                    label: Text(beautifyName(p.name(locale)), style: textStyle),
+                    backgroundColor: theme.cardColor,
+                    side: BorderSide(color: textStyle.color!.withValues(alpha: .25)),
+                  ))
+              .toList(),
+        );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: produces
-            .map((p) => Chip(
-                  avatar: FaIcon(p.kind == ProduceKind.fruit ? FontAwesomeIcons.appleWhole : FontAwesomeIcons.carrot,
-                      size: 12, color: StatusColors.success),
-                  label: Text(beautifyName(p.name(locale)), style: textStyle),
-                  backgroundColor: theme.cardColor,
-                  side: BorderSide(color: textStyle.color!.withValues(alpha: .25)),
-                ))
-            .toList(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          chips(seasonal, StatusColors.success),
+          if (allYear.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+              child: Text(s.discover_all_year, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+            ),
+            // available all year: not highlighted as "in season"
+            chips(allYear, textStyle.color!.withValues(alpha: .6)),
+          ],
+        ],
       ),
     );
   }
