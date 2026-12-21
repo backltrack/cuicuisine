@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../utilities/linux_data_dir.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -45,9 +46,7 @@ class HiveConnector {
   Future<void> initialize() async {
     if (!kIsWeb) {
       if (Platform.isLinux) {
-        Hive.init(
-          '${Platform.environment['HOME']}/.local/share/com.example.cuicuisine/hive',
-        );
+        Hive.init('${LinuxDataDir.path}/hive');
       } else {
         final appDocumentDir = await path_provider
             .getApplicationDocumentsDirectory();
@@ -62,6 +61,7 @@ class HiveConnector {
       ..registerAdapter(BookIngredientAdapter())
       ..registerAdapter(TagAdapter())
       ..registerAdapter(RecipeStepAdapter())
+      ..registerAdapter(IngredientSectionAdapter())
       ..registerAdapter(RecipeAdapter())
       ..registerAdapter(UserUpdateAdapter())
       ..registerAdapter(BookUpdateAdapter())
@@ -1052,7 +1052,8 @@ class HiveConnector {
   /// Copies [recipe] into [destinationBookId]. Another book: pass the
   /// [ingredients] mapped to the destination book's ingredients (see
   /// RecipeCopyPage), else the copy would depend on the source book.
-  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId, {List<Ingredient>? ingredients}) async {
+  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId,
+      {List<Ingredient>? ingredients, List<IngredientSection>? ingredientSections}) async {
     AccessLevel? accessLevel = getUserAccess(destinationBookId);
     if (accessLevel == null || accessLevel.index == AccessLevel.read.index) {
       _log.warning("access denied for book");
@@ -1097,6 +1098,7 @@ class HiveConnector {
         tags: mappedTags,
         comments: recipe.comments,
         noWine: recipe.noWine,
+        ingredientSections: ingredientSections ?? recipe.ingredientSections,
       ),
     );
   }

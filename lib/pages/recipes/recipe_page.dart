@@ -277,10 +277,12 @@ class _RecipePageState extends State<RecipePage> {
               defaultQuantity: recipe.quantity,
               quantityType: recipe.quantityType,
               recipeId: recipe.id,
+              sections: recipe.ingredientSections,
               onEdit: isEditMode
                   ? () => _openEdition("ingredients", {
                         "id": recipe.id,
                         "ingredients": recipe.recipeIngredients,
+                        "sections": recipe.ingredientSections,
                         "quantity": recipe.quantity,
                         "quantityType": recipe.quantityType,
                       })
@@ -448,7 +450,11 @@ class _RecipePageState extends State<RecipePage> {
                       context,
                       "${RecipePage.route}/${recipe.id}/edition/images",
                       arguments: {"recipe": recipe},
-                    ).then((_) => _reloadRecipe());
+                    ).then((_) {
+                      // the lists show the first picture: refresh them on return
+                      updateRecipes = "reloadRecipes";
+                      _reloadRecipe();
+                    });
                   },
                 )
               : IconButton(

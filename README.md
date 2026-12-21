@@ -50,6 +50,23 @@ The Hive models (`lib/models/*.dart`) use `@HiveType`/`@HiveField` annotations a
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+## App id and release signing
+
+The app id is `com.backltrack.cuicuisine` (Android `applicationId`, Linux `APPLICATION_ID`). It used to be `com.example.cuicuisine`: on Android that was another app, so it has to be uninstalled once (sync first: changes not yet sent to the server would be lost) before installing the new one. On Linux, the data folder `~/.local/share/com.example.cuicuisine` is renamed automatically on the first launch (`lib/utilities/linux_data_dir.dart`).
+
+### Release signing
+
+Android only installs an update signed with the same key as the installed app, so release APKs are always signed with the release key, never with the per-machine debug key. Without `android/key.properties`, `scripts/build.sh` and any release build stop with an error.
+
+Create the key once (keep it **outside** the repository, and back it up with its passwords: if it is lost, installed apps can no longer be updated):
+
+```sh
+mkdir -p ~/keys
+keytool -genkey -v -keystore ~/keys/cuicuisine-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias cuicuisine
+```
+
+Then copy `android/key.properties.example` to `android/key.properties` (ignored by git) and fill in the keystore path and passwords. To build on another machine, copy the `.jks` file and `android/key.properties` there.
+
 ## Bumping the schema version after a data model change
 
 Whenever you add/change/remove a `@HiveField` on `AppUser`, `Recipe`, `Book`, or any other Hive model in `lib/models/data_model.dart` (or `update_model.dart`/`sync_model.dart`), existing installs already have data on disk in the old shape. To migrate it, bump `HiveMigration.currentVersion` in `lib/database/hive_migration.dart`:

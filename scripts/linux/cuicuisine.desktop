@@ -12,4 +12,4 @@ Terminal=false
 Categories=Utility;Food;
 
 StartupNotify=true
-StartupWMClass=cuicuisine
+StartupWMClass=com.backltrack.cuicuisine

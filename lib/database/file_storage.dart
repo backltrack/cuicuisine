@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../utilities/linux_data_dir.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -26,7 +27,7 @@ class FileStorage {
   void init() async {
     if (!kIsWeb) {
       if (Platform.isLinux) {
-        storagePath = '${Platform.environment['HOME']}/.local/share/com.example.cuicuisine/';
+        storagePath = '${LinuxDataDir.path}/';
       }
       else {
         Directory documentDirectoryPath = await getApplicationDocumentsDirectory();

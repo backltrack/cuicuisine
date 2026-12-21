@@ -1,0 +1,6 @@
+# Copy to android/key.properties (never committed: see android/.gitignore)
+# and fill in. The keystore itself stays outside the repository.
+storeFile=/home/YOU/keys/cuicuisine-release.jks
+storePassword=
+keyAlias=cuicuisine
+keyPassword=

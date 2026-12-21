@@ -89,7 +89,14 @@ class RecipePdfView extends StatelessWidget {
             const SizedBox(height: 24),
             Text(s.ingredient_widget_title, style: _textSection),
             const SizedBox(height: 8),
-            ...recipe.recipeIngredients.map((ing) {
+            // by category (title before its ingredients)
+            for (final (section, indexes) in recipe.ingredientGroups()) ...[
+              if (section != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(section, style: _textPrimary.copyWith(fontWeight: FontWeight.bold)),
+                ),
+            ...indexes.map((i) => recipe.recipeIngredients[i]).map((ing) {
               final name = ing.getName();
               final unit = ing.getUnit();
               final qty  = _formatQty(ing.quantity);
@@ -104,6 +111,7 @@ class RecipePdfView extends StatelessWidget {
                 ),
               );
             }),
+            ],
           ],
 
           // ── Steps ─────────────────────────────────────────────────────

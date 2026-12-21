@@ -94,7 +94,10 @@ class _RecipeCopyPageState extends State<RecipeCopyPage> {
     // ingredients created by this copy, by normalized name (no duplicates)
     final Map<String, BookIngredient> created = {};
     final List<Ingredient> ingredients = [];
+    // new index of each kept ingredient (ignored lines shift the categories)
+    final List<int> keptBefore = [];
     for (final line in _lines) {
+      keptBefore.add(ingredients.length);
       final Ingredient ing = line.ingredient;
       // what the recipe really uses (its own unit / density, or the source ingredient's)
       final String unit = ing.getUnit();
@@ -129,7 +132,13 @@ class _RecipeCopyPageState extends State<RecipeCopyPage> {
           break;
       }
     }
-    await localMgr.duplicateRecipe(widget.recipe, widget.destinationBookId, ingredients: ingredients);
+    keptBefore.add(ingredients.length);
+    final sections = [
+      for (final s in widget.recipe.ingredientSections)
+        IngredientSection(name: s.name, start: keptBefore[s.start.clamp(0, keptBefore.length - 1)]),
+    ];
+    await localMgr.duplicateRecipe(widget.recipe, widget.destinationBookId,
+        ingredients: ingredients, ingredientSections: sections);
     if (mounted) Navigator.pop(context, true);
   }
 

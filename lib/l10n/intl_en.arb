@@ -54,6 +54,11 @@
   "time_minutes_abr": "min",
 
   "ingredient_widget_title": "Ingredients",
+  "ingredient_section_add": "Category",
+  "ingredient_section_title": "Ingredient category",
+  "ingredient_section_name": "Name (sauce, dough, icing…)",
+  "ingredient_section_rename": "Rename the category",
+  "ingredient_section_remove": "Remove the category (its ingredients stay)",
   "ingredient_widget_quantity_type": "People",
   "ingredient_quantity_type_dialog_name": "Quantity type",
   "ingredient_quantity_type_dialog_label": "Type",

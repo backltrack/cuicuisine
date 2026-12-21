@@ -151,7 +151,14 @@ List<pw.Widget> _buildContent(
       pw.SizedBox(height: 20),
       pw.Text(s.ingredient_widget_title, style: styleSection),
       pw.Divider(thickness: 0.5),
-      ...recipe.recipeIngredients.map(
+      // by category (title before its ingredients)
+      for (final (section, indexes) in recipe.ingredientGroups()) ...[
+        if (section != null)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 8, bottom: 2),
+            child: pw.Text(section, style: styleBody.copyWith(fontWeight: pw.FontWeight.bold)),
+          ),
+      ...indexes.map((i) => recipe.recipeIngredients[i]).map(
         (ing) => pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 3),
           child: pw.Row(
@@ -168,6 +175,7 @@ List<pw.Widget> _buildContent(
           ),
         ),
       ),
+      ],
     ],
 
     // ── Steps ──────────────────────────────────────────────────────────

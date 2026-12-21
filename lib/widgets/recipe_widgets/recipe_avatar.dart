@@ -20,6 +20,10 @@ class RecipeAvatar extends StatefulWidget {
 
 class _RecipeAvatarState extends State<RecipeAvatar> {
   Future<Image>? _imageFuture;
+  /// Recipe and picture shown: kept here, because the recipe is a Hive object
+  /// changed in place (old and new widget hold the same, already updated one).
+  String? _recipeId;
+  String? _pictureId;
 
   @override
   void initState() {
@@ -30,16 +34,18 @@ class _RecipeAvatarState extends State<RecipeAvatar> {
   @override
   void didUpdateWidget(RecipeAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.recipe?.id != widget.recipe?.id ||
-        oldWidget.recipe?.pictures.length != widget.recipe?.pictures.length) {
+    // another recipe, or its first picture replaced / reordered / removed
+    if (widget.recipe?.id != _recipeId || widget.recipe?.pictures.firstOrNull != _pictureId) {
       _updateImageFuture();
     }
   }
 
   void _updateImageFuture() {
     final recipe = widget.recipe;
-    _imageFuture = recipe != null && recipe.pictures.isNotEmpty
-        ? DatabaseMgr().localMgr.getFirstRecipeImage(recipe.id)
+    _recipeId = recipe?.id;
+    _pictureId = recipe?.pictures.firstOrNull;
+    _imageFuture = recipe != null && _pictureId != null
+        ? DatabaseMgr().localMgr.getRecipeImage(recipe.id, _pictureId!)
         : null;
   }
 
