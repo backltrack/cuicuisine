@@ -76,4 +76,20 @@ void main() {
       expect(out.single.quantity, isNull);
     });
   });
+
+  test('an ingredient of several recipes added together lists them all', () {
+    final m = ShoppingMerger(Unit('fr'));
+    ShoppingCandidate c(String recipe) => ShoppingCandidate(name: 'beurre', quantity: 50, unit: 'g', aisle: 'x',
+        source: ShoppingSource(recipeId: recipe, recipeName: recipe));
+    // new line
+    final added = m.apply(m.plan([c('Quiche'), c('Tarte'), c('Crumble'), c('Tarte')], []));
+    expect(added.single.quantity, 200);
+    expect(added.single.sources.map((s) => s.recipeName), ['Quiche', 'Tarte', 'Crumble']);
+    // merged into an existing line
+    final existing = ShoppingItem(name: 'beurre', quantity: 100, unit: 'g',
+        sources: [ShoppingSource(recipeId: 'Cake', recipeName: 'Cake')]);
+    final merged = m.apply(m.plan([c('Quiche'), c('Tarte')], [existing]));
+    expect(merged.single.quantity, 200);
+    expect(merged.single.sources.map((s) => s.recipeName), ['Cake', 'Quiche', 'Tarte']);
+  });
 }

@@ -20,8 +20,10 @@ class RecipeIngredientsWidget extends StatefulWidget {
   final VoidCallback? onEdit;
   /// Recipe of these ingredients (links to other recipes).
   final String? recipeId;
+  /// Categories of the ingredients ("Sauce", "Pâte"...).
+  final List<IngredientSection> sections;
 
-  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity, this.onEdit, this.recipeId});
+  const RecipeIngredientsWidget({super.key, required this.ingredients, required this.quantityType, required this.defaultQuantity, this.onEdit, this.recipeId, this.sections = const []});
 
   @override
   _RecipeIngredientsWidgetState createState() => _RecipeIngredientsWidgetState();
@@ -68,6 +70,34 @@ class _RecipeIngredientsWidgetState extends State<RecipeIngredientsWidget> {
     }
   }
 
+  /// Category titles and ingredient tiles; folded: the first ingredients only.
+  List<Widget> _ingredientRows(BuildContext context) {
+    final theme = Theme.of(context);
+    final int shown = _isListViewOpened ? widget.ingredients.length : min(_maxIngredientDisplay, widget.ingredients.length);
+    final double quantityRatio = _quantity * _multiplier / widget.defaultQuantity.toDouble();
+    final rows = <Widget>[];
+    for (final (name, indexes) in IngredientSection.group(widget.sections, widget.ingredients.length)) {
+      final visible = indexes.where((i) => i < shown).toList();
+      // folded list: no title for a category whose ingredients are hidden
+      if (visible.isEmpty && indexes.isNotEmpty) continue;
+      if (name != null && (visible.isNotEmpty || _isListViewOpened || indexes.isEmpty && shown == widget.ingredients.length)) {
+        rows.add(Padding(
+          padding: EdgeInsets.fromLTRB(4, rows.isEmpty ? 0 : 12, 4, 4),
+          child: Text(name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)),
+        ));
+      }
+      for (final i in visible) {
+        rows.add(IngredientTile(
+          ingredient: widget.ingredients[i],
+          locale: locale!,
+          quantityRatio: quantityRatio,
+          recipeId: widget.recipeId,
+        ));
+      }
+    }
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
     _log.fine("build: qty=$_quantity type=${widget.quantityType}");
@@ -97,19 +127,10 @@ class _RecipeIngredientsWidgetState extends State<RecipeIngredientsWidget> {
           ),
 
           const SizedBox(height: 12),
-          //Ingredient Viewer
+          //Ingredient Viewer, by category
           Column(
-            children: List<Widget>.generate(_isListViewOpened ? widget.ingredients.length : [_maxIngredientDisplay, widget.ingredients.length].reduce(min), (ingredientIndex) {
-              Ingredient ingredient = widget.ingredients[ingredientIndex];
-              double quantityRatio = _quantity * _multiplier / widget.defaultQuantity.toDouble();
-
-              return IngredientTile(
-                ingredient: ingredient,
-                locale: locale!,
-                quantityRatio: quantityRatio,
-                recipeId: widget.recipeId,
-              );
-            })
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _ingredientRows(context),
           ),
           // Expand button
           if (widget.ingredients.length > _maxIngredientDisplay) IconButton(

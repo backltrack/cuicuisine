@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# generated code (Hive adapters *.g.dart) is not committed: generate it first
+# generated code is not committed: generate it first
+# (Hive adapters *.g.dart, and lib/generated/ = translations from lib/l10n/*.arb)
 flutter pub get || exit 1
+dart run intl_utils:generate || exit 1
 dart run build_runner build --delete-conflicting-outputs || exit 1
 
 # same version / build number scheme as scripts/build.sh

@@ -1,4 +1,5 @@
 import 'package:cuicuisine/pages/recipes/recipe_name_page.dart';
+import 'recipes/recipe_copy_page.dart';
 import 'package:cuicuisine/themes/theme_mgr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
@@ -35,7 +36,6 @@ import '../widgets/recipe_widgets/recipe_card_tile.dart';
 import '../widgets/recipe_widgets/recipe_list_tile.dart';
 import '../widgets/recipe_widgets/recipe_toolbar.dart';
 import '../widgets/recipe_widgets/recipe_popup_menu.dart';
-import '../widgets/recipe_widgets/book_picker_popup.dart';
 import '../widgets/recipe_widgets/recipe_panel_widget.dart';
 import '../utilities/breakpoints.dart';
 import '../utilities/logger.dart';
@@ -245,15 +245,10 @@ class _HomePageState extends State<HomePage> {
             case "add_to_shopping_list":
               return showAddToShoppingListSheet(context, recipe);
             case "copy_into":
-              return showBookPickerDialog(
-                context: context,
-                books: DatabaseMgr().localMgr.getUserBooks(
-                  getWritableOnly: true,
-                ),
-              ).then((bookId) async {
-                if (bookId != null) {
-                  _log.fine("copying '${recipe.name}' to $bookId");
-                  DatabaseMgr().localMgr.duplicateRecipe(recipe, bookId);
+              // destination book, then its ingredients (other book)
+              return copyRecipeToBook(context, recipe).then((copied) async {
+                if (copied && mounted) {
+                  _log.fine("copied '${recipe.name}'");
                   // update books and recipes
                   books = DatabaseMgr().localMgr.getUserBooks();
                   recipes = DatabaseMgr().localMgr.getRecipesFromBook(

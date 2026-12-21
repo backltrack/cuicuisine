@@ -215,6 +215,14 @@ class Recipe extends HiveObject implements DatabaseObject {
   DateTime? lastUpdate;
   @HiveField(14)
   bool isDirty;
+  /// No wine goes with this recipe (fruit salad, sauce...): no suggestion.
+  @HiveField(15, defaultValue: false)
+  bool noWine;
+  /// Categories of the ingredients ("Sauce", "Pâte"...), specific to this
+  /// recipe, ordered by [IngredientSection.start]: the ingredients are not
+  /// changed. Those before the first section have none.
+  @HiveField(16, defaultValue: [])
+  List<IngredientSection> ingredientSections;
 
   Recipe(
   {
@@ -232,7 +240,9 @@ class Recipe extends HiveObject implements DatabaseObject {
     this.comments=const [],
     required this.creationDate,
     this.lastUpdate,
-    this.isDirty=true
+    this.isDirty=true,
+    this.noWine=false,
+    this.ingredientSections=const [],
   }) {
     lastUpdate ??= DateTime.now().toUtc();
   }
@@ -252,7 +262,11 @@ class Recipe extends HiveObject implements DatabaseObject {
       steps: List.generate(data['steps'].length, (index) => RecipeStep.fromJson(data['steps'][index])),
       comments: List.generate(data['comments'].length, (index) => Comment.fromJson(data['comments'][index])),
       creationDate: DateTime.parse(data['creationDate']),
-      lastUpdate: DateTime.parse(data['lastUpdate'])
+      lastUpdate: DateTime.parse(data['lastUpdate']),
+      noWine: data['noWine'] == true,
+      ingredientSections: [
+        for (final s in (data['ingredientSections'] as List? ?? const [])) IngredientSection.fromJson(s),
+      ],
     );
   }
 
@@ -271,7 +285,9 @@ class Recipe extends HiveObject implements DatabaseObject {
       steps: [...recipe.steps],
       comments: [...recipe.comments],
       creationDate: recipe.creationDate,
-      lastUpdate: recipe.lastUpdate
+      lastUpdate: recipe.lastUpdate,
+      noWine: recipe.noWine,
+      ingredientSections: recipe.ingredientSections.map((s) => s.copy()).toList(),
     );
   }
 
@@ -303,6 +319,8 @@ class Recipe extends HiveObject implements DatabaseObject {
     steps = List.generate(recipe.steps.length, (index) => recipe.steps[index].copy());
     comments = List.generate(recipe.comments.length, (index) => recipe.comments[index].copy());
     lastUpdate = recipe.lastUpdate;
+    noWine = recipe.noWine;
+    ingredientSections = recipe.ingredientSections.map((s) => s.copy()).toList();
   }
 
   void copyFromUpdate(RecipeUpdate recipeUpdate) {
@@ -317,10 +335,28 @@ class Recipe extends HiveObject implements DatabaseObject {
     recipeIngredients = recipeUpdate.recipeIngredients != null ? List.generate(recipeUpdate.recipeIngredients!.length, (index) => recipeUpdate.recipeIngredients![index].copy()) : recipeIngredients;
     steps = recipeUpdate.steps != null ? List.generate(recipeUpdate.steps!.length, (index) => recipeUpdate.steps![index].copy()) : steps;
     comments = recipeUpdate.comments != null ? List.generate(recipeUpdate.comments!.length, (index) => recipeUpdate.comments![index].copy()) : comments;
+    noWine = recipeUpdate.noWine ?? noWine;
+    ingredientSections = recipeUpdate.ingredientSections?.map((s) => s.copy()).toList() ?? ingredientSections;
   }
+
+  /// Ingredients by category, in order: (section name, ingredient indexes);
+  /// null name for the ingredients before the first section. Empty sections
+  /// are kept (just created, ingredients to come).
+  List<(String?, List<int>)> ingredientGroups() =>
+      IngredientSection.group(ingredientSections, recipeIngredients.length);
 
   int getTotalTime() {
     return preparationTime + cookingTime + waitingTime;
+  }
+
+  static const Set<String> _personWords = {'personne', 'personnes', 'pers', 'person', 'persons', 'people', 'convive', 'convives'};
+
+  /// Quantity counted in persons ("4 personnes"; no type is shown as
+  /// "Personnes"): a menu scales it to the meal's guests. Other types ("1
+  /// tarte", "12 crêpes") are not about people.
+  bool get servesPersons {
+    final String type = quantityType.toLowerCase().replaceAll('.', '').trim();
+    return type.isEmpty || _personWords.contains(type);
   }
 }
 
@@ -355,6 +391,68 @@ class Comment extends HiveObject {
 
   Comment copy() {
     return Comment(comment: comment, userId: userId, initials: initials);
+  }
+}
+
+/// Category of a recipe's ingredients ("Sauce"): its name and the index of its
+/// first ingredient in Recipe.recipeIngredients.
+@HiveType(typeId: 30)
+class IngredientSection {
+  @HiveField(0)
+  String name;
+  @HiveField(1)
+  int start;
+
+  IngredientSection({required this.name, required this.start});
+
+  Map<String, dynamic> toJson() => {'name': name, 'start': start};
+
+  factory IngredientSection.fromJson(dynamic data) => IngredientSection(
+        name: (data['name'] as String?) ?? '',
+        start: (data['start'] as num?)?.toInt() ?? 0,
+      );
+
+  IngredientSection copy() => IngredientSection(name: name, start: start);
+
+  /// One list for the edition: each section title before its ingredients.
+  static List<Object> interleave(List<Ingredient> ingredients, List<IngredientSection> sections) => [
+        for (final (name, indexes) in group(sections, ingredients.length)) ...[
+          if (name != null) IngredientSection(name: name, start: 0),
+          for (final i in indexes) ingredients[i],
+        ],
+      ];
+
+  /// Back from [interleave]: the ingredients, and the sections starting at the
+  /// ingredient that follows their title.
+  static (List<Ingredient>, List<IngredientSection>) split(List<Object> items) {
+    final ingredients = <Ingredient>[];
+    final sections = <IngredientSection>[];
+    for (final item in items) {
+      if (item is Ingredient) {
+        ingredients.add(item);
+      } else if (item is IngredientSection) {
+        sections.add(IngredientSection(name: item.name, start: ingredients.length));
+      }
+    }
+    return (ingredients, sections);
+  }
+
+  /// Groups [count] ingredients by [sections] (see Recipe.ingredientGroups).
+  static List<(String?, List<int>)> group(List<IngredientSection> sections, int count) {
+    final sorted = [...sections]..sort((a, b) => a.start.compareTo(b.start));
+    final groups = <(String?, List<int>)>[];
+    int next = 0;
+    // ingredients before the first section
+    final int firstStart = sorted.isEmpty ? count : sorted.first.start.clamp(0, count);
+    if (firstStart > 0) groups.add((null, [for (int i = 0; i < firstStart; i++) i]));
+    next = firstStart;
+    for (int k = 0; k < sorted.length; k++) {
+      final int start = sorted[k].start.clamp(next, count);
+      final int end = k + 1 < sorted.length ? sorted[k + 1].start.clamp(start, count) : count;
+      groups.add((sorted[k].name, [for (int i = start; i < end; i++) i]));
+      next = end;
+    }
+    return groups;
   }
 }
 

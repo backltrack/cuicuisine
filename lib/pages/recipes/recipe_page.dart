@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'recipe_copy_page.dart';
 import 'package:cuicuisine/database/database_mgr.dart';
 import 'package:cuicuisine/models/update_model.dart';
 import 'package:flutter/foundation.dart';
@@ -17,9 +18,9 @@ import '../../widgets/recipe_widgets/image_popup.dart';
 import '../../widgets/recipe_widgets/image_slideshow.dart';
 import '../../widgets/recipe_widgets/recipe_popup_menu.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
-import '../../widgets/recipe_widgets/book_picker_popup.dart';
 import '../../widgets/recipe_widgets/recipe_comments_widget.dart';
 import '../../widgets/core_widgets/section_card.dart';
+import '../../utilities/toast_notifier.dart';
 import '../../widgets/recipe_widgets/recipe_ingredients_widget.dart';
 import '../../widgets/recipe_widgets/recipe_steps_widget.dart';
 import '../../widgets/recipe_widgets/recipe_tags_widget.dart';
@@ -157,19 +158,10 @@ class _RecipePageState extends State<RecipePage> {
                           case "add_to_shopping_list":
                             return showAddToShoppingListSheet(context, recipe);
                           case "copy_into":
-                            return showBookPickerDialog(
-                              context: context,
-                              books: DatabaseMgr().localMgr.getUserBooks(
-                                getWritableOnly: true,
-                              ),
-                            ).then((bookId) async {
-                              if (bookId != null) {
-                                DatabaseMgr().localMgr.duplicateRecipe(
-                                  recipe,
-                                  bookId,
-                                );
-                                if (mounted)
-                                  Navigator.pop(context, "reloadBooks");
+                            // destination book, then its ingredients (other book)
+                            return copyRecipeToBook(context, recipe).then((copied) {
+                              if (copied && mounted) {
+                                Navigator.pop(context, "reloadBooks");
                               }
                             });
                           case "share":
@@ -285,10 +277,12 @@ class _RecipePageState extends State<RecipePage> {
               defaultQuantity: recipe.quantity,
               quantityType: recipe.quantityType,
               recipeId: recipe.id,
+              sections: recipe.ingredientSections,
               onEdit: isEditMode
                   ? () => _openEdition("ingredients", {
                         "id": recipe.id,
                         "ingredients": recipe.recipeIngredients,
+                        "sections": recipe.ingredientSections,
                         "quantity": recipe.quantity,
                         "quantityType": recipe.quantityType,
                       })
@@ -300,10 +294,28 @@ class _RecipePageState extends State<RecipePage> {
                   ? () => _openEdition("steps", {"recipeId": recipe.id, "steps": recipe.steps})
                   : null,
             );
-            // wines of the user's PLOC cellar (nothing when none matches)
+            // wines of the user's PLOC cellar (nothing when none matches);
+            // edit mode: whether wine goes with this recipe at all
+            final bool canEdit = userAccess.index > AccessLevel.read.index && DatabaseMgr().isCompatible;
+            final bool hasCellar = DatabaseMgr().localMgr.getCellar() != null;
             final Widget wines = isEditMode
-                ? const SizedBox.shrink()
-                : WineSuggestions(wines: WinePairing.forRecipe(recipe));
+                ? (hasCellar
+                    ? SectionCard(
+                        title: S.of(context).cellar_suggestions,
+                        icon: FontAwesomeIcons.wineGlass,
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(S.of(context).recipe_wine_switch),
+                          subtitle: Text(S.of(context).recipe_wine_switch_help),
+                          value: !recipe.noWine,
+                          onChanged: (v) => _setNoWine(!v),
+                        ),
+                      )
+                    : const SizedBox.shrink())
+                : WineSuggestions(
+                    wines: WinePairing.forRecipe(recipe),
+                    onDisable: canEdit ? () => _setNoWine(true, fromView: true) : null,
+                  );
 
             return SingleChildScrollView(
               child: Center(
@@ -393,6 +405,15 @@ class _RecipePageState extends State<RecipePage> {
   /// Two columns (ingredients | steps) from this width.
   static const double _twoColumnsWidth = 840;
 
+  /// No wine with this recipe (or wine again). From the suggestions: a toast
+  /// says where to turn them back on.
+  void _setNoWine(bool noWine, {bool fromView = false}) {
+    DatabaseMgr().localMgr.updateRecipe(recipe.id, RecipeUpdate(id: recipe.id, noWine: noWine));
+    updateRecipes = "reloadRecipes";
+    _reloadRecipe();
+    if (fromView) ToastNotifier().showInfo(S.of(context).recipe_no_wine_done);
+  }
+
   void _reloadRecipe() {
     final Recipe? tmp = DatabaseMgr().localMgr.getRecipe(recipe.id);
     if (tmp != null && mounted) setState(() => recipe = tmp);
@@ -429,7 +450,11 @@ class _RecipePageState extends State<RecipePage> {
                       context,
                       "${RecipePage.route}/${recipe.id}/edition/images",
                       arguments: {"recipe": recipe},
-                    ).then((_) => _reloadRecipe());
+                    ).then((_) {
+                      // the lists show the first picture: refresh them on return
+                      updateRecipes = "reloadRecipes";
+                      _reloadRecipe();
+                    });
                   },
                 )
               : IconButton(

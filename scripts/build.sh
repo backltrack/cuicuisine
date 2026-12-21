@@ -1,7 +1,17 @@
 #!/bin/bash
 
-# generated code (Hive adapters *.g.dart) is not committed: generate it first
+# the APK must be signed with the release key (README, "Release signing"):
+# fail before building anything
+cd "$(dirname "$0")/.." || exit 1
+if [ ! -f android/key.properties ]; then
+    echo "Error: android/key.properties is missing (see android/key.properties.example and the README, \"Release signing\")." >&2
+    exit 1
+fi
+
+# generated code is not committed: generate it first
+# (Hive adapters *.g.dart, and lib/generated/ = translations from lib/l10n/*.arb)
 flutter pub get || exit 1
+dart run intl_utils:generate || exit 1
 dart run build_runner build --delete-conflicting-outputs || exit 1
 
 # version from pubspec.yaml, build number = build date (yymmddHH): the app

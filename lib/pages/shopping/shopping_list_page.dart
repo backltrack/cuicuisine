@@ -284,16 +284,29 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
         : textStyle;
     final Set<String> recipes = item.sources.map((src) => src.recipeName).where((n) => n.isNotEmpty).toSet();
 
-    final tile = CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.leading,
+    final tile = ListTile(
       dense: true,
-      value: item.checked,
-      onChanged: canWrite ? (_) => _toggle(list, item) : null,
+      contentPadding: const EdgeInsets.only(left: 8, right: 4),
+      leading: Checkbox(value: item.checked, onChanged: canWrite ? (_) => _toggle(list, item) : null),
+      onTap: canWrite ? () => _toggle(list, item) : null,
       title: Text(beautifyName(item.name), style: style),
       subtitle: recipes.isEmpty ? null : Text(s.shopping_from_recipes(recipes.join(', ')), style: theme.textTheme.bodySmall),
-      secondary: GestureDetector(
-        onTap: canWrite ? () => _edit(list, item) : null,
-        child: Text(formatShoppingQuantity(item.quantity, item.unit, LocaleMgr.getLocale(context)), style: style),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            onTap: canWrite ? () => _edit(list, item) : null,
+            child: Text(formatShoppingQuantity(item.quantity, item.unit, LocaleMgr.getLocale(context)), style: style),
+          ),
+          // remove the item (not just check it); swiping left still works
+          if (canWrite)
+            IconButton(
+              tooltip: s.shopping_remove_item,
+              visualDensity: VisualDensity.compact,
+              icon: FaIcon(FontAwesomeIcons.trashCan, size: 16, color: textStyle.color!.withValues(alpha: .6)),
+              onPressed: () => _delete(list, item),
+            ),
+        ],
       ),
     );
 

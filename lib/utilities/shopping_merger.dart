@@ -11,7 +11,9 @@ class ShoppingCandidate {
   /// Ingredient density (0 = unknown), needed to convert mass ↔ volume.
   final double density;
   final String aisle;
-  final ShoppingSource? source;
+  /// Recipes needing it: several when the same ingredient comes from several
+  /// recipes added together (a menu).
+  final List<ShoppingSource> sources;
 
   ShoppingCandidate({
     required this.name,
@@ -19,8 +21,16 @@ class ShoppingCandidate {
     required this.unit,
     this.density = 0,
     required this.aisle,
-    this.source,
-  }) : quantity = quantity == 0 ? null : quantity;
+    ShoppingSource? source,
+    List<ShoppingSource>? sources,
+  }) : quantity = quantity == 0 ? null : quantity,
+       sources = sources ?? (source != null ? [source] : const []);
+
+  /// [a] then the recipes of [b] not already in [a].
+  static List<ShoppingSource> mergeSources(List<ShoppingSource> a, List<ShoppingSource> b) => [
+        ...a,
+        ...b.where((s) => !a.any((x) => x.recipeId == s.recipeId)),
+      ];
 }
 
 enum MergeKind {
@@ -86,7 +96,8 @@ class ShoppingMerger {
         unit: g.unit,
         density: g.density != 0 ? g.density : c.density,
         aisle: g.aisle,
-        source: g.source ?? c.source,
+        // every recipe, not only the first one
+        sources: ShoppingCandidate.mergeSources(g.sources, c.sources),
       );
     }
 
@@ -133,11 +144,12 @@ class ShoppingMerger {
         if (item.quantity != null || added != null) {
           item.quantity = (item.quantity ?? 0) + (added ?? 0);
         }
-        if (c.source != null) {
+        for (final src in c.sources) {
           item.sources.add(ShoppingSource(
-            recipeId: c.source!.recipeId,
-            recipeName: c.source!.recipeName,
-            quantity: added,
+            recipeId: src.recipeId,
+            recipeName: src.recipeName,
+            // the added quantity belongs to one recipe only when there is one
+            quantity: c.sources.length == 1 ? added : null,
           ));
         }
       } else {
@@ -146,7 +158,7 @@ class ShoppingMerger {
           quantity: c.quantity,
           unit: c.unit.isEmpty ? 'none' : c.unit,
           aisle: c.aisle,
-          sources: c.source != null ? [c.source!.copy()] : [],
+          sources: c.sources.map((s) => s.copy()).toList(),
         );
         result[item.id] = item;
       }

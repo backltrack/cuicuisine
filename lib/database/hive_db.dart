@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../utilities/linux_data_dir.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -45,9 +46,7 @@ class HiveConnector {
   Future<void> initialize() async {
     if (!kIsWeb) {
       if (Platform.isLinux) {
-        Hive.init(
-          '${Platform.environment['HOME']}/.local/share/com.example.cuicuisine/hive',
-        );
+        Hive.init('${LinuxDataDir.path}/hive');
       } else {
         final appDocumentDir = await path_provider
             .getApplicationDocumentsDirectory();
@@ -62,6 +61,7 @@ class HiveConnector {
       ..registerAdapter(BookIngredientAdapter())
       ..registerAdapter(TagAdapter())
       ..registerAdapter(RecipeStepAdapter())
+      ..registerAdapter(IngredientSectionAdapter())
       ..registerAdapter(RecipeAdapter())
       ..registerAdapter(UserUpdateAdapter())
       ..registerAdapter(BookUpdateAdapter())
@@ -162,6 +162,15 @@ class HiveConnector {
 
   Future<void> saveWakelock(bool activated) async {
     await _settingBox.put('wakelock', activated);
+  }
+
+  /// Cellars left out of the wine suggestions (device setting). Stored as
+  /// exclusions: a new cellar of a later import is used by default.
+  Set<String> loadExcludedCellars() =>
+      {...(_settingBox.get('excludedCellars') as List? ?? const []).whereType<String>()};
+
+  Future<void> saveExcludedCellars(Set<String> cellars) async {
+    await _settingBox.put('excludedCellars', cellars.toList());
   }
 
   bool? loadWakelock() {
@@ -1040,7 +1049,11 @@ class HiveConnector {
     return mappedIds;
   }
 
-  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId) async {
+  /// Copies [recipe] into [destinationBookId]. Another book: pass the
+  /// [ingredients] mapped to the destination book's ingredients (see
+  /// RecipeCopyPage), else the copy would depend on the source book.
+  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId,
+      {List<Ingredient>? ingredients, List<IngredientSection>? ingredientSections}) async {
     AccessLevel? accessLevel = getUserAccess(destinationBookId);
     if (accessLevel == null || accessLevel.index == AccessLevel.read.index) {
       _log.warning("access denied for book");
@@ -1080,10 +1093,12 @@ class HiveConnector {
         pictures: duplicatedImages,
         quantity: recipe.quantity,
         quantityType: recipe.quantityType,
-        recipeIngredients: recipe.recipeIngredients,
+        recipeIngredients: ingredients ?? recipe.recipeIngredients,
         steps: recipe.steps,
         tags: mappedTags,
         comments: recipe.comments,
+        noWine: recipe.noWine,
+        ingredientSections: ingredientSections ?? recipe.ingredientSections,
       ),
     );
   }

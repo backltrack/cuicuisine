@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cuicuisine/models/cellar_model.dart';
+import 'package:cuicuisine/models/data_model.dart';
+import 'package:cuicuisine/models/update_model.dart';
 import 'package:cuicuisine/utilities/ploc_import.dart';
 import 'package:cuicuisine/utilities/wine_pairing.dart';
 import 'package:cuicuisine/utilities/wine_pairing_model.dart';
@@ -118,6 +120,30 @@ void main() {
     expect(pick({'boeuf': 1000}).length, lessThanOrEqualTo(3));
     expect(WinePairing.suggest(cellar, profileOf({'boeuf': 1000}), year: 2026, model: null), isEmpty,
         reason: 'model not loaded: no suggestion');
+  });
+
+  test('cellars of a wine (for the cellar choice)', () {
+    CellarWine at(List<String> locations) => CellarWine(id: 'x', name: 'x', locations: locations);
+    expect(at(['Cave · 3/5', 'Cave · 1/1', 'Garage · 2/2']).cellars, {'Cave', 'Garage'});
+    expect(at([]).cellars, {CellarWine.noCellar});
+  });
+
+  test('"no wine" recipe flag: JSON, update, old data', () {
+    Map<String, dynamic> json({bool? noWine}) => {
+          'id': 'r', 'name': 'Salade de fruits', 'pictures': [], 'preparationTime': 0, 'cookingTime': 0, 'waitingTime': 0,
+          'tags': [], 'quantity': 4, 'recipeIngredients': [], 'steps': [], 'comments': [],
+          'creationDate': '2026-01-01T00:00:00Z', 'lastUpdate': '2026-01-01T00:00:00Z', if (noWine != null) 'noWine': noWine,
+        };
+    expect(Recipe.fromJson(json()).noWine, isFalse, reason: 'recipes from before the flag');
+    final r = Recipe.fromJson(json(noWine: true));
+    expect(r.noWine, isTrue);
+    expect(Recipe.fromRecipeCopy(r).noWine, isTrue);
+    r.copyFromUpdate(RecipeUpdate(id: 'r', noWine: false));
+    expect(r.noWine, isFalse);
+    r.copyFromUpdate(RecipeUpdate(id: 'r', name: 'x'));
+    expect(r.noWine, isFalse, reason: 'other updates keep it');
+    expect(RecipeUpdate(id: 'r', noWine: true).toJson()['noWine'], isTrue);
+    expect(RecipeUpdate(id: 'r').toJson().containsKey('noWine'), isFalse);
   });
 
   test('PLOC csv', () {

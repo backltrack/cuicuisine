@@ -109,9 +109,19 @@ class ClassicMenuTemplate implements MenuPdfTemplate {
         for (final dish in dishes)
           pw.Padding(
             padding: const pw.EdgeInsets.only(bottom: 2),
-            child: pw.Center(
-              child: pw.Text(dish.recipeName, textAlign: pw.TextAlign.center,
-                  style: const pw.TextStyle(fontSize: 14, color: _text)),
+            child: pw.Column(
+              children: [
+                pw.Center(
+                  child: pw.Text(dish.recipeName, textAlign: pw.TextAlign.center,
+                      style: const pw.TextStyle(fontSize: 14, color: _text)),
+                ),
+                // chosen wine, under its dish
+                if (dish.hasWine)
+                  pw.Center(
+                    child: pw.Text(dish.wineLabel, textAlign: pw.TextAlign.center,
+                        style: const pw.TextStyle(fontSize: 10, color: _muted)),
+                  ),
+              ],
             ),
           ),
         pw.SizedBox(height: 8),

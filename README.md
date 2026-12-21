@@ -10,7 +10,12 @@ A recipe book app, built with Flutter (targets Android, Linux desktop and Web).
    flutter pub get
    ```
 3. Make sure `assets/keys/public_key.pem` exists (see [Encrypted credentials (RSAEncrypter)](#encrypted-credentials-rsaencrypter) below) — the app won't be able to log in/sign up without it.
-4. Run the app:
+4. Generate the code that is not committed (translations, then Hive adapters):
+   ```sh
+   dart run intl_utils:generate
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+5. Run the app:
    ```sh
    flutter run
    ```
@@ -19,7 +24,7 @@ If you change localization files, the Hive models, or want updated launcher icon
 
 ## Localization
 
-Translations live in `lib/l10n/*.arb` (main locale: `fr`). After editing an `.arb` file, regenerate the localization classes in `lib/generated/`:
+Translations live in `lib/l10n/*.arb` (main locale: `fr`). The localization classes in `lib/generated/` are generated, not committed (`.gitignore`): generate them after cloning and after editing an `.arb` file (`scripts/build.sh` and `scripts/build-and-install-linux.sh` do it too):
 
 ```sh
 dart run intl_utils:generate
@@ -39,11 +44,28 @@ The output is configured under `flutter_launcher_icons` in `pubspec.yaml` (adapt
 
 ## Code generation (build_runner)
 
-The Hive models (`lib/models/data_model.dart`, `update_model.dart`, `sync_model.dart`) use `@HiveType`/`@HiveField` annotations and rely on generated `*.g.dart` adapters. These generated files are committed, so you only need to regenerate them after changing a model:
+The Hive models (`lib/models/*.dart`) use `@HiveType`/`@HiveField` annotations and rely on generated `*.g.dart` adapters. These generated files are not committed (`.gitignore`): generate them after cloning and after changing a model (the build scripts do it too):
 
 ```sh
 dart run build_runner build --delete-conflicting-outputs
 ```
+
+## App id and release signing
+
+The app id is `com.backltrack.cuicuisine` (Android `applicationId`, Linux `APPLICATION_ID`). It used to be `com.example.cuicuisine`: on Android that was another app, so it has to be uninstalled once (sync first: changes not yet sent to the server would be lost) before installing the new one. On Linux, the data folder `~/.local/share/com.example.cuicuisine` is renamed automatically on the first launch (`lib/utilities/linux_data_dir.dart`).
+
+### Release signing
+
+Android only installs an update signed with the same key as the installed app, so release APKs are always signed with the release key, never with the per-machine debug key. Without `android/key.properties`, `scripts/build.sh` and any release build stop with an error.
+
+Create the key once (keep it **outside** the repository, and back it up with its passwords: if it is lost, installed apps can no longer be updated):
+
+```sh
+mkdir -p ~/keys
+keytool -genkey -v -keystore ~/keys/cuicuisine-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias cuicuisine
+```
+
+Then copy `android/key.properties.example` to `android/key.properties` (ignored by git) and fill in the keystore path and passwords. To build on another machine, copy the `.jks` file and `android/key.properties` there.
 
 ## Bumping the schema version after a data model change
 

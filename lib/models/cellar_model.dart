@@ -87,6 +87,14 @@ class CellarWine {
 
   /// "2015", "Château X 2015"...
   String get label => vintage.isEmpty ? name : '$name $vintage';
+
+  /// Names of the cellars holding this wine (PLOC locations "Cave · 3/5");
+  /// [noCellar] when PLOC gave no location.
+  Set<String> get cellars =>
+      locations.isEmpty ? {noCellar} : {for (final l in locations) l.split(' · ').first.trim()};
+
+  /// Pseudo cellar of the wines without location.
+  static const String noCellar = '';
 }
 
 /// The user's cellar: private, replaced as a whole by each PLOC import.

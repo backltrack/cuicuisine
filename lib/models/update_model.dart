@@ -150,6 +150,10 @@ class RecipeUpdate implements DatabaseObject {
   List<Comment>? comments;
   @HiveField(12)
   late DateTime requestDate;
+  @HiveField(13)
+  bool? noWine;
+  @HiveField(14)
+  List<IngredientSection>? ingredientSections;
 
   RecipeUpdate({
     required this.id,
@@ -163,7 +167,9 @@ class RecipeUpdate implements DatabaseObject {
     this.quantityType,
     this.recipeIngredients,
     this.steps,
-    this.comments
+    this.comments,
+    this.noWine,
+    this.ingredientSections,
   }) {
     requestDate = DateTime.now().toUtc();
   }
@@ -206,6 +212,12 @@ class RecipeUpdate implements DatabaseObject {
     }
     if (comments != null) {
       json['comments'] = comments;
+    }
+    if (noWine != null) {
+      json['noWine'] = noWine;
+    }
+    if (ingredientSections != null) {
+      json['ingredientSections'] = ingredientSections!.map((s) => s.toJson()).toList();
     }
 
     return json;
