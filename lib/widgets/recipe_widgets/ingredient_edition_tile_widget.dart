@@ -10,6 +10,8 @@ class IngredientEditionTile extends StatefulWidget {
   final String locale;
   final Function()? onEdit;
   final Function()? onRemove;
+  /// Handle to move the row, at its start.
+  final Widget? dragHandle;
 
   const IngredientEditionTile({
     super.key,
@@ -17,6 +19,7 @@ class IngredientEditionTile extends StatefulWidget {
     required this.locale,
     this.onEdit,
     this.onRemove,
+    this.dragHandle,
   });
 
   @override
@@ -59,10 +62,11 @@ class _IngredientEditionTileState extends State<IngredientEditionTile> {
         borderRadius: BorderRadius.circular(4),
       ),
       margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.only(left: 12),
+      padding: EdgeInsets.only(left: widget.dragHandle != null ? 0 : 12),
       height: 45,
       child: Row(
         children: [
+          if (widget.dragHandle != null) widget.dragHandle!,
           SizedBox(
             width: MediaQuery.of(context).size.width / 5,
             child: Text(

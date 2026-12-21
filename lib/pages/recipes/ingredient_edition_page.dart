@@ -120,6 +120,9 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
     );
   }
 
+  /// Search form of a name: no accents, no case, trimmed.
+  static String _normalize(String s) => removeDiacritics(s).toLowerCase().trim();
+
   void _linkBookIngredient(BookIngredient bi) {
     setState(() {
       selectedBookIngredient = bi;
@@ -207,6 +210,7 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
                   child: MyTypeAheadTextField(
                     label: S.of(context).ingredient_name,
                     textEditingController: nameTextEditingController,
+                    // suggestions are book ingredient ids: shown and filled in with their real name
                     itemBuilder: (context, suggestion) {
                       if (suggestion == '__create__') {
                         return ListTile(
@@ -214,19 +218,23 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
                           title: Text(S.of(context).ingredient_create_new_book_ingredient),
                         );
                       }
-                      return ListTile(title: Text(beautifyName(suggestion)));
+                      final BookIngredient? bi = DatabaseMgr().localMgr.getBookIngredient(suggestion as String);
+                      return ListTile(title: Text(beautifyName(bi?.name ?? '')));
                     },
                     suggestionsCallback: (String pattern) {
-                      if (pattern.isEmpty) return [];
-                      final List<String> suggestions = [];
-                      for (final BookIngredient bi in DatabaseMgr().localMgr.getBookIngredients()) {
-                        if (removeDiacritics(bi.name).toLowerCase().contains(pattern.toLowerCase().trim())) {
-                          suggestions.add(removeDiacritics(bi.name).toLowerCase().trim());
-                        }
-                      }
-                      suggestions.sort();
-                      suggestions.add('__create__');
-                      return suggestions;
+                      // accents and case ignored on both sides: "creme" finds "Crème fraîche"
+                      final String query = _normalize(pattern);
+                      if (query.isEmpty) return [];
+                      final matches = DatabaseMgr().localMgr.getBookIngredients()
+                          .where((bi) => _normalize(bi.name).contains(query))
+                          .toList()
+                        // names starting with the search first, then alphabetical
+                        ..sort((a, b) {
+                          final int byStart = (_normalize(a.name).startsWith(query) ? 0 : 1)
+                              .compareTo(_normalize(b.name).startsWith(query) ? 0 : 1);
+                          return byStart != 0 ? byStart : _normalize(a.name).compareTo(_normalize(b.name));
+                        });
+                      return [...matches.map((bi) => bi.id), '__create__'];
                     },
                     onSuggestionSelected: (String suggestion) {
                       if (suggestion == '__create__') {
@@ -234,16 +242,12 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
                         setState(() {});
                         return;
                       }
+                      final BookIngredient? bi = DatabaseMgr().localMgr.getBookIngredient(suggestion);
+                      if (bi == null) return;
                       _selectingFromSuggestion = true;
-                      nameTextEditingController.text = beautifyName(suggestion);
+                      nameTextEditingController.text = bi.name;
                       _selectingFromSuggestion = false;
-                      try {
-                        final BookIngredient bi = DatabaseMgr().localMgr.getBookIngredients().firstWhere(
-                          (bi) => removeDiacritics(bi.name).toLowerCase().trim() == suggestion,
-                        );
-                        _linkBookIngredient(bi);
-                        setState(() {});
-                      } on StateError { /* no match */ }
+                      _linkBookIngredient(bi);
                     },
                   ),
                 ),
@@ -356,10 +360,10 @@ class _IngredientEditionPageState extends State<IngredientEditionPage> {
         label: Text(S.of(context).recipe_edition_update),
         onPressed: nameTextEditingController.text.isNotEmpty ? () async {
           if (selectedBookIngredient == null) {
-            final String pattern = removeDiacritics(nameTextEditingController.text.trim()).toLowerCase();
+            final String pattern = _normalize(nameTextEditingController.text);
             try {
               selectedBookIngredient = DatabaseMgr().localMgr.getBookIngredients().firstWhere(
-                (bi) => removeDiacritics(bi.name).toLowerCase().trim() == pattern,
+                (bi) => _normalize(bi.name) == pattern,
               );
             } on StateError {
               ToastNotifier().showError(S.of(context).ingredient_select_or_create);

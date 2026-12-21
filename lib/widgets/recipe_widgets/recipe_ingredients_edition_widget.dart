@@ -86,17 +86,35 @@ class _RecipeIngredientsEditionWidgetState extends State<RecipeIngredientsEditio
           ),
           const SizedBox(height: 12),
           ReorderableListView(
+            // our own handle at the start of the row: the default one (desktop)
+            // is drawn over the remove button
+            buildDefaultDragHandles: false,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
             children: List<Widget>.generate(_ingredients.length, (ingredientIndex) {
               final ingredient = _ingredients[ingredientIndex];
-              return IngredientEditionTile(
+              // long press anywhere on the row also moves it (touch screens)
+              return ReorderableDelayedDragStartListener(
                 key: ObjectKey(ingredient),
-                ingredient: ingredient,
-                locale: locale,
-                onEdit: () { widget.onEdit(ingredientIndex); },
-                onRemove: () { widget.onRemove(ingredientIndex); },
+                index: ingredientIndex,
+                child: IngredientEditionTile(
+                  ingredient: ingredient,
+                  locale: locale,
+                  dragHandle: ReorderableDragStartListener(
+                    index: ingredientIndex,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.grab,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                        child: FaIcon(FontAwesomeIcons.gripVertical, size: 16,
+                            color: ThemeMgr.getTheme(context)!.textTheme.bodyLarge!.color!.withValues(alpha: .6)),
+                      ),
+                    ),
+                  ),
+                  onEdit: () { widget.onEdit(ingredientIndex); },
+                  onRemove: () { widget.onRemove(ingredientIndex); },
+                ),
               );
             }),
             onReorder: (int oldIndex, int newIndex) {
