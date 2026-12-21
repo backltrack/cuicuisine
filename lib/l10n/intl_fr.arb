@@ -395,6 +395,7 @@
   "menu_guests_label": "Convives",
   "menu_add_dish": "Ajouter un plat",
   "menu_remove_dish": "Retirer le plat",
+  "menu_dish_quantity_help": "Cette recette ne se compte pas en personnes : choisis la quantité à préparer pour ce repas.",
   "menu_wine_choose": "Choisir un vin",
   "menu_wine_change": "Changer le vin",
   "menu_wine_remove": "Retirer le vin",

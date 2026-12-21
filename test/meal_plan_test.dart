@@ -68,4 +68,19 @@ void main() {
     expect(dish.copy().wineLabel, 'Riesling 2024');
     expect(PlannedDish.fromJson({'id': 'd', 'recipeId': 'r'}).hasWine, isFalse, reason: 'dishes from before the wine');
   });
+
+  test('quantities: persons follow the guests, other units the dish', () {
+    Recipe r(String type) => Recipe(id: 'r', name: 'r', preparationTime: 0, cookingTime: 0, waitingTime: 0, tags: [],
+        quantity: 1, quantityType: type, recipeIngredients: [], steps: [], creationDate: DateTime(2026));
+    for (final type in ['', 'personnes', 'Personnes', 'pers.', 'people', 'convives']) {
+      expect(r(type).servesPersons, isTrue, reason: type);
+    }
+    for (final type in ['tarte', 'crêpes', 'pots', 'parts']) {
+      expect(r(type).servesPersons, isFalse, reason: type);
+    }
+    final dish = PlannedDish(recipeId: 'r', recipeName: 'Tarte', quantity: 2);
+    expect(PlannedDish.fromJson(dish.toJson()).quantity, 2);
+    expect(dish.copy().quantity, 2);
+    expect(PlannedDish.fromJson({'id': 'd', 'recipeId': 'r'}).quantity, 0, reason: "older dishes: the recipe's quantity");
+  });
 }

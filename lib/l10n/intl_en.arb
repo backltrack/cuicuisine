@@ -395,6 +395,7 @@
   "menu_guests_label": "Guests",
   "menu_add_dish": "Add a dish",
   "menu_remove_dish": "Remove the dish",
+  "menu_dish_quantity_help": "This recipe is not counted in persons: choose the quantity to make for this meal.",
   "menu_wine_choose": "Choose a wine",
   "menu_wine_change": "Change the wine",
   "menu_wine_remove": "Remove the wine",

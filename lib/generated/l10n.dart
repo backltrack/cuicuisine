@@ -3538,6 +3538,16 @@ class S {
     );
   }
 
+  /// `Cette recette ne se compte pas en personnes : choisis la quantité à préparer pour ce repas.`
+  String get menu_dish_quantity_help {
+    return Intl.message(
+      'Cette recette ne se compte pas en personnes : choisis la quantité à préparer pour ce repas.',
+      name: 'menu_dish_quantity_help',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Choisir un vin`
   String get menu_wine_choose {
     return Intl.message(

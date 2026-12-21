@@ -330,6 +330,16 @@ class Recipe extends HiveObject implements DatabaseObject {
   int getTotalTime() {
     return preparationTime + cookingTime + waitingTime;
   }
+
+  static const Set<String> _personWords = {'personne', 'personnes', 'pers', 'person', 'persons', 'people', 'convive', 'convives'};
+
+  /// Quantity counted in persons ("4 personnes"; no type is shown as
+  /// "Personnes"): a menu scales it to the meal's guests. Other types ("1
+  /// tarte", "12 crêpes") are not about people.
+  bool get servesPersons {
+    final String type = quantityType.toLowerCase().replaceAll('.', '').trim();
+    return type.isEmpty || _personWords.contains(type);
+  }
 }
 
 @HiveType(typeId: 3)

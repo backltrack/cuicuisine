@@ -43,6 +43,10 @@ class PlannedDish {
   String wineLabel;
   @HiveField(7, defaultValue: '')
   String wineColor;
+  /// Wanted quantity in the recipe's own unit ("2 tartes"), for recipes not
+  /// counted in persons (those follow the meal's guests). 0 = the recipe's.
+  @HiveField(8, defaultValue: 0)
+  int quantity;
 
   PlannedDish({
     String? id,
@@ -53,6 +57,7 @@ class PlannedDish {
     this.wineId = '',
     this.wineLabel = '',
     this.wineColor = '',
+    this.quantity = 0,
   }) : id = id ?? ObjectId().hexString;
 
   bool get hasWine => wineLabel.isNotEmpty;
@@ -66,6 +71,7 @@ class PlannedDish {
     'wineId': wineId,
     'wineLabel': wineLabel,
     'wineColor': wineColor,
+    'quantity': quantity,
   };
 
   factory PlannedDish.fromJson(Map<String, dynamic> data) => PlannedDish(
@@ -77,11 +83,12 @@ class PlannedDish {
     wineId: data['wineId'] as String? ?? '',
     wineLabel: data['wineLabel'] as String? ?? '',
     wineColor: data['wineColor'] as String? ?? '',
+    quantity: (data['quantity'] as num?)?.toInt() ?? 0,
   );
 
   PlannedDish copy() => PlannedDish(
       id: id, recipeId: recipeId, recipeName: recipeName, course: course, customCourse: customCourse,
-      wineId: wineId, wineLabel: wineLabel, wineColor: wineColor);
+      wineId: wineId, wineLabel: wineLabel, wineColor: wineColor, quantity: quantity);
 }
 
 @HiveType(typeId: 23)

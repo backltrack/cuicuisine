@@ -537,6 +537,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "menu_delete_confirm": m24,
         "menu_delete_meal":
             MessageLookupByLibrary.simpleMessage("Supprimer le repas"),
+        "menu_dish_quantity_help": MessageLookupByLibrary.simpleMessage(
+            "Cette recette ne se compte pas en personnes : choisis la quantité à préparer pour ce repas."),
         "menu_edit": MessageLookupByLibrary.simpleMessage("Modifier le menu"),
         "menu_edit_meal":
             MessageLookupByLibrary.simpleMessage("Modifier le repas"),
