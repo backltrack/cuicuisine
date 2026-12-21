@@ -2648,6 +2648,46 @@ class S {
     );
   }
 
+  /// `Copier dans « {book} »`
+  String copy_title(Object book) {
+    return Intl.message(
+      'Copier dans « $book »',
+      name: 'copy_title',
+      desc: '',
+      args: [book],
+    );
+  }
+
+  /// `Chaque ingrédient est associé à un ingrédient du livre de destination : un ingrédient existant du même nom, sinon un nouvel ingrédient. Touche une ligne pour changer.`
+  String get copy_intro {
+    return Intl.message(
+      'Chaque ingrédient est associé à un ingrédient du livre de destination : un ingrédient existant du même nom, sinon un nouvel ingrédient. Touche une ligne pour changer.',
+      name: 'copy_intro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copier la recette`
+  String get copy_save {
+    return Intl.message(
+      'Copier la recette',
+      name: 'copy_save',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ingrédient inconnu`
+  String get copy_unknown_ingredient {
+    return Intl.message(
+      'Ingrédient inconnu',
+      name: 'copy_unknown_ingredient',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Listes de courses`
   String get shopping_title {
     return Intl.message(

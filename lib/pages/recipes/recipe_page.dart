@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'recipe_copy_page.dart';
 import 'package:cuicuisine/database/database_mgr.dart';
 import 'package:cuicuisine/models/update_model.dart';
 import 'package:flutter/foundation.dart';
@@ -17,7 +18,6 @@ import '../../widgets/recipe_widgets/image_popup.dart';
 import '../../widgets/recipe_widgets/image_slideshow.dart';
 import '../../widgets/recipe_widgets/recipe_popup_menu.dart';
 import '../../widgets/shopping_widgets/shopping_add_flow.dart';
-import '../../widgets/recipe_widgets/book_picker_popup.dart';
 import '../../widgets/recipe_widgets/recipe_comments_widget.dart';
 import '../../widgets/core_widgets/section_card.dart';
 import '../../utilities/toast_notifier.dart';
@@ -158,19 +158,10 @@ class _RecipePageState extends State<RecipePage> {
                           case "add_to_shopping_list":
                             return showAddToShoppingListSheet(context, recipe);
                           case "copy_into":
-                            return showBookPickerDialog(
-                              context: context,
-                              books: DatabaseMgr().localMgr.getUserBooks(
-                                getWritableOnly: true,
-                              ),
-                            ).then((bookId) async {
-                              if (bookId != null) {
-                                DatabaseMgr().localMgr.duplicateRecipe(
-                                  recipe,
-                                  bookId,
-                                );
-                                if (mounted)
-                                  Navigator.pop(context, "reloadBooks");
+                            // destination book, then its ingredients (other book)
+                            return copyRecipeToBook(context, recipe).then((copied) {
+                              if (copied && mounted) {
+                                Navigator.pop(context, "reloadBooks");
                               }
                             });
                           case "share":

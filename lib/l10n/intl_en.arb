@@ -304,6 +304,10 @@
   "import_ignore": "Ignore this line",
   "import_save": "Import the recipe",
   "import_remaining": "{count, plural, =1{1 ingredient to pick} other{{count} ingredients to pick}}",
+  "copy_title": "Copy into “{book}”",
+  "copy_intro": "Each ingredient is mapped to an ingredient of the destination book: an existing one with the same name, else a new one. Tap a line to change it.",
+  "copy_save": "Copy the recipe",
+  "copy_unknown_ingredient": "Unknown ingredient",
 
   "shopping_title": "Shopping lists",
   "shopping_personal_list": "My list",

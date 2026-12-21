@@ -1049,7 +1049,10 @@ class HiveConnector {
     return mappedIds;
   }
 
-  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId) async {
+  /// Copies [recipe] into [destinationBookId]. Another book: pass the
+  /// [ingredients] mapped to the destination book's ingredients (see
+  /// RecipeCopyPage), else the copy would depend on the source book.
+  Future<void> duplicateRecipe(Recipe recipe, String destinationBookId, {List<Ingredient>? ingredients}) async {
     AccessLevel? accessLevel = getUserAccess(destinationBookId);
     if (accessLevel == null || accessLevel.index == AccessLevel.read.index) {
       _log.warning("access denied for book");
@@ -1089,7 +1092,7 @@ class HiveConnector {
         pictures: duplicatedImages,
         quantity: recipe.quantity,
         quantityType: recipe.quantityType,
-        recipeIngredients: recipe.recipeIngredients,
+        recipeIngredients: ingredients ?? recipe.recipeIngredients,
         steps: recipe.steps,
         tags: mappedTags,
         comments: recipe.comments,
