@@ -440,7 +440,7 @@
   "sync_pushed": "{count, plural, =1{1 change sent} other{{count} changes sent}}",
   "sync_failed_not_authorized": "{count, plural, =1{1 change refused: not authorized} other{{count} changes refused: not authorized}}",
   "sync_failed_not_found": "{count, plural, =1{1 change refused: item not found} other{{count} changes refused: items not found}}",
-  "sync_failed_conflict": "{count, plural, =1{1 change refused: conflict} other{{count} changes refused: conflict}}",
+  "sync_failed_conflict": "{count, plural, =1{1 change refused: changed meanwhile on another device. The server version was reloaded.} other{{count} changes refused: changed meanwhile on another device. The server version was reloaded.}}",
   "sync_requeued": "{count, plural, =1{1 change not sent, will retry later} other{{count} changes not sent, will retry later}}",
   "you_are_offline": "You are offline",
   "loading": "Loading",

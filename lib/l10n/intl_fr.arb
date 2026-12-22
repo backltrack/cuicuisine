@@ -440,7 +440,7 @@
   "sync_pushed": "{count, plural, =1{1 modification envoyée} other{{count} modifications envoyées}}",
   "sync_failed_not_authorized": "{count, plural, =1{1 modification refusée : accès non autorisé} other{{count} modifications refusées : accès non autorisé}}",
   "sync_failed_not_found": "{count, plural, =1{1 modification refusée : élément introuvable} other{{count} modifications refusées : éléments introuvables}}",
-  "sync_failed_conflict": "{count, plural, =1{1 modification refusée : conflit} other{{count} modifications refusées : conflit}}",
+  "sync_failed_conflict": "{count, plural, =1{1 modification refusée : modifiée entre-temps sur un autre appareil. La version du serveur a été rechargée.} other{{count} modifications refusées : modifiées entre-temps sur un autre appareil. La version du serveur a été rechargée.}}",
   "sync_requeued": "{count, plural, =1{1 modification non envoyée, nouvel essai plus tard} other{{count} modifications non envoyées, nouvel essai plus tard}}",
   "you_are_offline": "Tu es hors ligne",
   "loading": "Chargement",

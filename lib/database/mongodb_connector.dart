@@ -1351,7 +1351,7 @@ class MongoConnector {
     return OperationResult(action: OperationResultAction.requeue, status: UpdateStatus.error);
   }
 
-  Future<OperationResult> updateRecipe(RecipeUpdate recipeUpdate) async {
+  Future<OperationResult> updateRecipe(RecipeUpdate recipeUpdate, {bool rebased = false}) async {
     // See updateUser() above: rebase requestDate on the locally known
     // lastUpdate right before sending, not the timestamp frozen at queue time.
     DateTime? lastUpdate = DatabaseMgr().localMgr.getRecipe(recipeUpdate.id)?.lastUpdate;
@@ -1383,6 +1383,21 @@ class MongoConnector {
         _log.warning('error', e);
       }
       return OperationResult(action: OperationResultAction.requeue, status: UpdateStatus.error);
+    }
+    // Conflict: the recipe changed on the server (another device) since this
+    // device last fetched it. Take the server version, re-apply only the fields
+    // of this update on it, and send again (once): edits of different fields
+    // on both devices are all kept; the same field: this edit, the latest, wins.
+    if (response != null && response.statusCode == 409 && !rebased) {
+      final Recipe? server = await fetchRecipe(recipeUpdate.id);
+      final Recipe? local = DatabaseMgr().localMgr.getRecipe(recipeUpdate.id);
+      if (server != null && local != null) {
+        _log.info("conflict on recipe ${recipeUpdate.id}: rebased on the server version");
+        local.copyFromRecipe(server);
+        local.copyFromUpdate(recipeUpdate);
+        await local.save();
+        return updateRecipe(recipeUpdate, rebased: true);
+      }
     }
     if (response != null) {
       final status = UpdateStatus.getStatusFromHttpCode(response.statusCode);

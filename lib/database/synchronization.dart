@@ -102,6 +102,9 @@ class Synchronization {
     }
     if (conflictCount > 0) {
       ToastNotifier().showError(S.current.sync_failed_conflict(conflictCount));
+      // the refused changes are dropped: realign this device on the server now
+      // instead of showing its outdated version until the next full sync
+      await fetchNew();
     }
 
     if (failedOperations.isEmpty) {
