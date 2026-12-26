@@ -189,7 +189,22 @@ class RecipeToolbar extends StatelessWidget {
   }
 }
 
-/// Removable chips for every active filter.
+String filterItemLabel(FilterItem item) => item.isTag ? item.tag!.name : beautifyName(item.ingredient!);
+
+/// "Plat ou Dessert", "sans noisette, arachide", "tomate".
+String filterConditionLabel(S s, FilterCondition condition) {
+  final labels = condition.items.map(filterItemLabel);
+  return condition.exclude ? s.filter_without(labels.join(', ')) : labels.join(s.filter_or_separator);
+}
+
+IconData filterConditionIcon(FilterCondition condition) {
+  if (condition.exclude) return FontAwesomeIcons.ban;
+  if (condition.items.every((i) => i.isTag)) return FontAwesomeIcons.hashtag;
+  if (condition.items.every((i) => !i.isTag)) return FontAwesomeIcons.carrot;
+  return FontAwesomeIcons.filter;
+}
+
+/// Removable chips for every active filter (one per condition).
 /// [scrollable]: single horizontal line (toolbar) instead of a wrap (filter page).
 class ActiveFilterChips extends StatelessWidget {
   final RecipeFilter filter;
@@ -219,20 +234,14 @@ class ActiveFilterChips extends StatelessWidget {
               "${filter.isTimeMax ? "<" : ">"} ${minutesToTime(filter.time)}",
           onRemove: () => filter.time = 0,
         ),
-      for (final ing in filter.ingredients)
-        _chip(
-          context,
-          icon: FontAwesomeIcons.carrot,
-          label: beautifyName(ing),
-          onRemove: () => filter.toggleIngredient(ing),
-        ),
-      for (final tag in filter.tags)
-        _chip(
-          context,
-          icon: FontAwesomeIcons.hashtag,
-          label: tag.name,
-          onRemove: () => filter.toggleTag(tag),
-        ),
+      for (final condition in filter.conditions)
+        if (condition.items.isNotEmpty)
+          _chip(
+            context,
+            icon: filterConditionIcon(condition),
+            label: filterConditionLabel(S.of(context), condition),
+            onRemove: () => filter.removeCondition(condition),
+          ),
     ];
 
     if (scrollable) {

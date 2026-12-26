@@ -7,6 +7,8 @@ import '../../generated/l10n.dart';
 import '../../models/data_model.dart';
 import '../../widgets/core_widgets/search_app_bar.dart';
 import '../../widgets/core_widgets/empty_state.dart';
+import '../../utilities/diet_constraints.dart';
+import '../../widgets/meal_plan_widgets/diet_widgets.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Picks a recipe among all the user's books. Pops with (recipe, book).
@@ -19,8 +21,17 @@ class RecipePickerPage extends StatefulWidget {
   final List<(Recipe, Book)> suggestions;
   /// Start on all the books instead of the current one.
   final bool allBooks;
+  /// Diets of the meal: recipes that break them are flagged (still proposed).
+  final DietConstraints diets;
 
-  const RecipePickerPage({super.key, this.title, this.excludeRecipeId, this.suggestions = const [], this.allBooks = false});
+  const RecipePickerPage({
+    super.key,
+    this.title,
+    this.excludeRecipeId,
+    this.suggestions = const [],
+    this.allBooks = false,
+    this.diets = const DietConstraints(),
+  });
 
   @override
   State<RecipePickerPage> createState() => _RecipePickerPageState();
@@ -31,6 +42,16 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
   late String? _bookId = widget.allBooks ? null : DatabaseMgr().localMgr.getCurrentBookId();
 
   static String _norm(String s) => removeDiacritics(s.toLowerCase());
+
+  /// book ingredient id → name, built once (checking every recipe of every book)
+  late final Map<String, String> _ingredientNames =
+      widget.diets.isEmpty ? const {} : DietChecker.ingredientNames();
+  final Map<String, List<DietViolation>> _violations = {};
+
+  List<DietViolation> _violationsOf(Recipe recipe) => widget.diets.isEmpty
+      ? const []
+      : _violations.putIfAbsent(
+          recipe.id, () => DietChecker.checkRecipe(recipe, widget.diets, names: _ingredientNames));
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +87,12 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
       ),
       body: Column(
         children: [
+          // the meal's diets, reminded above the recipes they flag
+          if (!widget.diets.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Align(alignment: Alignment.centerLeft, child: DietChips(constraints: widget.diets)),
+            ),
           if (books.length > 1)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -101,9 +128,18 @@ class _RecipePickerPageState extends State<RecipePickerPage> {
 
   Widget _tile(BuildContext context, (Recipe, Book) entry, {required bool showBook}) {
     final (recipe, book) = entry;
+    final List<DietViolation> violations = _violationsOf(recipe);
     return ListTile(
       title: Text(recipe.name, style: Theme.of(context).textTheme.bodyLarge),
-      subtitle: showBook ? Text(book.name) : null,
+      subtitle: showBook || violations.isNotEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showBook) Text(book.name),
+                if (violations.isNotEmpty) DietWarning(violations: violations),
+              ],
+            )
+          : null,
       onTap: () => Navigator.pop(context, (recipe, book)),
     );
   }

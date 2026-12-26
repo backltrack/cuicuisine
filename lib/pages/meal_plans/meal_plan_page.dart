@@ -34,6 +34,8 @@ import '../../models/cellar_model.dart';
 import '../../themes/colors.dart';
 import '../../widgets/cellar_widgets/wine_picker_sheet.dart';
 import '../../utilities/wine_pairing.dart';
+import '../../utilities/diet_constraints.dart';
+import '../../widgets/meal_plan_widgets/diet_widgets.dart';
 
 class MealPlanPage extends StatefulWidget {
   final String planId;
@@ -81,7 +83,7 @@ class _MealPlanPageState extends State<MealPlanPage> {
 
   Future<void> _addDish(MealPlan plan, PlannedMeal meal) async {
     final picked = await Navigator.of(context).push<(Recipe, Book)>(
-      MaterialPageRoute(builder: (_) => const RecipePickerPage()),
+      MaterialPageRoute(builder: (_) => RecipePickerPage(diets: DietConstraints.effective(plan, meal))),
     );
     if (picked == null || !mounted) return;
     final (recipe, book) = picked;
@@ -162,6 +164,18 @@ class _MealPlanPageState extends State<MealPlanPage> {
   }
 
   Future<void> _openRecipe(PlannedDish dish) => openRecipeFromAnyBook(context, dish.recipeId);
+
+  /// Diets and allergies of the whole menu.
+  Future<void> _editPlanDiets(MealPlan plan) async {
+    final s = S.of(context);
+    final DietConstraints? edited = await showDietEditor(
+      context,
+      title: s.diet_title,
+      initial: DietConstraints.ofPlan(plan),
+    );
+    if (edited == null) return;
+    await _localMgr.updateMealPlanDiets(plan.id, edited.diets, edited.excluded);
+  }
 
   // ── Menu actions ───────────────────────────────────────────────────
 
@@ -338,6 +352,7 @@ class _MealPlanPageState extends State<MealPlanPage> {
         final bool canWrite = plan.canWrite(me);
         final bool isOwner = plan.ownerId == me;
         final DateFormat dayFormat = DateFormat('EEEE d MMMM', LocaleMgr.getLocale(context));
+        final Widget? dietsCard = _dietsCard(context, plan, canWrite);
 
         return Scaffold(
           appBar: AppBar(
@@ -363,20 +378,65 @@ class _MealPlanPageState extends State<MealPlanPage> {
             onRefresh: () => DatabaseMgr().synchronization.sync(),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
-              children: plan.days.map((day) {
-                final String label = dayFormat.format(day);
-                return _dayCard(
-                  context,
-                  plan,
-                  day,
-                  label[0].toUpperCase() + label.substring(1),
-                  canWrite,
-                );
-              }).toList(),
+              children: [
+                if (dietsCard != null) dietsCard,
+                ...plan.days.map((day) {
+                  final String label = dayFormat.format(day);
+                  return _dayCard(
+                    context,
+                    plan,
+                    day,
+                    label[0].toUpperCase() + label.substring(1),
+                    canWrite,
+                  );
+                }),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+
+  /// Diets of the whole menu; a discreet button when there are none.
+  Widget? _dietsCard(BuildContext context, MealPlan plan, bool canWrite) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final DietConstraints diets = DietConstraints.ofPlan(plan);
+    if (diets.isEmpty) {
+      if (!canWrite) return null;
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: theme.textTheme.bodyLarge!.color),
+          icon: const FaIcon(FontAwesomeIcons.carrot, size: 16),
+          label: Text(s.diet_add),
+          onPressed: () => _editPlanDiets(plan),
+        ),
+      );
+    }
+    return NeutralCard(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(s.diet_title, style: theme.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.bold))),
+                if (canWrite)
+                  IconButton(
+                    tooltip: s.diet_title,
+                    icon: FaIcon(FontAwesomeIcons.pen, size: 16, color: theme.textTheme.bodyLarge!.color),
+                    onPressed: () => _editPlanDiets(plan),
+                  ),
+              ],
+            ),
+            DietChips(constraints: diets),
+          ],
+        ),
+      ),
     );
   }
 
@@ -428,6 +488,11 @@ class _MealPlanPageState extends State<MealPlanPage> {
                 child: Text(mealLabel(context, meal),
                     style: textStyle.copyWith(fontWeight: FontWeight.bold)),
               ),
+              // the meal's own diets (the menu's are shown on top)
+              if (!DietConstraints.ofMeal(meal).isEmpty) ...[
+                DietIconsRow(constraints: DietConstraints.ofMeal(meal), color: textStyle.color),
+                const SizedBox(width: 8),
+              ],
               FaIcon(FontAwesomeIcons.users, size: 16, color: textStyle.color),
               const SizedBox(width: 4),
               Text('${meal.guests}', style: textStyle),
@@ -480,6 +545,9 @@ class _MealPlanPageState extends State<MealPlanPage> {
     final String? quantityLabel = recipe == null || recipe.servesPersons
         ? null
         : '${dish.quantity > 0 ? dish.quantity : recipe.quantity} ${recipe.quantityType}';
+    // ingredients breaking the menu's or the meal's diets (a hint, see DietChecker)
+    final List<DietViolation> violations =
+        recipe == null ? const [] : DietChecker.checkRecipe(recipe, DietConstraints.effective(plan, meal));
 
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 8),
@@ -489,10 +557,11 @@ class _MealPlanPageState extends State<MealPlanPage> {
         child: RecipeAvatar(recipe: _localMgr.getRecipe(dish.recipeId), radius: 22),
       ),
       title: Text(dish.recipeName, style: textStyle.copyWith(color: color)),
-      subtitle: (dish.hasWine || quantityLabel != null)
+      subtitle: (dish.hasWine || quantityLabel != null || violations.isNotEmpty)
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (violations.isNotEmpty) DietWarning(violations: violations),
                 // own quantity of a dish not counted in persons ("2 tartes"), tap to change
                 if (quantityLabel != null)
                   InkWell(
@@ -603,7 +672,19 @@ class _MealDialog extends StatefulWidget {
 class _MealDialogState extends State<_MealDialog> {
   late String _type = widget.meal.type;
   late int _guests = widget.meal.guests;
+  late DietConstraints _diets = DietConstraints.ofMeal(widget.meal);
   late final TextEditingController _label = TextEditingController(text: widget.meal.customLabel);
+
+  Future<void> _editDiets() async {
+    final s = S.of(context);
+    final DietConstraints? edited = await showDietEditor(
+      context,
+      title: s.diet_meal_title,
+      help: s.diet_meal_help,
+      initial: _diets,
+    );
+    if (edited != null) setState(() => _diets = edited);
+  }
 
   @override
   void dispose() {
@@ -617,36 +698,47 @@ class _MealDialogState extends State<_MealDialog> {
 
     return AlertDialog(
       title: Text(widget.isNew ? s.menu_add_meal : s.menu_edit_meal),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: mealTypes
-                .map((t) => NeutralChoiceChip(
-                      label: mealTypeLabel(s, t),
-                      selected: _type == t,
-                      onSelected: (_) => setState(() => _type = t),
-                    ))
-                .toList(),
-          ),
-          if (_type == 'other')
-            MyTextField(
-              label: s.menu_meal_custom_label,
-              textEditingController: _label,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: mealTypes
+                  .map((t) => NeutralChoiceChip(
+                        label: mealTypeLabel(s, t),
+                        selected: _type == t,
+                        onSelected: (_) => setState(() => _type = t),
+                      ))
+                  .toList(),
             ),
-          const SizedBox(height: 12),
-          // same quantity selector as the recipe page
-          QuantitySelectorWidget(
-            quantity: _guests,
-            quantityType: s.menu_guests_label.toLowerCase(),
-            onQuantityChanged: (v) => setState(() => _guests = v),
-          ),
-        ],
+            if (_type == 'other')
+              MyTextField(
+                label: s.menu_meal_custom_label,
+                textEditingController: _label,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+            const SizedBox(height: 12),
+            // same quantity selector as the recipe page
+            QuantitySelectorWidget(
+              quantity: _guests,
+              quantityType: s.menu_guests_label.toLowerCase(),
+              onQuantityChanged: (v) => setState(() => _guests = v),
+            ),
+            const SizedBox(height: 8),
+            // diets of this meal only, on top of the menu's
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: neutralTextColor(context), padding: EdgeInsets.zero),
+              icon: const FaIcon(FontAwesomeIcons.carrot, size: 16),
+              label: Text(_diets.isEmpty ? s.diet_meal_title : '${s.diet_meal_title} (${_diets.length})'),
+              onPressed: _editDiets,
+            ),
+            if (!_diets.isEmpty) DietChips(constraints: _diets),
+          ],
+        ),
       ),
       actions: [
         TextButton(style: neutralTextButtonStyle(context), onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
@@ -656,7 +748,9 @@ class _MealDialogState extends State<_MealDialog> {
             widget.meal
               ..type = _type
               ..customLabel = _type == 'other' ? _label.text.trim() : ''
-              ..guests = _guests,
+              ..guests = _guests
+              ..diets = [..._diets.diets]
+              ..excludedIngredients = [..._diets.excluded],
           ),
           child: Text(s.common_save),
         ),

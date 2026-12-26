@@ -106,6 +106,12 @@ class PlannedMeal {
   int guests;
   @HiveField(5)
   List<PlannedDish> dishes;
+  /// Diets and allergies of this meal, on top of the menu's (keys of
+  /// [dietKeys]) and custom excluded ingredients, as typed.
+  @HiveField(6, defaultValue: [])
+  List<String> diets;
+  @HiveField(7, defaultValue: [])
+  List<String> excludedIngredients;
 
   PlannedMeal({
     String? id,
@@ -114,8 +120,12 @@ class PlannedMeal {
     this.customLabel = '',
     this.guests = 2,
     List<PlannedDish>? dishes,
+    List<String>? diets,
+    List<String>? excludedIngredients,
   }) : id = id ?? ObjectId().hexString,
-       dishes = dishes ?? [];
+       dishes = dishes ?? [],
+       diets = diets ?? [],
+       excludedIngredients = excludedIngredients ?? [];
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -124,6 +134,8 @@ class PlannedMeal {
     'customLabel': customLabel,
     'guests': guests,
     'dishes': dishes.map((d) => d.toJson()).toList(),
+    'diets': diets,
+    'excludedIngredients': excludedIngredients,
   };
 
   factory PlannedMeal.fromJson(Map<String, dynamic> data) => PlannedMeal(
@@ -133,6 +145,8 @@ class PlannedMeal {
     customLabel: data['customLabel'] as String? ?? '',
     guests: (data['guests'] as num?)?.toInt() ?? 2,
     dishes: (data['dishes'] as List? ?? []).map((d) => PlannedDish.fromJson(d)).toList(),
+    diets: List<String>.from(data['diets'] ?? const []),
+    excludedIngredients: List<String>.from(data['excludedIngredients'] ?? const []),
   );
 
   PlannedMeal copy() => PlannedMeal(
@@ -142,6 +156,8 @@ class PlannedMeal {
     customLabel: customLabel,
     guests: guests,
     dishes: dishes.map((d) => d.copy()).toList(),
+    diets: [...diets],
+    excludedIngredients: [...excludedIngredients],
   );
 
   int get typeIndex {
@@ -170,6 +186,12 @@ class MealPlan extends HiveObject implements DatabaseObject {
   List<PlannedMeal> meals;
   @HiveField(8)
   DateTime? lastUpdate;
+  /// Diets and allergies of the whole menu (keys of [dietKeys]) and custom
+  /// excluded ingredients, as typed.
+  @HiveField(9, defaultValue: [])
+  List<String> diets;
+  @HiveField(10, defaultValue: [])
+  List<String> excludedIngredients;
 
   MealPlan({
     required this.id,
@@ -181,9 +203,13 @@ class MealPlan extends HiveObject implements DatabaseObject {
     Map<String, AccessLevel>? access,
     List<PlannedMeal>? meals,
     this.lastUpdate,
+    List<String>? diets,
+    List<String>? excludedIngredients,
   }) : users = users ?? [ownerId],
        access = access ?? {ownerId: AccessLevel.own},
-       meals = meals ?? [];
+       meals = meals ?? [],
+       diets = diets ?? [],
+       excludedIngredients = excludedIngredients ?? [];
 
   factory MealPlan.fromJson(Map<String, dynamic> data) => MealPlan(
     id: data['id'] as String,
@@ -197,6 +223,8 @@ class MealPlan extends HiveObject implements DatabaseObject {
     ),
     meals: (data['meals'] as List? ?? []).map((m) => PlannedMeal.fromJson(m)).toList(),
     lastUpdate: data['lastUpdate'] != null ? DateTime.parse(data['lastUpdate']) : null,
+    diets: List<String>.from(data['diets'] ?? const []),
+    excludedIngredients: List<String>.from(data['excludedIngredients'] ?? const []),
   );
 
   void copyFromPlan(MealPlan other) {
@@ -208,6 +236,8 @@ class MealPlan extends HiveObject implements DatabaseObject {
     access = {...other.access};
     meals = other.meals.map((m) => m.copy()).toList();
     lastUpdate = other.lastUpdate;
+    diets = [...other.diets];
+    excludedIngredients = [...other.excludedIngredients];
   }
 
   bool canWrite(String? userId) =>
@@ -239,14 +269,20 @@ class MealPlanUpdate implements DatabaseObject {
   String? startDate;
   @HiveField(3)
   String? endDate;
+  @HiveField(4)
+  List<String>? diets;
+  @HiveField(5)
+  List<String>? excludedIngredients;
 
-  MealPlanUpdate({required this.id, this.name, this.startDate, this.endDate});
+  MealPlanUpdate({required this.id, this.name, this.startDate, this.endDate, this.diets, this.excludedIngredients});
 
   Map<String, dynamic> toJson() => {
     'id': id,
     if (name != null) 'name': name,
     if (startDate != null) 'startDate': startDate,
     if (endDate != null) 'endDate': endDate,
+    if (diets != null) 'diets': diets,
+    if (excludedIngredients != null) 'excludedIngredients': excludedIngredients,
   };
 }
 

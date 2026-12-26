@@ -173,6 +173,13 @@ class HiveConnector {
     await _settingBox.put('excludedCellars', cellars.toList());
   }
 
+  /// Advanced mode of the recipe filters (OR / NOT conditions).
+  bool loadAdvancedFilters() => _settingBox.get('advancedFilters') == true;
+
+  Future<void> saveAdvancedFilters(bool advanced) async {
+    await _settingBox.put('advancedFilters', advanced);
+  }
+
   bool? loadWakelock() {
     var activated = _settingBox.get('wakelock');
     if (activated is bool) {
@@ -1562,6 +1569,19 @@ class HiveConnector {
       ),
     );
     if (outside.isNotEmpty) await deleteMeals(id, outside);
+  }
+
+  /// Diets and allergies of the whole menu.
+  Future<void> updateMealPlanDiets(String id, List<String> diets, List<String> excludedIngredients) async {
+    final plan = getMealPlan(id);
+    if (plan == null) return;
+    plan.diets = [...diets];
+    plan.excludedIngredients = [...excludedIngredients];
+    await plan.save();
+    addQueueOperation(
+      type: OperationType.update,
+      object: MealPlanUpdate(id: id, diets: [...diets], excludedIngredients: [...excludedIngredients]),
+    );
   }
 
   Future<void> deleteMealPlan(String id) async {
