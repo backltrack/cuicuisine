@@ -11,31 +11,3 @@ AI backlog:
 
 
 Issues:
-
-- no wine option in recipe
-- no wine proposal in menu, should be a choice
-
-- recettes copiées : association ingrédients
-- menu: unitaire ou quantités calculées
-
-- search ingredient accents
-- ingredient name without accent after select
-- move ingredient handle overlaps with remove
-
-- liste des courses: supprimer un élément de la liste
-
-- season ingredients not displayed if always available
-
-
-- refresh images after update
-- categories ingredients
-
-
-
-Dans les menus, il ne faut pas proposer le vin directement. Le vin ne doit apparaitre avec le menu que s'il a été choisi. Il faut donc pouvoir choisir le vin sur un plat.
-
-Lors de la copie d'une recette dans un autre book, les ingrédients ne semblent pas réassociés. Quel est l'impact ? ça devrait passer par le même type d'interface que l'import depuis un site web pour créer fusionner les ingrédients.
-
-dans le menu, il ne faut faire les calculs de quantités que si le type de quantité est "personnes". si le type est différent ça ne sera pas cohérent. dans ce cas il faut pouvoir choisir le nombre d'unités souhaitées.
-
-lorsqu'on recherche un ingrédients, il apparait avec son nom sanitize au lieu du vrai nom. La recherche n'est pas sanitize et ne permet donc pas de retrouver un ungrédient avec des accents. De plus, lorsqu'on clique sur la proposition sanitize, le nom qui apparait est alors sanitize alors qu'il faudrait afficher le vrai nom. 
