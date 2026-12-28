@@ -69,31 +69,75 @@ class ShoppingMerger {
 
   ShoppingMerger(this.unitMgr);
 
-  bool _isMass(String u) => unitMgr.masses.unitList.contains(u);
+  /// Same unit whatever the case ("ml" = "mL") and the language of the
+  /// spoon units ("tsp" = "cac"): the current locale's spelling. Free units
+  /// ("sachet") are kept as typed; no unit → 'none'.
+  String canonicalUnit(String unit) {
+    final String u = unit.trim();
+    if (u.isEmpty || u == 'none') return 'none';
+    final String lower = u.toLowerCase();
+    for (final m in unitMgr.masses.unitList) {
+      if (m.toLowerCase() == lower) return m;
+    }
+    final v = unitMgr.volumes;
+    for (final e in v.aliases.entries) {
+      if (e.key.toLowerCase() == lower) {
+        return switch (e.value) {
+          'tsp' => v.tsp,
+          'Tbs' => v.tbs,
+          'cup' => v.cup,
+          'mL' => v.mL,
+          'cL' => v.cL,
+          _ => v.L,
+        };
+      }
+    }
+    return u;
+  }
 
-  // current locale units only: the conversion table does not handle the other locale's aliases
-  bool _isVolume(String u) => unitMgr.volumes.unitList.contains(u);
+  bool _isMass(String u) => unitMgr.masses.unitList.contains(canonicalUnit(u));
 
-  static bool _sameUnit(String a, String b) => (a.isEmpty ? 'none' : a) == (b.isEmpty ? 'none' : b);
+  bool _isVolume(String u) => unitMgr.volumes.unitList.contains(canonicalUnit(u));
 
-  /// Candidates with the same name and unit are grouped first (an ingredient
-  /// used twice in a recipe), then each one is compared with the unchecked lines.
+  bool _sameUnit(String a, String b) => canonicalUnit(a) == canonicalUnit(b);
+
+  /// Both masses or both volumes (no density needed).
+  bool _sameFamily(String a, String b) => (_isMass(a) && _isMass(b)) || (_isVolume(a) && _isVolume(b));
+
+  /// [fromUnit] → [toUnit], both canonicalized.
+  double _factor(String fromUnit, String toUnit, double density) =>
+      unitMgr.getConversionFactorForUnit(canonicalUnit(fromUnit), canonicalUnit(toUnit), density);
+
+  /// Candidates with the same name and the same or a convertible unit are
+  /// grouped first (an ingredient used twice in a recipe, or by several
+  /// recipes of a menu: 20 cL + 100 mL), in the unit of the first one; then
+  /// each group is compared with the unchecked lines.
   List<MergePlan> plan(List<ShoppingCandidate> candidates, List<ShoppingItem> existing) {
     final List<ShoppingCandidate> grouped = [];
     for (final c in candidates) {
       final String n = RecipeImportParser.normalizeName(c.name);
-      final int index = grouped.indexWhere(
+      int index = grouped.indexWhere(
         (g) => RecipeImportParser.normalizeName(g.name) == n && _sameUnit(g.unit, c.unit),
       );
+      if (index < 0) {
+        index = grouped.indexWhere(
+          (g) => RecipeImportParser.normalizeName(g.name) == n && _sameFamily(g.unit, c.unit),
+        );
+      }
       if (index < 0) {
         grouped.add(c);
         continue;
       }
       final g = grouped[index];
+      final double factor = _sameUnit(g.unit, c.unit) ? 1 : _factor(c.unit, g.unit, c.density);
+      final double? total =
+          g.quantity == null && c.quantity == null ? null : (g.quantity ?? 0) + (c.quantity ?? 0) * factor;
+      // the unit of the biggest part: 2 cac + 50 cL → 51 cL, not 102 cac
+      final bool useC = factor != 1 && factor > 0 && (c.quantity ?? 0) * factor > (g.quantity ?? 0);
       grouped[index] = ShoppingCandidate(
         name: g.name,
-        quantity: g.quantity == null && c.quantity == null ? null : (g.quantity ?? 0) + (c.quantity ?? 0),
-        unit: g.unit,
+        quantity: total == null ? null : (useC ? total / factor : total),
+        unit: useC ? c.unit : g.unit,
         density: g.density != 0 ? g.density : c.density,
         aisle: g.aisle,
         // every recipe, not only the first one
@@ -112,16 +156,14 @@ class ShoppingMerger {
         if (_sameUnit(t.unit, c.unit)) return MergePlan(c, t, MergeKind.merge);
       }
       for (final t in targets) {
-        if ((_isMass(t.unit) && _isMass(c.unit)) || (_isVolume(t.unit) && _isVolume(c.unit))) {
-          return MergePlan(c, t, MergeKind.merge,
-              factor: unitMgr.getConversionFactorForUnit(c.unit, t.unit, c.density));
+        if (_sameFamily(t.unit, c.unit)) {
+          return MergePlan(c, t, MergeKind.merge, factor: _factor(c.unit, t.unit, c.density));
         }
       }
       if (c.density > 0) {
         for (final t in targets) {
           if ((_isMass(t.unit) && _isVolume(c.unit)) || (_isVolume(t.unit) && _isMass(c.unit))) {
-            return MergePlan(c, t, MergeKind.ask,
-                factor: unitMgr.getConversionFactorForUnit(c.unit, t.unit, c.density));
+            return MergePlan(c, t, MergeKind.ask, factor: _factor(c.unit, t.unit, c.density));
           }
         }
       }
@@ -156,7 +198,7 @@ class ShoppingMerger {
         final item = ShoppingItem(
           name: c.name,
           quantity: c.quantity,
-          unit: c.unit.isEmpty ? 'none' : c.unit,
+          unit: canonicalUnit(c.unit),
           aisle: c.aisle,
           sources: c.sources.map((s) => s.copy()).toList(),
         );

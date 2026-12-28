@@ -577,5 +577,16 @@
   "filter_without": "sans {items}",
   "filter_basic_confirm_title": "Revenir au mode simple ?",
   "filter_basic_confirm": "{count, plural, =1{1 condition avec OU ou NON sera retirée.} other{{count} conditions avec OU ou NON seront retirées.}}",
-  "filter_items_validate": "{count, plural, =0{Valider} =1{Valider (1)} other{Valider ({count})}}"
+  "filter_items_validate": "{count, plural, =0{Valider} =1{Valider (1)} other{Valider ({count})}}",
+
+  "menu_pdf_period": "Du {start} au {end}",
+  "menu_pdf_format": "Format du PDF",
+  "menu_pdf_classic": "Classique",
+  "menu_pdf_classic_help": "Un jour par page, A5",
+  "menu_pdf_compact": "Compact",
+  "menu_pdf_compact_help": "Tous les jours sur une page A5 si possible, pour la semaine",
+
+  "ingredient_unit_change_title": "Changer l'unité ?",
+  "ingredient_unit_change_confirm": "{count, plural, =1{1 recette utilise cet ingrédient.} other{{count} recettes utilisent cet ingrédient.}} Leurs quantités seront converties ({oldUnit} → {newUnit}). Si la conversion est impossible, elles garderont leur unité actuelle.",
+  "ingredient_unit_change_done": "{count, plural, =1{1 recette mise à jour} other{{count} recettes mises à jour}}"
 }

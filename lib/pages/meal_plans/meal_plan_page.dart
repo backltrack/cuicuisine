@@ -228,8 +228,38 @@ class _MealPlanPageState extends State<MealPlanPage> {
 
   Future<void> _exportPdf(MealPlan plan) async {
     final s = S.of(context);
+    final TextStyle textStyle = Theme.of(context).textTheme.bodyLarge!;
+    Widget option(MenuPdfTemplate template, IconData icon, String title, String help) => SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, template),
+          child: Row(
+            children: [
+              FaIcon(icon, size: 20, color: textStyle.color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textStyle.copyWith(fontWeight: FontWeight.bold)),
+                    Text(help, style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+    final MenuPdfTemplate? template = await showDialog<MenuPdfTemplate>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(s.menu_pdf_format),
+        children: [
+          option(ClassicMenuTemplate(), FontAwesomeIcons.bookOpen, s.menu_pdf_classic, s.menu_pdf_classic_help),
+          option(CompactMenuTemplate(), FontAwesomeIcons.tableList, s.menu_pdf_compact, s.menu_pdf_compact_help),
+        ],
+      ),
+    );
+    if (template == null || !mounted) return;
     try {
-      final bytes = await ClassicMenuTemplate().build(plan, s, LocaleMgr.getLocale(context));
+      final bytes = await template.build(plan, s, LocaleMgr.getLocale(context));
       final String? path = await FilePicker.platform.saveFile(
         dialogTitle: s.menu_export_pdf,
         fileName: '${plan.name}.pdf',

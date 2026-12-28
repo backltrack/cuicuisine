@@ -122,7 +122,8 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       lines.add([
         cell(i.aisle),
         cell(i.name),
-        i.quantity == null ? '' : i.quantity.toString(),
+        // "1,5" in French: spreadsheets read the number with the system separator
+        formatShoppingQuantity(i.quantity, 'none', LocaleMgr.getLocale(context)),
         cell(i.unit == 'none' ? '' : i.unit),
         i.checked ? 'x' : '',
         cell(i.sources.map((src) => src.recipeName).toSet().join(', ')),
