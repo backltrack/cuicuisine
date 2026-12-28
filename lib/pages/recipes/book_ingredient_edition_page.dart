@@ -8,6 +8,8 @@ import '../../models/local_model.dart';
 import '../../themes/theme_mgr.dart';
 import '../../utilities/toast_notifier.dart';
 import '../../widgets/core_widgets/my_text_field.dart';
+import '../../widgets/core_widgets/alert_dialog.dart';
+import '../../utilities/unit_change.dart';
 
 class BookIngredientEditionPage extends StatefulWidget {
   const BookIngredientEditionPage({super.key});
@@ -20,6 +22,10 @@ class _BookIngredientEditionPageState extends State<BookIngredientEditionPage> {
   late String _bookId;
   late String _bookIngredientId;
   String _unit = 'none';
+  /// unit when the page opened: the recipes are adapted if it changes
+  String _initialUnit = 'none';
+
+  static String _shownUnit(String u) => u.isEmpty || u == 'none' || u == 'quantity' ? '—' : u;
 
   late Unit unitMgr;
 
@@ -45,6 +51,7 @@ class _BookIngredientEditionPageState extends State<BookIngredientEditionPage> {
       _bookId = routeArgs['bookId'] as String;
       _bookIngredientId = bookIngredient.id;
       _unit = bookIngredient.unit;
+      _initialUnit = bookIngredient.unit;
       nameController.text = bookIngredient.name;
       densityController.text = bookIngredient.density.toString();
       setState(() { unitMgr = Unit(locale); });
@@ -137,7 +144,24 @@ class _BookIngredientEditionPageState extends State<BookIngredientEditionPage> {
             return;
           }
           final double density = double.tryParse(densityController.text) ?? 0.0;
-          await DatabaseMgr().localMgr.updateBookIngredient(
+          final s = S.of(context);
+          final localMgr = DatabaseMgr().localMgr;
+          // recipes follow the book's unit: convert their quantities (200 g → 0,2 kg)
+          // or keep the old unit for them when it cannot be converted (g → pièce)
+          final change = UnitChange(unitMgr, oldUnit: _initialUnit, newUnit: _unit, density: density);
+          final int affected = localMgr.recipesForUnitChange(_bookIngredientId, change).length;
+          if (affected > 0) {
+            final bool? ok = await showAlertDialog(
+              context: context,
+              title: s.ingredient_unit_change_title,
+              action: s.common_continue,
+              description: Text(s.ingredient_unit_change_confirm(affected, _shownUnit(_initialUnit), _shownUnit(_unit)), textAlign: TextAlign.center),
+            );
+            if (ok != true || !mounted) return;
+            final int updated = await localMgr.applyUnitChange(_bookIngredientId, change);
+            ToastNotifier().showSuccess(s.ingredient_unit_change_done(updated));
+          }
+          await localMgr.updateBookIngredient(
             _bookId,
             _bookIngredientId,
             name: name,

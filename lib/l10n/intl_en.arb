@@ -584,5 +584,9 @@
   "menu_pdf_classic": "Classic",
   "menu_pdf_classic_help": "One day per page, A5",
   "menu_pdf_compact": "Compact",
-  "menu_pdf_compact_help": "Every day on one A5 page when possible, for the week"
+  "menu_pdf_compact_help": "Every day on one A5 page when possible, for the week",
+
+  "ingredient_unit_change_title": "Change the unit?",
+  "ingredient_unit_change_confirm": "{count, plural, =1{1 recipe uses this ingredient.} other{{count} recipes use this ingredient.}} Their quantities will be converted ({oldUnit} → {newUnit}). When it cannot be converted, they keep their current unit.",
+  "ingredient_unit_change_done": "{count, plural, =1{1 recipe updated} other{{count} recipes updated}}"
 }

@@ -70,6 +70,32 @@ void main() {
       expect(m.apply(plans).single.quantity, 50);
     });
 
+    test('same family in the same batch is summed, in the unit of the biggest part', () {
+      // two recipes of a menu: 20 cL + 100 mL of milk → one line
+      final lait = m.apply(m.plan([cand('lait', 20, 'cL'), cand('Lait', 100, 'mL')], []));
+      expect(lait.single.unit, 'cL');
+      expect(lait.single.quantity, closeTo(30, 1e-9));
+      final cuillere = m.apply(m.plan([cand('huile', 2, 'cac'), cand('huile', 50, 'cL')], []));
+      expect((cuillere.single.unit, cuillere.single.quantity), ('cL', 51.0));
+      final farine = m.apply(m.plan([cand('farine', 200, 'g'), cand('farine', 1, 'kg')], []));
+      expect((farine.single.unit, farine.single.quantity), ('kg', 1.2));
+      // mass vs volume is not mixed silently inside a batch
+      expect(m.apply(m.plan([cand('lait', 20, 'cL', density: 1.03), cand('lait', 100, 'g')], [])).length, 2);
+    });
+
+    test('units ignore case and the language of spoon units', () {
+      expect(m.canonicalUnit('ml'), 'mL');
+      expect(m.canonicalUnit('tsp'), 'cac');
+      expect(m.canonicalUnit('KG'), 'kg');
+      expect(m.canonicalUnit(''), 'none');
+      expect(m.canonicalUnit('sachet'), 'sachet');
+      final lait = item('lait', 50, 'cL');
+      final plans = m.plan([cand('lait', 100, 'ml')], [lait]);
+      expect(plans.single.kind, MergeKind.merge);
+      expect(m.apply(plans).single.quantity, closeTo(60, 1e-9));
+      expect(m.plan([cand('sucre', 1, 'tsp')], [item('sucre', 2, 'cac')]).single.factor, 1);
+    });
+
     test('no quantity stays without quantity', () {
       final sel = item('sel', null, 'none');
       final out = m.apply(m.plan([cand('sel', 0, 'none')], [sel]));

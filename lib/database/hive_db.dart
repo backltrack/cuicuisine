@@ -17,6 +17,7 @@ import '../models/update_model.dart';
 import '../models/sync_model.dart';
 import '../models/shopping_model.dart';
 import '../models/meal_plan_model.dart';
+import '../utilities/unit_change.dart';
 import '../models/cellar_model.dart';
 import '../utilities/logger.dart';
 import './database_mgr.dart';
@@ -741,6 +742,33 @@ class HiveConnector {
     } on Exception catch (e) {
       throw Exception(e);
     }
+  }
+
+  /// Recipes whose ingredients [change] modifies (quantity converted, or old
+  /// unit kept as their own), with the new ingredient lists.
+  List<(Recipe, List<Ingredient>)> recipesForUnitChange(String bookIngredientId, UnitChange change) {
+    final result = <(Recipe, List<Ingredient>)>[];
+    if (!change.changes) return result;
+    for (final recipe in getAllRecipes()) {
+      bool modified = false;
+      final updated = recipe.recipeIngredients.map((ing) {
+        final Ingredient? adapted = ing.bookIngredientId == bookIngredientId ? change.adapt(ing) : null;
+        if (adapted == null) return ing;
+        modified = true;
+        return adapted;
+      }).toList();
+      if (modified) result.add((recipe, updated));
+    }
+    return result;
+  }
+
+  /// Applies [recipesForUnitChange] (synced as normal recipe edits).
+  Future<int> applyUnitChange(String bookIngredientId, UnitChange change) async {
+    final changes = recipesForUnitChange(bookIngredientId, change);
+    for (final (recipe, ingredients) in changes) {
+      await updateRecipe(recipe.id, RecipeUpdate(id: recipe.id, recipeIngredients: ingredients));
+    }
+    return changes.length;
   }
 
   Future<void> mergeBookIngredients(
